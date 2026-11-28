@@ -1395,6 +1395,9 @@ export default function App() {
       const q = new URLSearchParams({ callsign, reg: flightReg || '', alt: altCallsign.current || '' });
       const cs = (flight?.codeshares || []).map((c) => c.callsign).filter(Boolean);
       if (cs.length) q.set('cs', cs.join(','));
+      // מספרי הטיסה, בשביל Flightradar24 (הוא מוצא את המטוס גם כשאות הקריאה שונה)
+      const fl = [flight?.flight, ...(flight?.codeshares || []).map((c) => c.flight)].filter(Boolean);
+      if (fl.length) q.set('fl', fl.join(','));
       if (flight?.source === 'iaa') {
         q.set('from', flight.departure.iata || ''); q.set('to', flight.arrival.iata || ''); q.set('dir', flight.direction || 'departure');
         const eta = localToInstant(flight.arrival.estimated || flight.arrival.scheduled, flight.arrival.timezone);
@@ -1449,7 +1452,7 @@ export default function App() {
     const load = async () => {
       if (document.hidden) return;
       try {
-        const q = `callsign=${encodeURIComponent(rot.callsign)}&from=${encodeURIComponent(rot.from)}&to=TLV&dir=arrival`;
+        const q = `callsign=${encodeURIComponent(rot.callsign)}&fl=${encodeURIComponent(rot.flight)}&from=${encodeURIComponent(rot.from)}&to=TLV&dir=arrival`;
         const res = await fetch(apiUrl(tr, `/api/live?${q}`));
         const body = await res.json();
         if (!stop && res.ok) setRotLive(body.found ? body : null);
