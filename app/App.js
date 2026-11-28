@@ -123,6 +123,46 @@ function SearchCard({ flightNo, setFlightNo, date, setDate, onSearch, onCancel, 
   );
 }
 
+// "המטוס שלך בדרך?": הנחיתה בנתב״ג שמביאה ככל הנראה את המטוס של ההמראה שלך (lib/rotation.js)
+function RotationCard({ r, live }) {
+  const tr = useT();
+  const city = r.city ? `${r.city} (${r.from})` : r.from;
+  const est = hhmm(r.estimated), sched = hhmm(r.scheduled);
+  let title, text, tone, badge;
+  if (r.status === 'cancelled') {
+    title = tr('הטיסה שמביאה את המטוס בוטלה');
+    text = tr('{flight} מ{city} בוטלה. ייתכן שחברת התעופה תביא מטוס אחר, אז כדאי לעקוב אחרי ההודעות שלה.', { flight: r.flight, city });
+    tone = 'warn'; badge = tr('לשים לב');
+  } else if (r.status === 'landed') {
+    title = tr('המטוס שלך כבר נחת ✓');
+    text = tr('ככל הנראה זה המטוס של {flight} מ{city}, שנחת בנתב״ג ב-{time}.', { flight: r.flight, city, time: est });
+  } else {
+    title = r.status === 'landing' ? tr('המטוס שלך נוחת עכשיו') : tr('המטוס שלך בדרך');
+    const when = r.earlyMin >= 5 ? tr('{n} דק׳ לפני הזמן, מתוכנן ל-{time}', { n: r.earlyMin, time: sched }) : r.lateMin >= 5 ? tr('באיחור של {n} דק׳, מתוכנן ל-{time}', { n: r.lateMin, time: sched }) : tr('בזמן');
+    text = tr('ככל הנראה זה המטוס של {flight} מ{city}, שצפוי לנחות בנתב״ג ב-{time} ({when}).', { flight: r.flight, city, time: est, when });
+  }
+  if (r.status !== 'cancelled') {
+    if (r.expectedDelayMin > 0) { tone = 'bad'; badge = tr('עיכוב אפשרי'); }
+    else { tone = 'good'; badge = tr('צפויה בזמן'); }
+  }
+  const km = live?.live && !live.live.isGround ? Math.round(distanceKm(live.live.latitude, live.live.longitude, 32.0114, 34.8867)) : null;
+  const over = live?.view?.over?.name;
+  return (
+    <section className={`card ${tone === 'bad' ? 'peach' : tone === 'good' ? 'mint' : 'cream'}`} style={{ gap: 8 }} aria-live="polite">
+      <div className="row">
+        <h2>{tr('המטוס של הטיסה')}</h2>
+        {badge && <span className={`badge ${tone}`}>{badge}</span>}
+      </div>
+      <span className="strong">{title}</span>
+      <span style={{ fontSize: 15, lineHeight: 1.55 }}>{text}</span>
+      {km != null && <span style={{ fontSize: 15 }}>✈️ {over ? tr('עכשיו מעל {place}, כ-{km} ק״מ מנתב״ג', { place: over, km }) : tr('עכשיו באוויר, כ-{km} ק״מ מנתב״ג', { km })}</span>}
+      {r.expectedDelayMin > 0 && <span className="strong" style={{ color: 'var(--coral-ink)' }}>{tr('ההמראה שלך עלולה להתעכב בכ-{time}', { time: minutesLabel(r.expectedDelayMin, tr) })}</span>}
+      {r.status !== 'cancelled' && !(r.expectedDelayMin > 0) && <span className="strong" style={{ color: 'var(--good)' }}>{tr('יש מספיק זמן להכנה בין הטיסות')}</span>}
+      <span className="small muted">{tr('הערכה בלבד, לפי הלוח של נתב״ג: נחיתה של אותה חברה מאותו שדה, וזמן הכנה של כ-45 דק׳. חברת התעופה יכולה להחליף מטוס, וזמן ההמראה הרשמי הוא זה שקובע.')}</span>
+    </section>
+  );
+}
+
 function InboundCard({ f, inbound, now }) {
   const tr = useT();
   if (!inbound || inbound.error) return null;
@@ -628,7 +668,7 @@ function CodeshareCard({ f }) {
   );
 }
 
-function FlightsTab({ f, now, editing, setEditing, search, error, changes, clearChanges, goAircraft, goDest, inbound, goStatus, goLive, loading, liveLoading }) {
+function FlightsTab({ f, now, editing, setEditing, search, error, changes, clearChanges, goAircraft, goDest, inbound, rotLive, goStatus, goLive, loading, liveLoading }) {
   const tr = useT();
   const hasFlight = !!f;
   const st = hasFlight ? statusOf(f, tr) : null;
@@ -718,6 +758,7 @@ function FlightsTab({ f, now, editing, setEditing, search, error, changes, clear
     );
     const inboundCard = (
       <>
+              {!fs.departed && f.rotation && !(inbound && ['at_origin', 'inbound'].includes(inbound.state)) && <RotationCard r={f.rotation} live={rotLive} />}
               {!fs.departed && f.aircraft?.registration && (inbound
                 ? <InboundCard f={f} inbound={inbound} now={now} />
                 : <section className="card"><h2>{tr('המטוס הגיע?')}</h2><PlaneLoader small text={tr('בודק איפה המטוס עכשיו…')} /></section>)}
@@ -844,7 +885,7 @@ function FlightsTab({ f, now, editing, setEditing, search, error, changes, clear
       cancelled: [pass, more([codeshareCard, timesCard])],
       early: [pass, destTeaser, more([codeshareCard, planeCard, timesCard])],
       today: [leavePick, pass, more([destTeaser, codeshareCard, planeCard, inboundCard, timesCard])],
-      airport: [<BoardingLead key="bl" f={f} depAt={t.depAt} />, f.aircraft?.registration ? inboundCard : null, pass, more([destTeaser, codeshareCard, planeCard, gateNote, timesCard])],
+      airport: [<BoardingLead key="bl" f={f} depAt={t.depAt} />, f.aircraft?.registration || f.rotation ? inboundCard : null, pass, more([destTeaser, codeshareCard, planeCard, gateNote, timesCard])],
       air: arrivingTLV
         ? [airLead, leavePick, pass, more([planeCard, codeshareCard, timesCard])]
         : [airLead, pass, destTeaser, more([planeCard, codeshareCard, timesCard])],
@@ -1413,6 +1454,27 @@ export default function App() {
     return () => { stop = true; clearInterval(id); };
   }, [reg, flight?.flight, flight?.date, departed]);
 
+  // המיקום החי של המטוס שמגיע לטיסה שלך (מהנחיתה המתאימה בלוח), כל 4 דקות עד שהוא נוחת
+  const rot = flight?.rotation;
+  const [rotLive, setRotLive] = useState(null);
+  useEffect(() => {
+    setRotLive(null);
+    if (!rot?.callsign || rot.status !== 'coming' || departed) return;
+    let stop = false;
+    const load = async () => {
+      if (document.hidden) return;
+      try {
+        const q = `callsign=${encodeURIComponent(rot.callsign)}&from=${encodeURIComponent(rot.from)}&to=TLV&dir=arrival`;
+        const res = await fetch(apiUrl(tr, `/api/live?${q}`));
+        const body = await res.json();
+        if (!stop && res.ok) setRotLive(body.found ? body : null);
+      } catch {}
+    };
+    load();
+    const id = setInterval(load, 240000);
+    return () => { stop = true; clearInterval(id); };
+  }, [rot?.callsign, rot?.status, departed]);
+
   const landedBySource = flight?.status === 'landed' || !!flight?.arrival?.actual;
   const view = flight && adsb && !(landedBySource && !adsb.live.isGround)
     ? {
@@ -1447,7 +1509,7 @@ export default function App() {
   return (
     <main className="app">
       <BrandBar />
-      {tab === 'flights' && <FlightsTab f={view} now={now} editing={editing} setEditing={setEditing} search={searchCard} error={error} changes={changes} clearChanges={() => setChanges(null)} goAircraft={() => setTab('aircraft')} goDest={() => setTab('dest')} inbound={inbound} goStatus={() => setTab('status')} goLive={() => setTab('live')} loading={loading} liveLoading={liveLoading} />}
+      {tab === 'flights' && <FlightsTab f={view} now={now} editing={editing} setEditing={setEditing} search={searchCard} error={error} changes={changes} clearChanges={() => setChanges(null)} goAircraft={() => setTab('aircraft')} goDest={() => setTab('dest')} inbound={inbound} rotLive={rotLive} goStatus={() => setTab('status')} goLive={() => setTab('live')} loading={loading} liveLoading={liveLoading} />}
       {tab === 'live' && <LiveTab f={view} now={now} liveLoading={liveLoading} loading={loading} onRefresh={() => search(flightNo, date)} />}
       {tab === 'nearby' && <NearbyTab now={now} />}
       {tab === 'status' && <StatusTab />}
