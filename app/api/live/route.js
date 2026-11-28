@@ -25,7 +25,7 @@ export async function GET(request) {
   const depMs = Number(searchParams.get('dep')) || null;
   // מספרי טיסה (W62327, ושיתופי קוד), בשביל Flightradar24
   const flights = (searchParams.get('fl') || '').toUpperCase().split(',').map((x) => x.trim()).filter((x) => /^[A-Z0-9]{2}\d{1,4}[A-Z]?$/.test(x)).slice(0, 6);
-  const key = `live:${[callsign, reg, alt, cs.join(','), flights.join(','), from, to].join('|')}`;
+  const key = `live2:${[callsign, reg, alt, cs.join(','), flights.join(','), from, to].join('|')}`;
 
   try {
     const r = await cachedFetch(key, {
