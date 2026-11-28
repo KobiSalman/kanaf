@@ -787,5 +787,9 @@
  "המטוס שלך נוחת עכשיו מ{city}": "Your aircraft is landing now from {city}",
  "המטוס שלך בדרך מ{city}, צפוי לנחות בנתב״ג ב-{time}": "Your aircraft is on its way from {city}, due to land at Ben Gurion at {time}",
  "עכשיו מעל {place}": "now over {place}",
- "ההמראה עלולה להתעכב בכ-{time}": "Departure may be delayed by about {time}"
+ "ההמראה עלולה להתעכב בכ-{time}": "Departure may be delayed by about {time}",
+ "מה אתם לוקחים?": "What are you taking?",
+ "🧳 עם מזוודה": "🧳 Checked bag",
+ "🎒 רק תיק יד": "🎒 Hand luggage only",
+ "מסלול W: {range}": "W lane: {range}"
 }
