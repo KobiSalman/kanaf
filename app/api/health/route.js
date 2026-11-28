@@ -3,6 +3,16 @@ import { sharedCacheEnabled, cacheGet, cacheSet, usageToday, inCooldown } from '
 
 export const dynamic = 'force-dynamic';
 
+async function fr24Usage() {
+  if (!process.env.FR24_API_TOKEN) return null;
+  try {
+    const res = await fetch('https://fr24api.flightradar24.com/api/usage', { cache: 'no-store', headers: { Accept: 'application/json', 'Accept-Version': 'v1', Authorization: `Bearer ${process.env.FR24_API_TOKEN}` } });
+    return res.ok ? await res.json() : { error: res.status };
+  } catch {
+    return { error: 'unreachable' };
+  }
+}
+
 // בדיקת מצב: האם המטמון המשותף מחובר ועובד (בלי לחשוף סודות)
 export async function GET() {
   let sharedCacheWorks = false;
@@ -21,6 +31,13 @@ export async function GET() {
     adsbRequestsToday: await usageToday('adsb'),
     // true = adsb.lol החזיר "יותר מדי בקשות", וכל האתר בהפסקה קצרה ממנו
     adsbCooldown: await inCooldown('adsb'),
+    // Flightradar24: האם יש מפתח, כמה בקשות היום מתוך התקרה, והאם בהפסקה
+    fr24Key: Boolean(process.env.FR24_API_TOKEN),
+    fr24RequestsToday: await usageToday('fr24'),
+    fr24DailyCap: Number(process.env.FR24_DAILY_CAP) || 900,
+    fr24Cooldown: await inCooldown('fr24'),
+    // הניצול לפי Flightradar24 עצמו (קרדיטים), כשיש מפתח
+    fr24Usage: await fr24Usage(),
     sharedCacheConnected: sharedCacheEnabled,
     sharedCacheWorks,
     message: sharedCacheWorks
