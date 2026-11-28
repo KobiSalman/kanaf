@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { sharedCacheEnabled, cacheGet, cacheSet, usageToday, inCooldown } from '../../../lib/cache';
+import { DAILY_CAP } from '../../../lib/fr24';
 
 export const dynamic = 'force-dynamic';
 
@@ -34,7 +35,7 @@ export async function GET() {
     // Flightradar24: האם יש מפתח, כמה בקשות היום מתוך התקרה, והאם בהפסקה
     fr24Key: Boolean(process.env.FR24_API_TOKEN),
     fr24RequestsToday: await usageToday('fr24'),
-    fr24DailyCap: Number(process.env.FR24_DAILY_CAP) || 900,
+    fr24DailyCap: DAILY_CAP(),
     fr24Cooldown: await inCooldown('fr24'),
     // הניצול לפי Flightradar24 עצמו (קרדיטים), כשיש מפתח
     fr24Usage: await fr24Usage(),
