@@ -1435,9 +1435,12 @@ export default function App() {
   }, [callsign, flightReg]);
   usePolling(async (stopped) => {
     if (!callsign) return true;
-    // לפני ההמראה המטוס בדרך כלל לא משדר: לא שואלים עד כ-45 דקות לפני, כדי לחסוך בקשות
+    // לפני ההמראה המטוס בדרך כלל לא משדר: לא שואלים עד כ-45 דקות לפני, כדי לחסוך בקשות.
+    // כששעת ההמראה היא הערכה שלנו לפי המרחק (טיסה נכנסת), היא יכולה לטעות בשעה ויותר
+    // (LY86 מבנגקוק: לפי המרחק 18:49 שעון ישראל, בפועל 17:23), ולכן מתחילים לשאול 3 שעות לפני
     const depAt = flight ? localToInstant(flight.departure.actual || flight.departure.estimated || flight.departure.scheduled, flight.departure.timezone) : null;
-    if (depAt && !flight.departure.actual && depAt - Date.now() > 45 * 60e3) { if (!stopped()) setLiveLoading(false); return true; }
+    const lead = flight?.departure?.estimatedByUs ? 3 * 3600e3 : 45 * 60e3;
+    if (depAt && !flight.departure.actual && depAt - Date.now() > lead) { if (!stopped()) setLiveLoading(false); return true; }
     let ok = false;
     try {
       const q = new URLSearchParams({ callsign, reg: flightReg || '', alt: altCallsign.current || '' });
