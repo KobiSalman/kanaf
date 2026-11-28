@@ -915,7 +915,8 @@ function FlightsTab({ f, now, editing, setEditing, search, error, changes, clear
       early: [pass, destTeaser, more([codeshareCard, planeCard, timesCard])],
       // כרטיס הטיסה תמיד ראשון, בכל שלב
       today: [pass, leavePick, more([destTeaser, codeshareCard, planeCard, inboundCard, timesCard])],
-      airport: [pass, <BoardingLead key="bl" f={f} depAt={t.depAt} />, f.aircraft?.registration || f.rotation ? inboundCard : null, more([destTeaser, codeshareCard, planeCard, gateNote, timesCard])],
+      // בשלוש השעות האחרונות: גם מד העומס בשדה, כי זה בדיוק הזמן של התורים
+      airport: [pass, <BoardingLead key="bl" f={f} depAt={t.depAt} />, leavePick, f.aircraft?.registration || f.rotation ? inboundCard : null, more([destTeaser, codeshareCard, planeCard, gateNote, timesCard])],
       air: arrivingTLV
         ? [pass, airLead, leavePick, more([planeCard, codeshareCard, timesCard])]
         : [pass, airLead, destTeaser, more([planeCard, codeshareCard, timesCard])],
