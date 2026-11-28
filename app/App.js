@@ -884,15 +884,16 @@ function FlightsTab({ f, now, editing, setEditing, search, error, changes, clear
     const S = {
       cancelled: [pass, more([codeshareCard, timesCard])],
       early: [pass, destTeaser, more([codeshareCard, planeCard, timesCard])],
-      today: [leavePick, pass, more([destTeaser, codeshareCard, planeCard, inboundCard, timesCard])],
-      airport: [<BoardingLead key="bl" f={f} depAt={t.depAt} />, f.aircraft?.registration || f.rotation ? inboundCard : null, pass, more([destTeaser, codeshareCard, planeCard, gateNote, timesCard])],
+      // כרטיס הטיסה תמיד ראשון, בכל שלב
+      today: [pass, leavePick, more([destTeaser, codeshareCard, planeCard, inboundCard, timesCard])],
+      airport: [pass, <BoardingLead key="bl" f={f} depAt={t.depAt} />, f.aircraft?.registration || f.rotation ? inboundCard : null, more([destTeaser, codeshareCard, planeCard, gateNote, timesCard])],
       air: arrivingTLV
-        ? [airLead, leavePick, pass, more([planeCard, codeshareCard, timesCard])]
-        : [airLead, pass, destTeaser, more([planeCard, codeshareCard, timesCard])],
+        ? [pass, airLead, leavePick, more([planeCard, codeshareCard, timesCard])]
+        : [pass, airLead, destTeaser, more([planeCard, codeshareCard, timesCard])],
       landed: arrivingTLV
-        ? [<LandedLead key="ll" f={f} now={now} waiting />, pass, more([codeshareCard, timesCard, planeCard])]
-        : [<LandedLead key="ll" f={f} now={now} />, destTeaser, pass, more([codeshareCard, timesCard, planeCard])],
-      before: [leavePick, pass, more([inboundCard, planeCard, codeshareCard, timesCard])]
+        ? [pass, <LandedLead key="ll" f={f} now={now} waiting />, more([codeshareCard, timesCard, planeCard])]
+        : [pass, <LandedLead key="ll" f={f} now={now} />, destTeaser, more([codeshareCard, timesCard, planeCard])],
+      before: [pass, leavePick, more([inboundCard, planeCard, codeshareCard, timesCard])]
     };
     if (typeof window !== 'undefined') window.__kanafCtx = { ...(window.__kanafCtx || {}), stage };
     stageView = (S[stage] || S.today).map((x, i) => <Fragment key={i}>{x}</Fragment>);
