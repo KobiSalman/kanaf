@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { sharedCacheEnabled, cacheGet, cacheSet, usageToday } from '../../../lib/cache';
+import { sharedCacheEnabled, cacheGet, cacheSet, usageToday, inCooldown } from '../../../lib/cache';
 
 export const dynamic = 'force-dynamic';
 
@@ -19,6 +19,8 @@ export async function GET() {
     aviationstackKey: Boolean(process.env.AVIATIONSTACK_KEY),
     adsbKey: Boolean(process.env.ADSB_API_KEY),
     adsbRequestsToday: await usageToday('adsb'),
+    // true = adsb.lol החזיר "יותר מדי בקשות", וכל האתר בהפסקה קצרה ממנו
+    adsbCooldown: await inCooldown('adsb'),
     sharedCacheConnected: sharedCacheEnabled,
     sharedCacheWorks,
     message: sharedCacheWorks
