@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 // תשובת fetch מדומה: גם json וגם text
 const resp = (body) => ({ ok: true, status: 200, json: async () => body, text: async () => JSON.stringify(body), headers: { get: () => null } });
-import { fr24Live, fr24ToLive } from '../lib/fr24.js';
+import { fr24Live, fr24ToLive, fr24Available, MONTHLY_CREDITS, DAILY_CREDITS } from '../lib/fr24.js';
 import { lookupLive } from '../lib/adsb.js';
 
 // תשובה אמיתית בפורמט של Flightradar24: W62327 מבודפשט, שמשדרת WZZ894M
@@ -65,5 +65,21 @@ describe('Flightradar24', () => {
     expect(r.reg).toBe('HA-LZY');
     expect(fetch.mock.calls.length).toBe(2);
     expect(fetch.mock.calls[1][0]).toContain('callsigns=WZZ894M');
+  });
+  it('תקציב הקרדיטים: 60,000 עד סוף 2026, ומינואר 30,000', () => {
+    expect(MONTHLY_CREDITS(Date.parse('2026-12-15T12:00:00Z'))).toBe(60000);
+    expect(MONTHLY_CREDITS(Date.parse('2027-01-05T12:00:00Z'))).toBe(30000);
+    expect(DAILY_CREDITS(Date.parse('2026-12-15T12:00:00Z'))).toBe(1838);
+    expect(DAILY_CREDITS(Date.parse('2027-01-05T12:00:00Z'))).toBe(919);
+  });
+  it('עברנו את התקציב היומי בקרדיטים: לא פונים ל-Flightradar24', async () => {
+    vi.stubEnv('FR24_API_TOKEN', 'test-token');
+    vi.stubGlobal('fetch', vi.fn(async () => resp({ data: [{ endpoint: 'live/flight-positions/full', request_count: 300, credits: 99999 }] })));
+    expect(await fr24Available()).toBe(false);
+  });
+  it('בתוך התקציב: פונים', async () => {
+    vi.stubEnv('FR24_API_TOKEN', 'test-token');
+    vi.stubGlobal('fetch', vi.fn(async () => resp({ data: [{ endpoint: 'live/flight-positions/full', request_count: 2, credits: 9 }] })));
+    expect(await fr24Available()).toBe(true);
   });
 });
