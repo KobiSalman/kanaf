@@ -62,5 +62,12 @@ describe('זמן משוער בשדה', () => {
     expect(queueEstimate(crowd(0, 6), t0, { term: '1' }).security).toEqual(queueEstimate(crowd(14), t0, { term: '3' }).security);
   });
   it('טיסה פנימית: בלי ביקורת דרכונים', () => expect(queueEstimate(crowd(5), t0, { term: '3', domestic: true }).passport).toBeNull());
+  it('רק תיק יד (מסלול W): התחנה הראשונה קצרה בהרבה', () => {
+    const withBag = queueEstimate(crowd(14), t0, { term: '3' });
+    const handOnly = queueEstimate(crowd(14), t0, { term: '3', bags: false });
+    expect(handOnly.checkin[1]).toBeLessThan(withBag.checkin[0]);
+    expect(handOnly.security).toEqual(withBag.security);
+    expect(handOnly.total[1]).toBeLessThan(withBag.total[1]);
+  });
   it('בלי לוח: אין הערכה', () => expect(queueEstimate(null, t0, { term: '3' })).toBeNull());
 });

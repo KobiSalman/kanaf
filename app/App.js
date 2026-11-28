@@ -123,6 +123,29 @@ function SearchCard({ flightNo, setFlightNo, date, setDate, onSearch, onCancel, 
   );
 }
 
+// "המטוס שלך בדרך?": הנחיתה בנתב״ג שמביאה ככל הנראה את המטוס של ההמראה שלך (lib/rotation.js)
+function RotationCard({ r, live }) {
+  const tr = useT();
+  const city = r.city || r.from;
+  const est = hhmm(r.estimated);
+  const late = r.expectedDelayMin > 0;
+  const verdict = r.status === 'cancelled' ? tr('הטיסה שמביאה את המטוס בוטלה')
+    : late ? tr('ההמראה עלולה להתעכב בכ-{time}', { time: minutesLabel(r.expectedDelayMin, tr) })
+      : tr('הטיסה צפויה לצאת בזמן');
+  const line = r.status === 'cancelled' ? tr('ייתכן שחברת התעופה תביא מטוס אחר.')
+    : r.status === 'landed' ? tr('המטוס שלך כבר נחת מ{city} ב-{time}', { city, time: est })
+      : r.status === 'landing' ? tr('המטוס שלך נוחת עכשיו מ{city}', { city })
+        : tr('המטוס שלך בדרך מ{city}, צפוי לנחות בנתב״ג ב-{time}', { city, time: est });
+  const over = r.status === 'coming' && live?.live && !live.live.isGround ? live.view?.over?.name : null;
+  return (
+    <section className={`card ${r.status === 'cancelled' ? 'cream' : late ? 'peach' : 'mint'}`} style={{ gap: 6 }} aria-live="polite">
+      <span className="small muted">{tr('המטוס של הטיסה')}</span>
+      <span className="strong" style={{ fontSize: 17, color: late ? 'var(--coral-ink)' : r.status === 'cancelled' ? undefined : 'var(--good)' }}>{verdict}</span>
+      <span style={{ fontSize: 15, lineHeight: 1.5 }}>{line}{over ? ` · ${tr('עכשיו מעל {place}', { place: over })}` : ''}</span>
+    </section>
+  );
+}
+
 function InboundCard({ f, inbound, now }) {
   const tr = useT();
   if (!inbound || inbound.error) return null;
@@ -628,7 +651,7 @@ function CodeshareCard({ f }) {
   );
 }
 
-function FlightsTab({ f, now, editing, setEditing, search, error, changes, clearChanges, goAircraft, goDest, inbound, goStatus, goLive, loading, liveLoading }) {
+function FlightsTab({ f, now, editing, setEditing, search, error, changes, clearChanges, goAircraft, goDest, inbound, rotLive, goStatus, goLive, loading, liveLoading }) {
   const tr = useT();
   const hasFlight = !!f;
   const st = hasFlight ? statusOf(f, tr) : null;
@@ -718,6 +741,7 @@ function FlightsTab({ f, now, editing, setEditing, search, error, changes, clear
     );
     const inboundCard = (
       <>
+              {!fs.departed && f.rotation && !(inbound && ['at_origin', 'inbound'].includes(inbound.state)) && <RotationCard r={f.rotation} live={rotLive} />}
               {!fs.departed && f.aircraft?.registration && (inbound
                 ? <InboundCard f={f} inbound={inbound} now={now} />
                 : <section className="card"><h2>{tr('המטוס הגיע?')}</h2><PlaneLoader small text={tr('בודק איפה המטוס עכשיו…')} /></section>)}
@@ -843,15 +867,16 @@ function FlightsTab({ f, now, editing, setEditing, search, error, changes, clear
     const S = {
       cancelled: [pass, more([codeshareCard, timesCard])],
       early: [pass, destTeaser, more([codeshareCard, planeCard, timesCard])],
-      today: [leavePick, pass, more([destTeaser, codeshareCard, planeCard, inboundCard, timesCard])],
-      airport: [<BoardingLead key="bl" f={f} depAt={t.depAt} />, f.aircraft?.registration ? inboundCard : null, pass, more([destTeaser, codeshareCard, planeCard, gateNote, timesCard])],
+      // כרטיס הטיסה תמיד ראשון, בכל שלב
+      today: [pass, leavePick, more([destTeaser, codeshareCard, planeCard, inboundCard, timesCard])],
+      airport: [pass, <BoardingLead key="bl" f={f} depAt={t.depAt} />, f.aircraft?.registration || f.rotation ? inboundCard : null, more([destTeaser, codeshareCard, planeCard, gateNote, timesCard])],
       air: arrivingTLV
-        ? [airLead, leavePick, pass, more([planeCard, codeshareCard, timesCard])]
-        : [airLead, pass, destTeaser, more([planeCard, codeshareCard, timesCard])],
+        ? [pass, airLead, leavePick, more([planeCard, codeshareCard, timesCard])]
+        : [pass, airLead, destTeaser, more([planeCard, codeshareCard, timesCard])],
       landed: arrivingTLV
-        ? [<LandedLead key="ll" f={f} now={now} waiting />, pass, more([codeshareCard, timesCard, planeCard])]
-        : [<LandedLead key="ll" f={f} now={now} />, destTeaser, pass, more([codeshareCard, timesCard, planeCard])],
-      before: [leavePick, pass, more([inboundCard, planeCard, codeshareCard, timesCard])]
+        ? [pass, <LandedLead key="ll" f={f} now={now} waiting />, more([codeshareCard, timesCard, planeCard])]
+        : [pass, <LandedLead key="ll" f={f} now={now} />, destTeaser, more([codeshareCard, timesCard, planeCard])],
+      before: [pass, leavePick, more([inboundCard, planeCard, codeshareCard, timesCard])]
     };
     if (typeof window !== 'undefined') window.__kanafCtx = { ...(window.__kanafCtx || {}), stage };
     stageView = (S[stage] || S.today).map((x, i) => <Fragment key={i}>{x}</Fragment>);
@@ -1031,7 +1056,7 @@ function LiveTab({ f, now, onRefresh, loading, liveLoading }) {
           <section className="card big" style={{ gap: 6 }}>
             <span className="small muted">{f.viewEstimated ? tr('בערך מעל') : live && !live.isGround ? tr('אתה עכשיו מעל') : tr('המטוס נמצא ב')}</span>
             <span style={{ fontSize: 26, fontWeight: 800 }}>{f.view.over.name}</span>
-            {f.viewEstimated && <span className="small muted">{tr('הערכה לפי הזמן שעבר מההמראה ולפי המסלול הקצר. אין כרגע קליטה של המשדר של המטוס באזור הזה.')}</span>}
+            {f.viewEstimated && <span className="small muted">{tr('הערכה לפי הזמן שעבר מההמראה ולפי המסלול הקצר, כי כרגע אין לנו את המיקום החי של המטוס.')}</span>}
           </section>
         )}
 
@@ -1065,7 +1090,7 @@ function LiveTab({ f, now, onRefresh, loading, liveLoading }) {
               : <div className="tile"><span className="label">{tr('מיקום')}</span><span className="value" style={{ fontSize: 16 }}>{live.latitude.toFixed(2)}°, {live.longitude.toFixed(2)}°</span></div>}
           </div>
         ) : (
-          <div className="card cream">{landed ? tr('הטיסה נחתה.') : departed ? (f.viewEstimated ? tr('אין כרגע קליטה של המטוס. מעל ירדן, סעודיה והמפרץ יש מעט קולטנים, אז שם המיקום מוצג כהערכה. הוא יתעדכן לבד כשהמטוס ייקלט שוב.') : tr('המטוס באוויר, אבל כרגע הוא מחוץ לטווח של קולטני המיקום. בחלק מהמסלולים, למשל מעל סעודיה, המפרץ והאוקיינוס ההודי, כמעט אין קליטה. המיקום יופיע לבד כשהמטוס ייקלט שוב.')) : tr('המיקום החי יופיע אחרי ההמראה.')}</div>
+          <div className="card cream">{landed ? tr('הטיסה נחתה.') : departed ? (f.viewEstimated ? tr('אין כרגע קליטה של המטוס, אז המיקום מוצג כהערכה לפי הזמן שעבר מההמראה. הוא יתעדכן לבד כשהמטוס ייקלט שוב.') : tr('המטוס באוויר, אבל כרגע אין לנו את המיקום שלו. המיקום יופיע לבד כשהמטוס ייקלט שוב.')) : tr('המיקום החי יופיע אחרי ההמראה.')}</div>
         )}
 
         <section className="card">
@@ -1380,7 +1405,8 @@ export default function App() {
       const res = await fetch(apiUrl(tr, `/api/live?${q}`));
       const body = await res.json();
       ok = res.ok;
-      if (!stopped() && res.ok) setEstimate(body.found ? null : body.estimate || null);
+      // גם בשגיאה (השירות עמוס) השרת שולח הערכה לפי הזמן
+      if (!stopped() && (res.ok || body.estimate)) setEstimate(body.found ? null : body.estimate || null);
       if (!stopped() && res.ok && body.found) {
         setAdsb(body);
         if (body.broadcastCallsign) altCallsign.current = body.broadcastCallsign;
@@ -1412,6 +1438,27 @@ export default function App() {
     const id = setInterval(load, 180000);
     return () => { stop = true; clearInterval(id); };
   }, [reg, flight?.flight, flight?.date, departed]);
+
+  // המיקום החי של המטוס שמגיע לטיסה שלך (מהנחיתה המתאימה בלוח), כל 4 דקות עד שהוא נוחת
+  const rot = flight?.rotation;
+  const [rotLive, setRotLive] = useState(null);
+  useEffect(() => {
+    setRotLive(null);
+    if (!rot?.callsign || rot.status !== 'coming' || departed) return;
+    let stop = false;
+    const load = async () => {
+      if (document.hidden) return;
+      try {
+        const q = `callsign=${encodeURIComponent(rot.callsign)}&from=${encodeURIComponent(rot.from)}&to=TLV&dir=arrival`;
+        const res = await fetch(apiUrl(tr, `/api/live?${q}`));
+        const body = await res.json();
+        if (!stop && res.ok) setRotLive(body.found ? body : null);
+      } catch {}
+    };
+    load();
+    const id = setInterval(load, 240000);
+    return () => { stop = true; clearInterval(id); };
+  }, [rot?.callsign, rot?.status, departed]);
 
   const landedBySource = flight?.status === 'landed' || !!flight?.arrival?.actual;
   const view = flight && adsb && !(landedBySource && !adsb.live.isGround)
@@ -1447,7 +1494,7 @@ export default function App() {
   return (
     <main className="app">
       <BrandBar />
-      {tab === 'flights' && <FlightsTab f={view} now={now} editing={editing} setEditing={setEditing} search={searchCard} error={error} changes={changes} clearChanges={() => setChanges(null)} goAircraft={() => setTab('aircraft')} goDest={() => setTab('dest')} inbound={inbound} goStatus={() => setTab('status')} goLive={() => setTab('live')} loading={loading} liveLoading={liveLoading} />}
+      {tab === 'flights' && <FlightsTab f={view} now={now} editing={editing} setEditing={setEditing} search={searchCard} error={error} changes={changes} clearChanges={() => setChanges(null)} goAircraft={() => setTab('aircraft')} goDest={() => setTab('dest')} inbound={inbound} rotLive={rotLive} goStatus={() => setTab('status')} goLive={() => setTab('live')} loading={loading} liveLoading={liveLoading} />}
       {tab === 'live' && <LiveTab f={view} now={now} liveLoading={liveLoading} loading={loading} onRefresh={() => search(flightNo, date)} />}
       {tab === 'nearby' && <NearbyTab now={now} />}
       {tab === 'status' && <StatusTab />}

@@ -46,8 +46,11 @@ export async function GET(request) {
     return NextResponse.json(body, { headers: cdnHeaders(50, 60) });
   } catch (e) {
     const busy = e instanceof RateLimited;
+    // גם כש-adsb.lol לא זמין (למשל נגמרה המכסה היומית), שולחים הערכה לפי הזמן שעבר מההמראה,
+    // כדי שהמסך יראה "בערך מעל..." ולא יישאר בלי מיקום בכלל
+    const est = estimatePosition({ from, to, depMs, etaMs, direction });
     return NextResponse.json(
-      { error: busy ? t('שירות המיקום החי עמוס כרגע. ננסה שוב בעוד רגע.') : t('לא הצלחנו לקבל מיקום חי'), busy },
+      { error: busy ? t('שירות המיקום החי עמוס כרגע. ננסה שוב בעוד רגע.') : t('לא הצלחנו לקבל מיקום חי'), busy, found: false, estimate: est ? { ...est, view: localizeView(est.view, t) } : null },
       { status: busy ? 503 : 502, headers: noStore }
     );
   }

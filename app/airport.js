@@ -91,7 +91,11 @@ function QueueMeter({ crowd, at, term, domestic, atAirport }) {
   const [info, setInfo] = useState(false);
   const [shown, setShown] = useState(false);
   useEffect(() => { const id = setTimeout(() => setShown(true), 60); return () => clearTimeout(id); }, []);
-  const q = queueEstimate(crowd, at, { term, domestic });
+  // עם מזוודה או רק תיק יד (מסלול W): אי אפשר לדעת לבד, אז הנוסע בוחר. הבחירה נשמרת בטלפון
+  const [bags, setBags] = useState(true);
+  useEffect(() => { try { if (localStorage.getItem('kanaf:bags') === 'no') setBags(false); } catch {} }, []);
+  const pickBags = (v) => { setBags(v); try { localStorage.setItem('kanaf:bags', v ? 'yes' : 'no'); } catch {} };
+  const q = queueEstimate(crowd, at, { term, domestic, bags });
   if (!q) return null;
   // הטווח מבודד משמאל לימין, כדי שבעברית יופיע 21–41 ולא 41–21
   const range = (r) => tr('{range} דק׳', { range: `\u2066${r[0]}–${r[1]}\u2069` });
@@ -108,14 +112,22 @@ function QueueMeter({ crowd, at, term, domestic, atAirport }) {
         </span>
         <span className="queue-total">{tr('{range} סה״כ', { range: range(q.total) })}</span>
       </div>
+      <div className="queue-bags" role="radiogroup" aria-label={tr('מה אתם לוקחים?')}>
+        {[[true, tr('🧳 עם מזוודה')], [false, tr('🎒 רק תיק יד')]].map(([v, label]) => (
+          <button key={String(v)} type="button" role="radio" aria-checked={bags === v} className={bags === v ? 'on' : ''} onClick={() => pickBags(v)}>{label}</button>
+        ))}
+      </div>
       <div className="queue-bar" aria-hidden="true">
-        <span className="seg chk" style={{ width: shown ? `${w(q.checkin)}%` : 0 }} />
-        <span className="seg sec" style={{ width: shown ? `${w(q.security)}%` : 0 }} />
-        {q.passport && <span className="seg pas" style={{ width: shown ? `${w(q.passport)}%` : 0 }} />}
+        {/* פס אחד רציף: הצבעים צמודים זה לזה, והקצה מעוגל */}
+        <span className="queue-fill" style={{ width: shown ? `${w(q.checkin) + w(q.security) + w(q.passport)}%` : 0 }}>
+          {[['chk', q.checkin], ['sec', q.security], ['pas', q.passport]].filter(([, r]) => r).map(([k, r]) => (
+            <span key={k} className={`qseg ${k}`} style={{ flexGrow: mid(r) }} />
+          ))}
+        </span>
         <span className="shine" />
       </div>
       <div className="queue-legend">
-        <span><i className="sw chk" aria-hidden="true" />{tr('צ׳ק-אין: {range}', { range: range(q.checkin) })}</span>
+        <span><i className="sw chk" aria-hidden="true" />{q.bags ? tr('צ׳ק-אין: {range}', { range: range(q.checkin) }) : tr('מסלול W: {range}', { range: range(q.checkin) })}</span>
         <span><i className="sw sec" aria-hidden="true" />{tr('בידוק כבודת יד: {range}', { range: range(q.security) })}</span>
         {q.passport && <span><i className="sw pas" aria-hidden="true" />{tr('ביקורת דרכונים: {range}', { range: range(q.passport) })}</span>}
       </div>
