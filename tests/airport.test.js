@@ -40,25 +40,26 @@ describe('רמות עומס', () => {
   });
 });
 
-describe('זמן המתנה משוער בבידוק', () => {
+describe('זמן משוער בשדה', () => {
   const H = 3600e3, t0 = Date.UTC(2026, 10, 29, 6);
   const crowd = (t3, t1 = 0) => ({ hours: Array.from({ length: 8 }, (_, i) => ({ t: t0 + i * H, dep: t3 + t1, arr: 0, term: { 3: t3, 1: t1 } })) });
   it('סופר רק את הטרמינל של הנוסע', () => {
     expect(terminalLoad(crowd(14, 2), t0, '3')).toBe(14);
     expect(terminalLoad(crowd(14, 2), t0, '1')).toBe(2);
   });
-  it('שעה רגועה: בידוק קצר', () => {
-    const q = queueEstimate(crowd(2), t0, { term: '3' });
-    expect(q.security[1]).toBeLessThanOrEqual(15);
+  it('גם בלי תור בכלל: לפחות 5 לצ׳ק-אין, 8 לבידוק ו-4 לדרכונים', () => {
+    const q = queueEstimate(crowd(0), t0, { term: '3' });
+    expect([q.checkin[0], q.security[0], q.passport[0]]).toEqual([5, 8, 4]);
+    expect(q.total[0]).toBeGreaterThanOrEqual(17);
   });
-  it('עמוס: בערך 30 עד 45 דקות בבידוק', () => {
+  it('עמוס: בידוק כבודת יד בערך 20 עד 30 דקות', () => {
     const q = queueEstimate(crowd(14), t0, { term: '3' });
-    expect(q.security[0]).toBeGreaterThanOrEqual(25);
-    expect(q.security[1]).toBeLessThanOrEqual(45);
-    expect(q.total[0]).toBeLessThan(q.total[1]);
+    expect(q.security[0]).toBeGreaterThanOrEqual(15);
+    expect(q.security[1]).toBeLessThanOrEqual(35);
   });
+  it('בשעות הכי עמוסות הבידוק לא עולה הרבה מעל חצי שעה', () => expect(queueEstimate(crowd(40), t0, { term: '3' }).security[1]).toBeLessThanOrEqual(40));
   it('טרמינל 1: פחות טיסות כבר נחשבות עומס', () => {
-    expect(queueEstimate(crowd(0, 6), t0, { term: '1' }).security[0]).toBe(queueEstimate(crowd(14), t0, { term: '3' }).security[0]);
+    expect(queueEstimate(crowd(0, 6), t0, { term: '1' }).security).toEqual(queueEstimate(crowd(14), t0, { term: '3' }).security);
   });
   it('טיסה פנימית: בלי ביקורת דרכונים', () => expect(queueEstimate(crowd(5), t0, { term: '3', domestic: true }).passport).toBeNull());
   it('בלי לוח: אין הערכה', () => expect(queueEstimate(null, t0, { term: '3' })).toBeNull());

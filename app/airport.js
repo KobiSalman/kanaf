@@ -96,26 +96,27 @@ function QueueMeter({ crowd, at, term, domestic, atAirport }) {
   // הטווח מבודד משמאל לימין, כדי שבעברית יופיע 21–41 ולא 41–21
   const range = (r) => tr('{range} דק׳', { range: `\u2066${r[0]}–${r[1]}\u2069` });
   const mid = (r) => (r[0] + r[1]) / 2;
-  const secW = Math.min(100, (mid(q.security) / SCALE) * 100);
-  const pasW = q.passport ? Math.min(100 - secW, (mid(q.passport) / SCALE) * 100) : 0;
+  const w = (r) => (r ? (mid(r) / Math.max(SCALE, mid(q.total))) * 100 : 0);
   const level = q.ratio >= 1 ? 'high' : q.ratio >= 0.55 ? 'mid' : 'low';
   return (
-    <div className={`queue-meter ${level}`} role="group" aria-label={tr('עומס משוער בבידוק ובביקורת הדרכונים')}>
+    <div className={`queue-meter ${level}`} role="group" aria-label={tr('זמן משוער בצ׳ק-אין, בבידוק ובביקורת הדרכונים')}>
       <div className="queue-head">
         <span className="queue-title">
           <span className="live-dot" aria-hidden="true" />
-          {q.passport ? tr('עומס משוער: בידוק + דרכונים') : tr('עומס משוער בבידוק')}
+          {tr('זמן משוער בשדה עד השער')}
           <button type="button" className="info-btn" aria-expanded={info} aria-label={tr('על מה מבוססת ההערכה?')} onClick={() => setInfo((v) => !v)}>i</button>
         </span>
         <span className="queue-total">{tr('{range} סה״כ', { range: range(q.total) })}</span>
       </div>
       <div className="queue-bar" aria-hidden="true">
-        <span className="seg sec" style={{ width: shown ? `${secW}%` : 0 }} />
-        {q.passport && <span className="seg pas" style={{ width: shown ? `${pasW}%` : 0 }} />}
+        <span className="seg chk" style={{ width: shown ? `${w(q.checkin)}%` : 0 }} />
+        <span className="seg sec" style={{ width: shown ? `${w(q.security)}%` : 0 }} />
+        {q.passport && <span className="seg pas" style={{ width: shown ? `${w(q.passport)}%` : 0 }} />}
         <span className="shine" />
       </div>
       <div className="queue-legend">
-        <span><i className="sw sec" aria-hidden="true" />{tr('בידוק ביטחוני: {range}', { range: range(q.security) })}</span>
+        <span><i className="sw chk" aria-hidden="true" />{tr('צ׳ק-אין: {range}', { range: range(q.checkin) })}</span>
+        <span><i className="sw sec" aria-hidden="true" />{tr('בידוק כבודת יד: {range}', { range: range(q.security) })}</span>
         {q.passport && <span><i className="sw pas" aria-hidden="true" />{tr('ביקורת דרכונים: {range}', { range: range(q.passport) })}</span>}
       </div>
       <span className="queue-when">{atAirport ? tr('לפי העומס עכשיו') : tr('לפי העומס הצפוי ב-{time}, כשתגיעו', { time: clockIL(at, tr) })}{q.term ? ` · ${tr('טרמינל {n}', { n: q.term })}` : ''}</span>
@@ -125,7 +126,7 @@ function QueueMeter({ crowd, at, term, domestic, atAirport }) {
           {q.term
             ? tr('החישוב לפי מספר הטיסות שממריאות מטרמינל {n} כשעתיים עד ארבע שעות אחרי שתגיעו (כ-{count} טיסות בשעה), כי הנוסעים שלהן יעמדו איתכם בתור. המקור: לוח הטיסות של רשות שדות התעופה.', { n: q.term, count: q.flights })
             : tr('החישוב לפי מספר הטיסות שממריאות מנתב״ג כשעתיים עד ארבע שעות אחרי שתגיעו (כ-{count} טיסות בשעה), כי הנוסעים שלהן יעמדו איתכם בתור. המקור: לוח הטיסות של רשות שדות התעופה.', { count: q.flights })}{' '}
-          {tr('את המספר המרנו לדקות לפי זמני ההמתנה שרשות שדות התעופה פרסמה: פחות מרבע שעה בשעות רגועות, וכ-35 דקות לבידוק ולרישום בשעות העמוסות. מספר הבודקים בפועל, חגים ומזוודות יכולים לשנות את הזמן.')}
+          {tr('גם כשאין תור בכלל לוקח זמן: כ-5 דקות לצ׳ק-אין או למעבר עם העגלה, לפחות 8 דקות לבידוק כבודת היד, ולרוב כ-5 דקות לביקורת הדרכונים. ככל שיותר טיסות ממריאות, התורים מתארכים, ובשעות הכי עמוסות הבידוק לבדו יכול לקחת כחצי שעה. מספר הבודקים בפועל, חגים ומזוודות יכולים לשנות את הזמן.')}
         </p>
       )}
     </div>

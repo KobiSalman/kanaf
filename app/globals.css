@@ -313,14 +313,17 @@ button:disabled { opacity: 0.6; cursor: default; }
 .queue-bar { position: relative; height: 12px; border-radius: 999px; background: rgba(255,255,255,.14); overflow: hidden; display: flex; }
 .queue-bar .seg { height: 100%; transition: width 1.4s cubic-bezier(.2,.8,.2,1); }
 .queue-bar .seg.sec { background: var(--sun); }
-.queue-bar .seg.pas { background: #2EC4A6; transition-delay: .5s; }
+.queue-bar .seg.chk { background: #FF8A65; }
+.queue-bar .seg.sec { transition-delay: .35s; }
+.queue-bar .seg.pas { background: #2EC4A6; transition-delay: .7s; }
 .queue-bar .shine { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,.35) 50%, rgba(255,255,255,0) 100%); width: 40%; animation: queue-shine 2.6s ease-in-out infinite; }
 [dir='rtl'] .queue-bar .shine { animation-name: queue-shine-rtl; }
 @keyframes queue-shine { from { transform: translateX(-120%); } to { transform: translateX(300%); } }
 @keyframes queue-shine-rtl { from { transform: translateX(120%); } to { transform: translateX(-300%); } }
-.queue-legend { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 12px; color: rgba(255,255,255,.85); }
+.queue-legend { display: flex; justify-content: space-between; gap: 6px 10px; flex-wrap: wrap; font-size: 12px; color: rgba(255,255,255,.85); }
 .queue-legend span { display: inline-flex; align-items: center; gap: 6px; }
 .sw { width: 9px; height: 9px; border-radius: 3px; display: inline-block; }
+.sw.chk { background: #FF8A65; }
 .sw.sec { background: var(--sun); }
 .sw.pas { background: #2EC4A6; }
 .queue-when { font-size: 11px; color: rgba(255,255,255,.65); }
