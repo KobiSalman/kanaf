@@ -118,9 +118,12 @@ function QueueMeter({ crowd, at, term, domestic, atAirport }) {
         ))}
       </div>
       <div className="queue-bar" aria-hidden="true">
-        <span className="seg chk" style={{ width: shown ? `${w(q.checkin)}%` : 0 }} />
-        <span className="seg sec" style={{ width: shown ? `${w(q.security)}%` : 0 }} />
-        {q.passport && <span className="seg pas" style={{ width: shown ? `${w(q.passport)}%` : 0 }} />}
+        {/* פס אחד רציף: הצבעים צמודים זה לזה, והקצה מעוגל */}
+        <span className="queue-fill" style={{ width: shown ? `${w(q.checkin) + w(q.security) + w(q.passport)}%` : 0 }}>
+          {[['chk', q.checkin], ['sec', q.security], ['pas', q.passport]].filter(([, r]) => r).map(([k, r]) => (
+            <span key={k} className={`qseg ${k}`} style={{ flexGrow: mid(r) }} />
+          ))}
+        </span>
         <span className="shine" />
       </div>
       <div className="queue-legend">
