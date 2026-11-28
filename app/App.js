@@ -126,39 +126,22 @@ function SearchCard({ flightNo, setFlightNo, date, setDate, onSearch, onCancel, 
 // "המטוס שלך בדרך?": הנחיתה בנתב״ג שמביאה ככל הנראה את המטוס של ההמראה שלך (lib/rotation.js)
 function RotationCard({ r, live }) {
   const tr = useT();
-  const city = r.city ? `${r.city} (${r.from})` : r.from;
-  const est = hhmm(r.estimated), sched = hhmm(r.scheduled);
-  let title, text, tone, badge;
-  if (r.status === 'cancelled') {
-    title = tr('הטיסה שמביאה את המטוס בוטלה');
-    text = tr('{flight} מ{city} בוטלה. ייתכן שחברת התעופה תביא מטוס אחר, אז כדאי לעקוב אחרי ההודעות שלה.', { flight: r.flight, city });
-    tone = 'warn'; badge = tr('לשים לב');
-  } else if (r.status === 'landed') {
-    title = tr('המטוס שלך כבר נחת ✓');
-    text = tr('ככל הנראה זה המטוס של {flight} מ{city}, שנחת בנתב״ג ב-{time}.', { flight: r.flight, city, time: est });
-  } else {
-    title = r.status === 'landing' ? tr('המטוס שלך נוחת עכשיו') : tr('המטוס שלך בדרך');
-    const when = r.earlyMin >= 5 ? tr('{n} דק׳ לפני הזמן, מתוכנן ל-{time}', { n: r.earlyMin, time: sched }) : r.lateMin >= 5 ? tr('באיחור של {n} דק׳, מתוכנן ל-{time}', { n: r.lateMin, time: sched }) : tr('בזמן');
-    text = tr('ככל הנראה זה המטוס של {flight} מ{city}, שצפוי לנחות בנתב״ג ב-{time} ({when}).', { flight: r.flight, city, time: est, when });
-  }
-  if (r.status !== 'cancelled') {
-    if (r.expectedDelayMin > 0) { tone = 'bad'; badge = tr('עיכוב אפשרי'); }
-    else { tone = 'good'; badge = tr('צפויה בזמן'); }
-  }
-  const km = live?.live && !live.live.isGround ? Math.round(distanceKm(live.live.latitude, live.live.longitude, 32.0114, 34.8867)) : null;
-  const over = live?.view?.over?.name;
+  const city = r.city || r.from;
+  const est = hhmm(r.estimated);
+  const late = r.expectedDelayMin > 0;
+  const verdict = r.status === 'cancelled' ? tr('הטיסה שמביאה את המטוס בוטלה')
+    : late ? tr('ההמראה עלולה להתעכב בכ-{time}', { time: minutesLabel(r.expectedDelayMin, tr) })
+      : tr('הטיסה צפויה לצאת בזמן');
+  const line = r.status === 'cancelled' ? tr('ייתכן שחברת התעופה תביא מטוס אחר.')
+    : r.status === 'landed' ? tr('המטוס שלך כבר נחת מ{city} ב-{time}', { city, time: est })
+      : r.status === 'landing' ? tr('המטוס שלך נוחת עכשיו מ{city}', { city })
+        : tr('המטוס שלך בדרך מ{city}, צפוי לנחות בנתב״ג ב-{time}', { city, time: est });
+  const over = r.status === 'coming' && live?.live && !live.live.isGround ? live.view?.over?.name : null;
   return (
-    <section className={`card ${tone === 'bad' ? 'peach' : tone === 'good' ? 'mint' : 'cream'}`} style={{ gap: 8 }} aria-live="polite">
-      <div className="row">
-        <h2>{tr('המטוס של הטיסה')}</h2>
-        {badge && <span className={`badge ${tone}`}>{badge}</span>}
-      </div>
-      <span className="strong">{title}</span>
-      <span style={{ fontSize: 15, lineHeight: 1.55 }}>{text}</span>
-      {km != null && <span style={{ fontSize: 15 }}>✈️ {over ? tr('עכשיו מעל {place}, כ-{km} ק״מ מנתב״ג', { place: over, km }) : tr('עכשיו באוויר, כ-{km} ק״מ מנתב״ג', { km })}</span>}
-      {r.expectedDelayMin > 0 && <span className="strong" style={{ color: 'var(--coral-ink)' }}>{tr('ההמראה שלך עלולה להתעכב בכ-{time}', { time: minutesLabel(r.expectedDelayMin, tr) })}</span>}
-      {r.status !== 'cancelled' && !(r.expectedDelayMin > 0) && <span className="strong" style={{ color: 'var(--good)' }}>{tr('יש מספיק זמן להכנה בין הטיסות')}</span>}
-      <span className="small muted">{tr('הערכה בלבד, לפי הלוח של נתב״ג: נחיתה של אותה חברה מאותו שדה, וזמן הכנה של כ-45 דק׳. חברת התעופה יכולה להחליף מטוס, וזמן ההמראה הרשמי הוא זה שקובע.')}</span>
+    <section className={`card ${r.status === 'cancelled' ? 'cream' : late ? 'peach' : 'mint'}`} style={{ gap: 6 }} aria-live="polite">
+      <span className="small muted">{tr('המטוס של הטיסה')}</span>
+      <span className="strong" style={{ fontSize: 17, color: late ? 'var(--coral-ink)' : r.status === 'cancelled' ? undefined : 'var(--good)' }}>{verdict}</span>
+      <span style={{ fontSize: 15, lineHeight: 1.5 }}>{line}{over ? ` · ${tr('עכשיו מעל {place}', { place: over })}` : ''}</span>
     </section>
   );
 }
