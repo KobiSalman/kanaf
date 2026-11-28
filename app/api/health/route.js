@@ -39,6 +39,7 @@ export async function GET() {
     fr24Cooldown: await inCooldown('fr24'),
     // הניצול לפי Flightradar24 עצמו (קרדיטים), כשיש מפתח
     fr24Usage: await fr24Usage(),
+    fr24Last: await cacheGet('fr24:last'),
     sharedCacheConnected: sharedCacheEnabled,
     sharedCacheWorks,
     message: sharedCacheWorks
