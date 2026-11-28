@@ -22,6 +22,12 @@ describe('המטוס שלך בדרך', () => {
   it('הצהריים: 17 דקות איחור בנחיתה מספיקות לעיכוב קטן', () => expect(rotationOf(rows, { op: 'W9', no: '5302', loc: 'LTN', stol: '2026-11-28T15:20:00' }).expectedDelayMin).toBe(5));
   it('פער של כמעט 3 שעות עדיין נחשב אותו מטוס', () => expect(findInbound(rows, { op: 'BA', no: '405', loc: 'LHR', stol: '2026-11-28T06:10:00' })).not.toBeNull());
   it('יותר מ-5 שעות: לא מניחים שזה אותו מטוס', () => expect(findInbound([row('A', 'BA', '1', 'LHR', '03:00'), row('D', 'BA', '2', 'LHR', '09:00')], { op: 'BA', no: '2', loc: 'LHR', stol: '2026-11-28T09:00:00' })).toBeNull());
+  it('קו ארוך: דלתא נוחתת מניו יורק ב-17:30 וממריאה חזרה ב-23:30', () => {
+    const jfk = [row('A', 'DL', '234', 'JFK', '17:30', '18:00', 'FINAL'), row('A', 'LY', '4000', 'JFK', '17:30', '18:00', 'FINAL'), row('D', 'DL', '235', 'JFK', '23:30'), row('D', 'LY', '4001', 'JFK', '23:30')];
+    const dep = { op: 'LY', no: '4001', loc: 'JFK', stol: '2026-11-28T23:30:00' };
+    expect(findInbound(jfk, dep)).toBeNull();
+    expect(rotationOf(jfk, dep, () => null, { longHaul: true })).toMatchObject({ flight: 'LY4000', expectedDelayMin: 0 });
+  });
   it('בלי נחיתה מתאימה: אין הערכה', () => expect(findInbound(rows, { op: 'LY', no: '315', loc: 'LHR', stol: '2026-11-28T10:00:00' })).toBeNull());
   it('כל נחיתה משויכת להמראה אחת', () => {
     const two = [row('A', 'W9', '1', 'ATH', '10:00'), row('D', 'W9', '2', 'ATH', '11:00'), row('D', 'W9', '4', 'ATH', '13:00')];
