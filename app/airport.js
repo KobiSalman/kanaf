@@ -103,7 +103,7 @@ function QueueMeter({ crowd, at, term, domestic, atAirport }) {
       <div className="queue-head">
         <span className="queue-title">
           <span className="live-dot" aria-hidden="true" />
-          {tr('זמן משוער בשדה עד השער')}
+          {tr('זמן משוער בשדה עד הדיוטי פרי')}
           <button type="button" className="info-btn" aria-expanded={info} aria-label={tr('על מה מבוססת ההערכה?')} onClick={() => setInfo((v) => !v)}>i</button>
         </span>
         <span className="queue-total">{tr('{range} סה״כ', { range: range(q.total) })}</span>
