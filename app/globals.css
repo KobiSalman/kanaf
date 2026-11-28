@@ -335,3 +335,9 @@ button:disabled { opacity: 0.6; cursor: default; }
 .queue-bags button { flex: 1; height: 32px; border: none; border-radius: 999px; background: transparent; color: rgba(255,255,255,.8); font: 600 13px Rubik, system-ui, sans-serif; cursor: pointer; }
 .queue-bags button.on { background: #fff; color: var(--ink); font-weight: 800; }
 .queue-bags button:focus-visible { outline: 3px solid var(--sun); outline-offset: 1px; }
+
+/* לוח נתב״ג: חציצה בין הימים וכפתור "הצג עוד" */
+.board-day { position: sticky; top: 0; z-index: 1; margin: 6px 0 2px; padding: 7px 10px; border-radius: 10px; background: var(--ink); color: #fff; font-size: 13px; font-weight: 800; letter-spacing: .2px; }
+.board-day:first-child { margin-top: 0; }
+.board-more { height: 48px; border-radius: 14px; border: 2px solid var(--ink); background: #fff; color: var(--ink); font-family: inherit; font-size: 15px; font-weight: 800; cursor: pointer; }
+.board-more:disabled { opacity: .6; cursor: default; }

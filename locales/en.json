@@ -791,5 +791,8 @@
  "מסלול W: {range}": "W lane: {range}",
  "אין כרגע קליטה של המטוס, אז המיקום מוצג כהערכה לפי הזמן שעבר מההמראה. הוא יתעדכן לבד כשהמטוס ייקלט שוב.": "We're not receiving the aircraft right now, so its position is estimated from the time since take-off. It will update by itself once the aircraft is picked up again.",
  "המטוס באוויר, אבל כרגע אין לנו את המיקום שלו. המיקום יופיע לבד כשהמטוס ייקלט שוב.": "The aircraft is airborne, but we don't have its position right now. It will appear by itself once the aircraft is picked up again.",
- "הערכה לפי הזמן שעבר מההמראה ולפי המסלול הקצר, כי כרגע אין לנו את המיקום החי של המטוס.": "Estimated from the time since take-off and the shortest route, because we don't have the aircraft's live position right now."
+ "הערכה לפי הזמן שעבר מההמראה ולפי המסלול הקצר, כי כרגע אין לנו את המיקום החי של המטוס.": "Estimated from the time since take-off and the shortest route, because we don't have the aircraft's live position right now.",
+ "שעתיים אחורה ו-{n} שעות קדימה": "2 hours back and {n} hours ahead",
+ "טוען…": "Loading…",
+ "הצג עוד 12 שעות": "Show 12 more hours"
 }

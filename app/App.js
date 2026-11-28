@@ -432,6 +432,15 @@ const ARROW = GO;
 // שעה בשעון ישראל, לפי השפה
 const clockOf = (ms, tr) => new Date(ms).toLocaleTimeString(tr.locale, { timeZone: 'Asia/Jerusalem', hour: '2-digit', minute: '2-digit', hour12: false });
 
+// כותרת היום בלוח: "היום · שבת 28.11", "מחר · ראשון 29.11"
+function boardDayLabel(day, now, tr) {
+  const jlm = (ms) => new Date(ms).toLocaleDateString('en-CA', { timeZone: 'Asia/Jerusalem' });
+  const at = Date.parse(`${day}T12:00:00Z`);
+  const name = new Date(at).toLocaleDateString(tr.locale, { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'numeric' });
+  const rel = day === jlm(now) ? tr('היום') : day === jlm(now + 864e5) ? tr('מחר') : day === jlm(now - 864e5) ? tr('אתמול') : null;
+  return rel ? `${rel} · ${name}` : name;
+}
+
 const BOARD_TONE = (st) => (/CANCEL/.test(st) ? 'bad' : st === 'DELAYED' ? 'warn' : 'good');
 
 function BoardTab({ now, onOpen }) {
@@ -441,25 +450,29 @@ function BoardTab({ now, onOpen }) {
   const [query, setQuery] = useState('');
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
+  const [ahead, setAhead] = useState(12);
+  const [loadingMore, setLoadingMore] = useState(false);
 
   useEffect(() => { const t = setTimeout(() => setQuery(q.trim()), 350); return () => clearTimeout(t); }, [q]);
+  // חיפוש חדש או מעבר בין המראות לנחיתות: חוזרים ל-12 שעות
+  useEffect(() => { setAhead(12); setData(null); setError(''); }, [dir, query]);
 
   useEffect(() => {
     let stop = false;
-    setData(null); setError('');
     const load = async () => {
       if (document.hidden) return;
       try {
-        const res = await fetch(apiUrl(tr, `/api/board?dir=${dir}&q=${encodeURIComponent(query)}`));
+        const res = await fetch(apiUrl(tr, `/api/board?dir=${dir}&q=${encodeURIComponent(query)}&ahead=${ahead}`));
         const body = await res.json();
         if (stop) return;
         if (!res.ok) setError(body.error || tr('משהו השתבש')); else { setData(body); setError(''); }
       } catch { if (!stop) setError(tr('אין חיבור לאינטרנט')); }
+      if (!stop) setLoadingMore(false);
     };
     load();
     const id = setInterval(load, 120000);
     return () => { stop = true; clearInterval(id); };
-  }, [dir, query, tr]);
+  }, [dir, query, ahead, tr]);
 
   const theme = skyTheme('Asia/Jerusalem', now);
   const rows = data?.rows || [];
@@ -469,7 +482,7 @@ function BoardTab({ now, onOpen }) {
         <Sky theme={theme} flyer />
         <span className="pill">{tr('לוח נתב״ג חי')} ✦</span>
         <h1>{dir === 'D' ? tr('המראות') : tr('נחיתות')}</h1>
-        <p style={{ fontSize: 14, opacity: 0.9 }}>{dir === 'D' ? tr('מה ממריא מנתב״ג') : tr('מה נוחת בנתב״ג')} · {query ? tr('שלושת הימים הקרובים') : tr('שעתיים אחורה ו-12 שעות קדימה')}</p>
+        <p style={{ fontSize: 14, opacity: 0.9 }}>{dir === 'D' ? tr('מה ממריא מנתב״ג') : tr('מה נוחת בנתב״ג')} · {query ? tr('שלושת הימים הקרובים') : ahead === 12 ? tr('שעתיים אחורה ו-12 שעות קדימה') : tr('שעתיים אחורה ו-{n} שעות קדימה', { n: ahead })}</p>
       </header>
       <div className="content flat">
         <div role="tablist" aria-label={tr('המראות או נחיתות')} style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 8 }}>
@@ -491,11 +504,16 @@ function BoardTab({ now, onOpen }) {
 
         {rows.length > 0 && (
           <section className="card" style={{ padding: 8, gap: 0 }}>
-            {rows.map((r) => {
+            {rows.map((r, i) => {
               const late = r.ptol !== r.stol;
               const past = r.t < now;
+              // חציצה בין הימים, לפי התאריך בשעון ישראל של השעה המעודכנת
+              const day = r.ptol.slice(0, 10);
+              const newDay = i === 0 || day !== rows[i - 1].ptol.slice(0, 10);
               return (
-                <button key={`${r.op}${r.fn}${r.stol}`} type="button" onClick={() => onOpen(`${r.op}${r.no ?? r.fn}`, r.stol.slice(0, 10))}
+                <Fragment key={`${r.op}${r.fn}${r.stol}`}>
+                {newDay && <div className="board-day" role="heading" aria-level={3}>{boardDayLabel(day, now, tr)}</div>}
+                <button type="button" onClick={() => onOpen(`${r.op}${r.no ?? r.fn}`, r.stol.slice(0, 10))}
                   style={{ display: 'grid', gridTemplateColumns: '58px 1fr auto', gap: 10, alignItems: 'center', padding: '10px 8px', border: 'none',
                     borderBottom: '1px solid #EAF1F7', textAlign: 'start', fontFamily: 'inherit', color: 'inherit', cursor: 'pointer', background: past ? '#F1F5F9' : 'none' }}>
                   <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
@@ -511,9 +529,15 @@ function BoardTab({ now, onOpen }) {
                   </span>
                   <span className={`badge ${BOARD_TONE(r.st)}`} style={{ fontSize: 12 }}>{r.stHe || r.st}</span>
                 </button>
+                </Fragment>
               );
             })}
           </section>
+        )}
+        {data?.more && !query && (
+          <button type="button" className="board-more" disabled={loadingMore} onClick={() => { setLoadingMore(true); setAhead((h) => Math.min(120, h + 12)); }}>
+            {loadingMore ? tr('טוען…') : tr('הצג עוד 12 שעות')}
+          </button>
         )}
         {data && <p className="small muted" style={{ margin: 0 }}>{tr('נתונים רשמיים מלוח נתב״ג של רשות שדות התעופה, מתעדכנים כל כמה דקות')} · {agoLabel(now - Date.parse(data.at), tr)}. {tr('לחיצה על טיסה פותחת אותה.')}</p>}
       </div>
