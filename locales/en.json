@@ -794,5 +794,6 @@
  "הערכה לפי הזמן שעבר מההמראה ולפי המסלול הקצר, כי כרגע אין לנו את המיקום החי של המטוס.": "Estimated from the time since take-off and the shortest route, because we don't have the aircraft's live position right now.",
  "שעתיים אחורה ו-{n} שעות קדימה": "2 hours back and {n} hours ahead",
  "טוען…": "Loading…",
- "הצג עוד 12 שעות": "Show 12 more hours"
+ "הצג עוד 12 שעות": "Show 12 more hours",
+ "שעת ההמראה בפועל והנחיתה הצפויה לפי Flightradar24, לפי המיקום החי של המטוס.": "Actual take-off and expected landing from Flightradar24, based on the aircraft's live position."
 }

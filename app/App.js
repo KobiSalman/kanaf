@@ -1,7 +1,7 @@
 'use client';
 
-import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
-import { hhmm, localToInstant, todayIn, minutesLabel, agoLabel } from '../lib/time';
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { hhmm, localToInstant, todayIn, minutesLabel, agoLabel, toLocal } from '../lib/time';
 import { LeaveHomeCard, PickupCard, CrowdForecast } from './airport';
 import { BrandBar } from './Logo';
 import InstallHint from './InstallHint';
@@ -432,6 +432,28 @@ const ARROW = GO;
 // שעה בשעון ישראל, לפי השפה
 const clockOf = (ms, tr) => new Date(ms).toLocaleTimeString(tr.locale, { timeZone: 'Asia/Jerusalem', hour: '2-digit', minute: '2-digit', hour12: false });
 
+// זמנים מ-Flightradar24, כשהמיקום החי הגיע משם: שעת ההמראה בפועל ושעת הנחיתה הצפויה לפי המסלול האמיתי.
+// עדיף על ההערכה שלנו לפי המרחק (LY86 מבנגקוק: לפי המרחק 23:50, בפועל 22:23) ועל השעה בלוח לפני העדכון
+function withLive(f, live) {
+  const x = live?.source === 'fr24' ? live.fr24 : null;
+  if (!f || !x) return f;
+  if ((x.dest && f.arrival?.iata && x.dest !== f.arrival.iata) || (x.orig && f.departure?.iata && x.orig !== f.departure.iata)) return f;
+  const dep = { ...f.departure }, arr = { ...f.arrival };
+  const local = (iso, tz) => (iso && tz ? toLocal(Date.parse(iso), tz) : null);
+  const off = local(x.takeoff, dep.timezone);
+  if (off) {
+    if (dep.estimatedByUs) { dep.ourSched = true; dep.estimatedByUs = false; }
+    dep.actual = off; dep.estimated = off; dep.by = 'fr24';
+  }
+  const landed = local(x.landed, arr.timezone), eta = local(x.eta, arr.timezone);
+  if (landed || (eta && !arr.actual)) {
+    if (arr.estimatedByUs) { arr.ourSched = true; arr.estimatedByUs = false; }
+    if (landed) arr.actual = landed; else arr.estimated = eta;
+    arr.by = 'fr24';
+  }
+  return { ...f, departure: dep, arrival: arr };
+}
+
 // כותרת היום בלוח: "היום · שבת 28.11", "מחר · ראשון 29.11"
 function boardDayLabel(day, now, tr) {
   const jlm = (ms) => new Date(ms).toLocaleDateString('en-CA', { timeZone: 'Asia/Jerusalem' });
@@ -775,14 +797,14 @@ function FlightsTab({ f, now, editing, setEditing, search, error, changes, clear
       <>
               <section className="card">
                 <h2>{tr('הזמנים')}</h2>
-                <div className="row"><span className="muted">{f.departure.estimatedByUs ? tr('המראה משוערת (לפי המרחק, שעון מקומי)') : tr('המראה מתוכננת')}</span><span className="strong">{approx(f.departure)}{hhmm(f.departure.estimated || f.departure.scheduled)}</span></div>
+                {!f.departure.ourSched && <div className="row"><span className="muted">{f.departure.estimatedByUs ? tr('המראה משוערת (לפי המרחק, שעון מקומי)') : tr('המראה מתוכננת')}</span><span className="strong">{approx(f.departure)}{hhmm(f.departure.estimated || f.departure.scheduled)}</span></div>}
                 {f.source === 'iaa' && f.direction === 'departure' && !f.departure.actual && f.departure.delay > 0 && (
                   <div className="row"><span className="muted">{tr('שעה מעודכנת')}</span><span className="strong" style={{ color: 'var(--coral-ink)' }}>{hhmm(f.departure.estimated)} · {tr('איחור {n} דק׳', { n: f.departure.delay })}</span></div>
                 )}
                 {f.departure.actual && (
                   <div className="row"><span className="muted">{tr('המראה בפועל')}</span><span className="strong" style={{ color: f.departure.delay > 0 ? 'var(--coral-ink)' : 'var(--good)' }}>{hhmm(f.departure.actual)}{f.departure.delay > 0 ? ` · ${tr('איחור {n} דק׳', { n: f.departure.delay })}` : ''}</span></div>
                 )}
-                {!f.arrival.estimatedByUs && <div className="row"><span className="muted">{tr('נחיתה מתוכננת (שעון מקומי)')}</span><span className="strong">{hhmm(f.arrival.scheduled)}</span></div>}
+                {!f.arrival.estimatedByUs && !f.arrival.ourSched && <div className="row"><span className="muted">{tr('נחיתה מתוכננת (שעון מקומי)')}</span><span className="strong">{hhmm(f.arrival.scheduled)}</span></div>}
                 <div className="row"><span className="muted">{f.arrival.actual ? tr('נחיתה בפועל') : f.arrival.estimatedByUs ? tr('נחיתה משוערת (לפי המרחק, שעון מקומי)') : tr('נחיתה צפויה')}</span>
                   <span className="strong" style={{ color: 'var(--good)' }}>
                     {approx(f.arrival)}{hhmm(f.arrival.actual || f.arrival.estimated || f.arrival.scheduled)}
@@ -791,7 +813,7 @@ function FlightsTab({ f, now, editing, setEditing, search, error, changes, clear
                   </span>
                 </div>
                 {f.arrival.terminal && <div className="row"><span className="muted">{tr('טרמינל נחיתה')}</span><span className="strong">{f.arrival.terminal}</span></div>}
-                <span className="small muted">{f.source === 'iaa' ? tr('נתונים רשמיים מלוח נתב״ג של רשות שדות התעופה') : tr('נתונים אמיתיים מ-Aviationstack')} · {agoLabel(now - Date.parse(f.fetchedAt), tr)}</span>
+                <span className="small muted">{f.source === 'iaa' ? tr('נתונים רשמיים מלוח נתב״ג של רשות שדות התעופה') : tr('נתונים אמיתיים מ-Aviationstack')} · {agoLabel(now - Date.parse(f.fetchedAt), tr)}{(f.departure.by === 'fr24' || f.arrival.by === 'fr24') ? `. ${tr('שעת ההמראה בפועל והנחיתה הצפויה לפי Flightradar24, לפי המיקום החי של המטוס.')}` : ''}</span>
               </section>
       </>
     );
@@ -1324,7 +1346,10 @@ export default function App() {
   const tr = useT();
   const [flightNo, setFlightNo] = useState('');
   const [date, setDate] = useState('');
-  const [flight, setFlight] = useState(null);
+  const [flightRaw, setFlight] = useState(null);
+  const [adsb, setAdsb] = useState(null);
+  // הטיסה כפי שמוצגת: הלוח של נתב״ג, עם הזמנים של Flightradar24 כשהמטוס באוויר
+  const flight = useMemo(() => withLive(flightRaw, adsb), [flightRaw, adsb]);
   const loadedAt = useRef(0);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -1335,7 +1360,6 @@ export default function App() {
   // פרטים שמצורפים אוטומטית ל"דווח על בעיה"
   useEffect(() => { window.__kanafCtx = { ...(window.__kanafCtx || {}), flight: flight?.flight || null, date: flight?.date || null, tab }; }, [flight, tab]);
   const [now, setNow] = useState(Date.now());
-  const [adsb, setAdsb] = useState(null);
   const [estimate, setEstimate] = useState(null);
   const [liveLoading, setLiveLoading] = useState(false);
   const [wasAirborne, setWasAirborne] = useState(false);
