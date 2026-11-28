@@ -1056,7 +1056,7 @@ function LiveTab({ f, now, onRefresh, loading, liveLoading }) {
           <section className="card big" style={{ gap: 6 }}>
             <span className="small muted">{f.viewEstimated ? tr('בערך מעל') : live && !live.isGround ? tr('אתה עכשיו מעל') : tr('המטוס נמצא ב')}</span>
             <span style={{ fontSize: 26, fontWeight: 800 }}>{f.view.over.name}</span>
-            {f.viewEstimated && <span className="small muted">{tr('הערכה לפי הזמן שעבר מההמראה ולפי המסלול הקצר. אין כרגע קליטה של המשדר של המטוס באזור הזה.')}</span>}
+            {f.viewEstimated && <span className="small muted">{tr('הערכה לפי הזמן שעבר מההמראה ולפי המסלול הקצר, כי כרגע אין לנו את המיקום החי של המטוס.')}</span>}
           </section>
         )}
 
@@ -1090,7 +1090,7 @@ function LiveTab({ f, now, onRefresh, loading, liveLoading }) {
               : <div className="tile"><span className="label">{tr('מיקום')}</span><span className="value" style={{ fontSize: 16 }}>{live.latitude.toFixed(2)}°, {live.longitude.toFixed(2)}°</span></div>}
           </div>
         ) : (
-          <div className="card cream">{landed ? tr('הטיסה נחתה.') : departed ? (f.viewEstimated ? tr('אין כרגע קליטה של המטוס. מעל ירדן, סעודיה והמפרץ יש מעט קולטנים, אז שם המיקום מוצג כהערכה. הוא יתעדכן לבד כשהמטוס ייקלט שוב.') : tr('המטוס באוויר, אבל כרגע הוא מחוץ לטווח של קולטני המיקום. בחלק מהמסלולים, למשל מעל סעודיה, המפרץ והאוקיינוס ההודי, כמעט אין קליטה. המיקום יופיע לבד כשהמטוס ייקלט שוב.')) : tr('המיקום החי יופיע אחרי ההמראה.')}</div>
+          <div className="card cream">{landed ? tr('הטיסה נחתה.') : departed ? (f.viewEstimated ? tr('אין כרגע קליטה של המטוס, אז המיקום מוצג כהערכה לפי הזמן שעבר מההמראה. הוא יתעדכן לבד כשהמטוס ייקלט שוב.') : tr('המטוס באוויר, אבל כרגע אין לנו את המיקום שלו. המיקום יופיע לבד כשהמטוס ייקלט שוב.')) : tr('המיקום החי יופיע אחרי ההמראה.')}</div>
         )}
 
         <section className="card">
@@ -1405,7 +1405,8 @@ export default function App() {
       const res = await fetch(apiUrl(tr, `/api/live?${q}`));
       const body = await res.json();
       ok = res.ok;
-      if (!stopped() && res.ok) setEstimate(body.found ? null : body.estimate || null);
+      // גם בשגיאה (השירות עמוס) השרת שולח הערכה לפי הזמן
+      if (!stopped() && (res.ok || body.estimate)) setEstimate(body.found ? null : body.estimate || null);
       if (!stopped() && res.ok && body.found) {
         setAdsb(body);
         if (body.broadcastCallsign) altCallsign.current = body.broadcastCallsign;

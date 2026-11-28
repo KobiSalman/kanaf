@@ -269,7 +269,6 @@
  "בערך מעל": "Roughly over",
  "אתה עכשיו מעל": "You're now over",
  "המטוס נמצא ב": "The aircraft is in",
- "הערכה לפי הזמן שעבר מההמראה ולפי המסלול הקצר. אין כרגע קליטה של המשדר של המטוס באזור הזה.": "Estimated from the time since departure and the shortest route. We're not receiving the aircraft's transponder in this area right now.",
  "מה רואים מהחלון": "What you can see from the window",
  "שמאל": "Left",
  "ימין": "Right",
@@ -283,8 +282,6 @@
  "טמפרטורה בחוץ": "Outside temperature",
  "מיקום": "Position",
  "הטיסה נחתה.": "The flight has landed.",
- "אין כרגע קליטה של המטוס. מעל ירדן, סעודיה והמפרץ יש מעט קולטנים, אז שם המיקום מוצג כהערכה. הוא יתעדכן לבד כשהמטוס ייקלט שוב.": "We're not receiving the aircraft right now. There are few receivers over Jordan, Saudi Arabia and the Gulf, so the position there is an estimate. It will update by itself once the aircraft is picked up again.",
- "המטוס באוויר, אבל כרגע הוא מחוץ לטווח של קולטני המיקום. בחלק מהמסלולים, למשל מעל סעודיה, המפרץ והאוקיינוס ההודי, כמעט אין קליטה. המיקום יופיע לבד כשהמטוס ייקלט שוב.": "The aircraft is airborne but currently out of range of the position receivers. On some routes, for example over Saudi Arabia, the Gulf and the Indian Ocean, there's almost no coverage. The position will appear by itself once the aircraft is picked up again.",
  "המיקום החי יופיע אחרי ההמראה.": "The live position will appear after take-off.",
  "עכשיו: {phase}": "Now: {phase}",
  "(הערכה לפי הזמן)": "(estimated from time)",
@@ -791,5 +788,8 @@
  "מה אתם לוקחים?": "What are you taking?",
  "🧳 עם מזוודה": "🧳 Checked bag",
  "🎒 רק תיק יד": "🎒 Hand luggage only",
- "מסלול W: {range}": "W lane: {range}"
+ "מסלול W: {range}": "W lane: {range}",
+ "אין כרגע קליטה של המטוס, אז המיקום מוצג כהערכה לפי הזמן שעבר מההמראה. הוא יתעדכן לבד כשהמטוס ייקלט שוב.": "We're not receiving the aircraft right now, so its position is estimated from the time since take-off. It will update by itself once the aircraft is picked up again.",
+ "המטוס באוויר, אבל כרגע אין לנו את המיקום שלו. המיקום יופיע לבד כשהמטוס ייקלט שוב.": "The aircraft is airborne, but we don't have its position right now. It will appear by itself once the aircraft is picked up again.",
+ "הערכה לפי הזמן שעבר מההמראה ולפי המסלול הקצר, כי כרגע אין לנו את המיקום החי של המטוס.": "Estimated from the time since take-off and the shortest route, because we don't have the aircraft's live position right now."
 }
