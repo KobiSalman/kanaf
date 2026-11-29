@@ -938,7 +938,8 @@ function FlightsTab({ f, now, editing, setEditing, search, error, changes, clear
         <Sky theme={theme} flyer />
         <span className="pill">{pill} ✦</span>
         <h1>{title}</h1>
-        {theme.clock && <p style={{ fontSize: 14, opacity: 0.9 }}>{tr('עכשיו {part} ב{city}', { part: tr.raw(theme.name), city: destName })} · {theme.clock}</p>}
+        {/* בלי אזור זמן ידוע ליעד לא מציגים "עכשיו לילה בבואנוס איירס" לפי השעה בישראל */}
+        {theme.clock && f?.arrival?.timezone && <p style={{ fontSize: 14, opacity: 0.9 }}>{tr('עכשיו {part} ב{city}', { part: tr.raw(theme.name), city: destName })} · {theme.clock}</p>}
         {hasFlight && !editing && (
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             <button type="button" className="btn-dark" onClick={() => setEditing(true)}>
