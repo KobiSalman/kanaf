@@ -1,14 +1,15 @@
 {
-  "updatedAt": "2026-11-23",
+  "updatedAt": "2026-11-29",
   "sources": [
-    { "title": "ישראל היום: איזה חברות תעופה טסות לישראל וממנה ומי צפויה לחזור בקרוב", "url": "https://www.israelhayom.co.il/travel/aviation/article/21757136", "date": "2026-11-02" },
-    { "title": "Newsy Today: Regev approves flydubai resumption subject to Shin Bet clearance", "url": "https://www.newsy-today.com/regev-approves-flydubai-resumption-subject-to-shin-bet-clearance/", "date": "2026-11-23" },
-    { "title": "YeahThatsKosher: Israel winter flight update", "url": "https://yeahthatskosher.com/2026/11/israel-winter-flights-2026-dubai-marrakesh/", "date": "2026-11-18" }
+    { "title": "Take Break Travel: חברות תעופה שטסות לישראל היום", "url": "https://takebreaktravel.com/airlines", "date": "2026-11-28" },
+    { "title": "Gulf News: flydubai to resume Dubai-Tel Aviv flights from December 3", "url": "https://gulfnews.com/business/aviation/flydubai-resumes-ticket-sales-for-dubai-tel-aviv-flights-from-december-3-1.500762087", "date": "2026-11-26" },
+    { "title": "Times of Israel: Flydubai to restart Dubai-Tel Aviv flights next week under new security", "url": "https://www.timesofisrael.com/liveblog_entry/flydubai-to-restart-dubai-tel-aviv-flights-next-week-under-new-security/", "date": "2026-11-26" },
+    { "title": "News Minimalist (Globes): Israeli airlines to resume UAE flights in early 2027", "url": "https://www.newsminimalist.com/articles/israeli-airlines-to-resume-uae-flights-in-early-2027-97539f70", "date": "2026-11-26" }
   ],
   "airlines": [
     { "iata": "LY", "icao": "ELY", "name": "אל על", "israeli": true, "status": "flying", "routes": [{ "iata": "DXB", "status": "suspended", "until": "2026-12-31", "note": "לא מוכרת כרטיסים לדובאי עד סוף 2026" }] },
-    { "iata": "IZ", "icao": "AIZ", "name": "ארקיע", "israeli": true, "status": "flying", "routes": [{ "iata": "DXB", "status": "suspended", "until": null, "note": "טיסות ישראליות לדובאי עדיין לא חודשו" }] },
-    { "iata": "6H", "icao": "ISR", "name": "ישראייר", "israeli": true, "status": "flying", "routes": [{ "iata": "DXB", "status": "suspended", "until": null, "note": "טיסות ישראליות לדובאי עדיין לא חודשו" }] },
+    { "iata": "IZ", "icao": "AIZ", "name": "ארקיע", "israeli": true, "status": "flying", "routes": [{ "iata": "DXB", "status": "suspended", "until": null, "note": "טיסות ישראליות לאיחוד האמירויות צפויות לחזור ברבעון הראשון של 2027" }] },
+    { "iata": "6H", "icao": "ISR", "name": "ישראייר", "israeli": true, "status": "flying", "routes": [{ "iata": "DXB", "status": "suspended", "until": null, "note": "טיסות ישראליות לאיחוד האמירויות צפויות לחזור ברבעון הראשון של 2027" }] },
 
     { "iata": "W6", "icao": "WZZ", "name": "וויז אייר", "status": "flying", "note": "בין היעדים: מילאנו, בודפשט, ורשה, ברטיסלבה" },
     { "iata": "W4", "icao": "WMT", "name": "וויז אייר", "status": "flying" },
@@ -48,7 +49,7 @@
 
     { "iata": "AC", "icao": "ACA", "name": "אייר קנדה", "status": "returning", "date": "2026-11-30", "note": "טורונטו, 4 טיסות בשבוע" },
     { "iata": "AI", "icao": "AIC", "name": "אייר אינדיה", "status": "returning", "date": "2026-12-01", "note": "דלהי, אם לא תהיה דחייה נוספת" },
-    { "iata": "FZ", "icao": "FDB", "name": "פליי דובאי", "status": "returning", "date": null, "note": "משרד התחבורה אישר חזרה ב-23.11 בכפוף לאישור ביטחוני. החזרה צפויה בתוך שבוע-שבועיים" },
+    { "iata": "FZ", "icao": "FDB", "name": "פליי דובאי", "status": "returning", "date": "2026-12-03", "note": "חוזרת לדובאי-תל אביב ב-3.12, הכרטיסים כבר במכירה. עד 42 טיסות בשבוע, בכפוף לאישור ביטחוני" },
     { "iata": "AA", "icao": "AAL", "name": "אמריקן איירליינס", "status": "returning", "date": null, "note": "חזרה צפויה בסוף מרץ 2027" },
 
     { "iata": "U2", "icao": "EZY", "name": "איזיג׳ט", "status": "suspended", "until": null, "note": "הוציאה את ישראל מלוח הטיסות עד קיץ 2027" },
