@@ -11,7 +11,7 @@ export const dynamic = 'force-dynamic';
 export async function GET() {
   const key = process.env.AVIATIONSTACK_KEY;
   if (!key) return NextResponse.json({ error: 'no AVIATIONSTACK_KEY' }, { headers: noStore });
-  const cached = await cacheGet('gatecheck:v1');
+  const cached = await cacheGet('gatecheck:v2');
   if (cached) return NextResponse.json({ cached: true, ...cached }, { headers: noStore });
 
   const board = await fullBoard();
@@ -25,7 +25,8 @@ export async function GET() {
   const picked = [];
   for (const r of soon) {
     if (picked.length >= 5) break;
-    if (picked.some((p) => p.op === r.op)) continue;
+    // בלי שיתופי קוד: אותה שעה ואותו יעד זו אותה טיסה
+    if (picked.some((p) => p.op === r.op || (p.ptol === r.ptol && p.loc === r.loc))) continue;
     picked.push(r);
   }
 
@@ -40,6 +41,7 @@ export async function GET() {
       if (body?.error?.code === 'https_access_restricted') { res = await fetch(`http://${q}`, { cache: 'no-store' }); body = await res.json().catch(() => null); }
       const rows = Array.isArray(body?.data) ? body.data : [];
       const today = rows.find((x) => x.departure?.iata === 'TLV') || rows[0];
+      if (body?.error?.code === 'usage_limit_reached') { results.push({ flight, error: 'usage_limit_reached' }); break; }
       results.push({
         flight, to: r.loc, departs: r.ptol,
         status: res.status, error: body?.error?.code || null,
@@ -53,6 +55,7 @@ export async function GET() {
     }
   }
   const out = { at: new Date().toISOString(), checked: results.length, withGate: results.filter((x) => x.gate).length, results };
-  await cacheSet('gatecheck:v1', out, 6 * 3600);
+  // שומרים רק תוצאה אמיתית: אם המכסה נגמרה או הייתה שגיאה, אפשר לנסות שוב מאוחר יותר
+  if (results.some((x) => !x.error)) await cacheSet('gatecheck:v2', out, 6 * 3600);
   return NextResponse.json(out, { headers: noStore });
 }
