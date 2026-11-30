@@ -360,6 +360,7 @@ button:disabled { opacity: 0.6; cursor: default; }
 .wx-temp { font-size: 44px; font-weight: 800; line-height: 1.05; }
 .wx-desc { font-size: 15px; font-weight: 600; opacity: .9; }
 .wx-figure { width: 132px; height: 180px; flex: none; }
+.wx-figure.has-place { width: 180px; height: 170px; margin-inline-end: -8px; }
 .wx-wear { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 14px; background: rgba(255,255,255,.7); font-size: 16px; font-weight: 700; color: var(--ink); }
 .wx-wear-t { font-size: 12px; font-weight: 800; color: var(--coral-ink); }
 .wx-figure { overflow: visible; }
@@ -398,4 +399,13 @@ button:disabled { opacity: 0.6; cursor: default; }
 @keyframes wx-spin { to { transform: rotate(360deg); } }
 @keyframes wx-twinkle { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
 @keyframes wx-gust { 0% { stroke-dashoffset: 40; opacity: 0; } 30% { opacity: 1; } 100% { stroke-dashoffset: -40; opacity: 0; } }
+.wx-wheel { animation: wx-spin 24s linear infinite; }
+.wx-hand-m { transform-box: view-box; transform-origin: -18px 68px; animation: wx-spin 8s linear infinite; }
+.wx-hand-h { transform-box: view-box; transform-origin: -18px 68px; animation: wx-spin 96s linear infinite; }
+.wx-wheel, .wx-palm { transform-box: view-box; }
+.wx-palm { animation: wx-palm 3.4s ease-in-out infinite; }
+.wx-sparkle { animation: wx-twinkle 1.6s ease-in-out infinite; }
+.wx-flame { transform-box: fill-box; transform-origin: 50% 100%; animation: wx-flame .9s ease-in-out infinite; }
+@keyframes wx-palm { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(4deg); } }
+@keyframes wx-flame { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(.85, 1.15); } }
 @media (prefers-reduced-motion: reduce) { .wx-figure *, .wx-figure { animation: none !important; } }
