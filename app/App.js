@@ -13,6 +13,7 @@ import { flightStage, boardingAt } from '../lib/stageLogic';
 import { mealInfo, mealLabel } from '../lib/mealLogic';
 import { DestinationTeaser, DestinationTab } from './Destination';
 import { LandingWeather } from './Weather';
+import { CancelledCard, AltIcon } from './Cancelled';
 import { aircraftName, distanceKm } from '../lib/aviation';
 import { AIRPORTS } from '../lib/airports';
 import { AIRLINE_STATUS, assessFlight, heDate } from '../lib/airlineStatus';
@@ -551,7 +552,12 @@ function BoardTab({ now, onOpen }) {
                       <span className="muted small">{r.op}{r.no ?? r.fn} · {r.opName}{r.term ? ` · ${tr('טרמינל {n}', { n: r.term })}` : ''}</span>
                     </span>
                   </span>
-                  <span className={`badge ${BOARD_TONE(r.st)}`} style={{ fontSize: 12 }}>{r.stHe || r.st}</span>
+                  {/CANCEL/.test(r.st)
+                    ? <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 4 }}>
+                        <span className="badge bad alt-chip" style={{ fontSize: 12 }}><AltIcon size={14} />{r.stHe || r.st}</span>
+                        <span className="alt-find">{tr('מצאו חלופה ←')}</span>
+                      </span>
+                    : <span className={`badge ${BOARD_TONE(r.st)}`} style={{ fontSize: 12 }}>{r.stHe || r.st}</span>}
                 </button>
                 </Fragment>
               );
@@ -563,7 +569,7 @@ function BoardTab({ now, onOpen }) {
             {loadingMore ? tr('טוען…') : tr('הצג עוד 12 שעות')}
           </button>
         )}
-        {data && <p className="small muted" style={{ margin: 0 }}>{tr('נתונים רשמיים מלוח נתב״ג של רשות שדות התעופה, מתעדכנים כל כמה דקות')} · {agoLabel(now - Date.parse(data.at), tr)}. {tr('לחיצה על טיסה פותחת אותה.')}</p>}
+        {data && <p className="small muted" style={{ margin: 0 }}>{tr('נתונים רשמיים מלוח נתב״ג של רשות שדות התעופה, מתעדכנים כל כמה דקות')} · {agoLabel(now - Date.parse(data.at), tr)}. {tr('לחיצה על טיסה פותחת אותה.')} {tr('בטיסה שבוטלה תמצאו שם חלופות.')}</p>}
       </div>
     </>
   );
@@ -680,7 +686,7 @@ function PlaneCard({ f, fs, goAircraft, liveLoading }) {
   );
 }
 
-function FlightsTab({ f, now, editing, setEditing, search, error, changes, clearChanges, goAircraft, goDest, inbound, rotLive, goStatus, goLive, loading, liveLoading, loadingNo }) {
+function FlightsTab({ f, now, editing, setEditing, search, error, changes, clearChanges, goAircraft, goDest, inbound, rotLive, goStatus, goLive, loading, liveLoading, loadingNo, onPick }) {
   const tr = useT();
   const hasFlight = !!f;
   const st = hasFlight ? statusOf(f, tr) : null;
@@ -704,7 +710,7 @@ function FlightsTab({ f, now, editing, setEditing, search, error, changes, clear
     else if (toDep > 0) pill = toDep > 1440 ? tr('עוד {n} ימים', { n: Math.round(toDep / 1440) }) : tr('עוד {time}', { time: minutesLabel(toDep, tr) });
   }
   const title = hasFlight
-    ? (f.liveOnly ? (f.live?.isGround ? tr('{callsign} על הקרקע', { callsign: f.callsign }) : tr('{callsign} בשמיים!', { callsign: f.callsign })) : fs.landed ? tr('נחתת!') : tr('טסים ל{city}!', { city: cityOf(f.arrival, tr) }))
+    ? (f.liveOnly ? (f.live?.isGround ? tr('{callsign} על הקרקע', { callsign: f.callsign }) : tr('{callsign} בשמיים!', { callsign: f.callsign })) : fs.landed ? tr('נחתת!') : (f.status === 'cancelled' || /CANCEL/.test(f.statusEn || '')) ? tr('הטיסה ל{city} בוטלה', { city: cityOf(f.arrival, tr) }) : tr('טסים ל{city}!', { city: cityOf(f.arrival, tr) }))
     : tr('לאן טסים? ✈️');
 
   const [seat, setSeat] = useState('');
@@ -848,7 +854,7 @@ function FlightsTab({ f, now, editing, setEditing, search, error, changes, clear
     const airLead = <AirLead f={f} left={left} arrivingTLV={arrivingTLV} goLive={goLive} />;
     // כרטיס הטיסה תמיד ראשון, בכל שלב. בשלוש השעות האחרונות גם מד העומס בשדה, כי זה הזמן של התורים
     const S = {
-      cancelled: [pass],
+      cancelled: [pass, <CancelledCard key="cx" f={f} now={now} onPick={onPick} />],
       early: [pass, weather, destTeaser],
       today: [pass, leavePick, <AmenitiesCard key="am" f={f} compact />, inboundCard, weather, destTeaser],
       airport: [pass, <BoardingLead key="bl" f={f} depAt={t.depAt} />, leavePick, <AmenitiesCard key="am" f={f} compact />, f.aircraft?.registration || f.rotation ? inboundCard : null, weather, destTeaser],
@@ -883,6 +889,11 @@ function FlightsTab({ f, now, editing, setEditing, search, error, changes, clear
           </button>
             {!f.liveOnly && <ShareButton f={f} />}
           </div>
+        )}
+        {hasFlight && !editing && !f.liveOnly && (f.status === 'cancelled' || /CANCEL/.test(f.statusEn || '')) && (
+          <button type="button" className="alt-cta" onClick={() => document.querySelector('.alt-card')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>
+            <AltIcon size={20} />{tr('לחצו כאן למציאת טיסה חלופית')}
+          </button>
         )}
       </header>
 
@@ -1551,7 +1562,7 @@ export default function App() {
   return (
     <main className="app">
       <BrandBar />
-      {tab === 'flights' && <FlightsTab f={view} now={now} editing={editing} setEditing={setEditing} search={searchCard} error={error} changes={changes} clearChanges={() => setChanges(null)} goAircraft={() => setTab('aircraft')} goDest={() => setTab('dest')} inbound={inbound} rotLive={rotLive} goStatus={() => setTab('status')} goLive={() => setTab('live')} loading={loading} liveLoading={liveLoading} loadingNo={flightNo} />}
+      {tab === 'flights' && <FlightsTab f={view} now={now} editing={editing} setEditing={setEditing} search={searchCard} error={error} changes={changes} clearChanges={() => setChanges(null)} goAircraft={() => setTab('aircraft')} goDest={() => setTab('dest')} inbound={inbound} rotLive={rotLive} goStatus={() => setTab('status')} goLive={() => setTab('live')} loading={loading} liveLoading={liveLoading} loadingNo={flightNo} onPick={(no, d) => { setFlightNo(no); setDate(d); setEditing(false); window.scrollTo?.(0, 0); search(no, d); }} />}
       {tab === 'live' && <LiveTab f={view} now={now} liveLoading={liveLoading} loading={loading} onRefresh={() => search(flightNo, date)} goAircraft={() => setTab('aircraft')} />}
       {tab === 'nearby' && <NearbyTab now={now} />}
       {tab === 'status' && <StatusTab />}
