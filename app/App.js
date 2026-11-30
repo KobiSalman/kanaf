@@ -1370,7 +1370,7 @@ export default function App() {
     shownKey.current = key;
     setLoading(true); setError('');
     try {
-      const res = await fetch(apiUrl(tr, `/api/flight?flight=${encodeURIComponent(no)}&date=${encodeURIComponent(d)}`));
+      const res = await fetch(apiUrl(tr, `/api/flight?flight=${encodeURIComponent(no)}&date=${encodeURIComponent(d)}`), { headers: { 'x-kanaf-app': '1' } });
       const body = await res.json();
       if (!res.ok) { setError(body.error || tr('משהו השתבש')); }
       else {
@@ -1410,7 +1410,7 @@ export default function App() {
   usePolling(async (stopped) => {
     if (!flight || flight.liveOnly || flight.arrival?.actual || Date.now() - loadedAt.current < 60000) return true;
     try {
-      const res = await fetch(apiUrl(tr, `/api/flight?flight=${encodeURIComponent(flight.flight)}&date=${encodeURIComponent(lookupDate(flight))}`));
+      const res = await fetch(apiUrl(tr, `/api/flight?flight=${encodeURIComponent(flight.flight)}&date=${encodeURIComponent(lookupDate(flight))}`), { headers: { 'x-kanaf-app': '1' } });
       if (!res.ok) return false;
       const body = await res.json();
       if (stopped() || body.flight !== flight.flight) return true;

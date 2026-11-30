@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { cachedFetch, cdnHeaders, noStore } from '../../../lib/cache';
+import { cachedFetch, cdnHeaders, noStore, startCooldown } from '../../../lib/cache';
 import { localToInstant, toLocal } from '../../../lib/time';
 import { fr24Landing } from '../../../lib/fr24';
 import { lookupLive, CALLSIGN_RE } from '../../../lib/adsb';
@@ -58,7 +58,8 @@ const KEEP_SECONDS = 3 * 24 * 3600; // שומרים 3 ימים, כדי שיהי�
 
 // כמה זמן הנתונים נחשבים טריים: קרוב להמראה ובזמן טיסה מרעננים יותר
 function freshSeconds(items) {
-  if (!items.length) return 30 * 60;
+  // "לא נמצא" נשמר יממה: אותו חיפוש שגוי לא עולה שוב ושוב בקשה מהמכסה
+  if (!items.length) return 24 * 3600;
   const now = Date.now();
   let best = 3 * 3600;
   for (const f of items) {
@@ -126,7 +127,25 @@ export async function GET(request) {
     return NextResponse.json(localizeFlight(iaa.flight, t), { headers: cdnHeaders(60, 300) });
   }
 
-  // 2. טיסה שלא עוברת בישראל (או שאינה בלוח): Aviationstack
+  // הטיסה בלוח של נתב״ג אבל בתאריך אחר: עונים מיד, בלי לבזבז בקשה מ-Aviationstack
+  if (iaa?.dates?.length) {
+    return NextResponse.json({ error: t('לא מצאנו את {flight} בתאריך הזה בלוח של נתב״ג. תאריכים זמינים: {dates}', { flight, dates: iaa.dates.join(', ') }) }, { status: 404, headers: cdnHeaders(60, 120) });
+  }
+
+  // 2. טיסה שלא עוברת בישראל (או שאינה בלוח): Aviationstack. המכסה החינמית קטנה (100 בחודש), ולכן:
+  // רק חיפוש מתוך האפליקציה (לא בוטים או קישורים ישירים), ורק מספר טיסה שנראה אמיתי (קוד חברה עם אות, מספר שאינו 0)
+  const fromApp = request.headers.get('x-kanaf-app') === '1';
+  const plausible = parts && /[A-Z]/.test(parts[1]) && Number(parts[2]) > 0;
+  if (!fromApp || !plausible) {
+    if (/^[A-Z]{3}\d/.test(flight)) {
+      const lo = await liveOnly(flight, date, 'unavailable');
+      if (lo) return NextResponse.json(localizeFlight(lo, t), { headers: cdnHeaders(15, 30) });
+    }
+    const why = fromApp
+      ? t('לא מצאנו את {flight}. כדאי לבדוק את מספר הטיסה בכרטיס, למשל LY315.', { flight })
+      : t('לא מצאנו את {flight} בלוח של נתב״ג. אם זו טיסה שלא עוברת בישראל, חפשו אותה מתוך מסך הטיסות בכנף.', { flight });
+    return NextResponse.json({ error: why }, { status: 404, headers: noStore });
+  }
   const key = process.env.AVIATIONSTACK_KEY;
   if (!key) {
     return NextResponse.json({ error: t('חסר מפתח API בשרת (AVIATIONSTACK_KEY)') }, { status: 500 });
@@ -140,7 +159,8 @@ export async function GET(request) {
       const param = /^[A-Z]{3}\d/.test(flight) ? 'flight_icao' : 'flight_iata';
       const res = await fetch(`https://api.aviationstack.com/v1/flights?access_key=${encodeURIComponent(key)}&${param}=${flight}&limit=20`, { cache: 'no-store' });
       const body = await res.json().catch(() => null);
-      if (body?.error?.code === 'usage_limit_reached') { quota = true; throw new Error('quota'); }
+      // המכסה נגמרה: הפסקה של 6 שעות, כדי לא להמשיך לפנות סתם
+      if (body?.error?.code === 'usage_limit_reached') { quota = true; await startCooldown('aviationstack', 6 * 3600); throw new Error('quota'); }
       if (!res.ok || !body || body.error) throw new Error('aviationstack');
       return (body.data || []).map(slim);
     });
