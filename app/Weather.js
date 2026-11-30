@@ -84,8 +84,9 @@ function Outfit({ o, night, kind, wind }) {
     <svg className={`wx-figure${cold ? ' is-cold' : ''}${hot ? ' is-hot' : ''}${windy ? ' is-windy' : ''}`} viewBox="0 0 140 190" role="img" aria-label={tr('דמות לבושה: {text}', { text: o.text })}>
       <defs>
         <linearGradient id={`${id}-top`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={c1} /><stop offset="1" stopColor={c2} /></linearGradient>
-        <linearGradient id={`${id}-leg`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={coat ? '#34495E' : '#4A6FA5'} /><stop offset="1" stopColor={coat ? '#22313F' : '#34548A'} /></linearGradient>
+        <linearGradient id={`${id}-leg`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={night ? '#7D97C2' : coat ? '#34495E' : '#4A6FA5'} /><stop offset="1" stopColor={night ? '#5F7CAD' : coat ? '#22313F' : '#34548A'} /></linearGradient>
         <radialGradient id={`${id}-face`} cx=".45" cy=".4" r=".65"><stop offset="0" stopColor="#FBD9BC" /><stop offset="1" stopColor={skin} /></radialGradient>
+        <radialGradient id="wx-glow" cx=".5" cy=".5" r=".5"><stop offset="0" stopColor="rgba(255,233,168,.28)" /><stop offset="1" stopColor="rgba(255,233,168,0)" /></radialGradient>
         <linearGradient id={`${id}-umb`} x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#FF7A59" /><stop offset=".5" stopColor="#F2545B" /><stop offset="1" stopColor="#D63D5A" /></linearGradient>
       </defs>
 
@@ -114,6 +115,7 @@ function Outfit({ o, night, kind, wind }) {
         <path key={i} className="wx-wind" d={`M${x} ${y}h20q6 0 6-5`} stroke="#9FC3E0" strokeWidth="2.4" fill="none" strokeLinecap="round" style={{ animationDelay: `${i * 0.35}s` }} />
       ))}
 
+      {night && <ellipse cx="70" cy="100" rx="56" ry="80" fill="url(#wx-glow)" />}
       {/* צל על הקרקע */}
       <ellipse className="wx-shadow" cx="70" cy="181" rx="30" ry="5" fill="rgba(14,42,71,.16)" />
 
@@ -131,8 +133,8 @@ function Outfit({ o, night, kind, wind }) {
             <path d="M71 120h16l-2 48H72z" fill={`url(#${id}-leg)`} />
           </>
         )}
-        <path d="M50 168h18q3 0 3 4v2H47q0-6 3-6z" fill={o.snow ? '#7B5136' : '#2B3442'} />
-        <path d="M72 168h18q3 0 3 6H69v-2q0-4 3-4z" fill={o.snow ? '#7B5136' : '#2B3442'} />
+        <path d="M50 168h18q3 0 3 4v2H47q0-6 3-6z" fill={o.snow ? '#9A6A48' : night ? '#4B5A70' : '#2B3442'} />
+        <path d="M72 168h18q3 0 3 6H69v-2q0-4 3-4z" fill={o.snow ? '#9A6A48' : night ? '#4B5A70' : '#2B3442'} />
 
         {/* יד שמאל (בצד הצופה): לצד הגוף */}
         <g className="wx-arm-l">
@@ -185,7 +187,10 @@ function Outfit({ o, night, kind, wind }) {
           )}
           <circle cx="57" cy="53" r="3.5" fill={cold ? '#F59A9A' : '#F7A8A0'} opacity={cold ? 0.9 : 0.55} />
           <circle cx="83" cy="53" r="3.5" fill={cold ? '#F59A9A' : '#F7A8A0'} opacity={cold ? 0.9 : 0.55} />
-          {cold ? <ellipse cx="70" cy="56" rx="3" ry="2.4" fill="#A8553F" /> : <path d="M63 54q7 6 14 0" stroke="#A8553F" strokeWidth="2.2" fill="none" strokeLinecap="round" />}
+          {/* תמיד מחייכת: חיוך פתוח עם לשון קטנה */}
+          <path d="M62 53q8 9 16 0z" fill="#9C4A3A" />
+          <path d="M66 57q4 2.2 8 0q-4-2.5-8 0z" fill="#F27D7D" />
+          <path d="M62 53q8 9 16 0" stroke="#9C4A3A" strokeWidth="1.6" fill="none" strokeLinecap="round" strokeLinejoin="round" />
           {hot && <path className="wx-sweat" d="M89 30q3 5 0 7q-3-2 0-7z" fill="#7EC8F2" />}
         </g>
 
