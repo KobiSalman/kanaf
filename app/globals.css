@@ -416,3 +416,14 @@ button:disabled { opacity: 0.6; cursor: default; }
 @keyframes wx-palm { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(4deg); } }
 @keyframes wx-flame { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(.85, 1.15); } }
 @media (prefers-reduced-motion: reduce) { .wx-figure *, .wx-figure { animation: none !important; } }
+
+/* מה יש במטוס */
+.amen { display: flex; flex-direction: column; gap: 10px; }
+.amen-rows { display: flex; flex-direction: column; gap: 6px; }
+.amen-row { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 12px; font-size: 15px; font-weight: 700; background: var(--ground); }
+.amen-row.good { background: #E4F6EE; color: #17694F; }
+.amen-row.bad { background: #FDECE8; color: #9A3A22; }
+.amen-row.warn { background: #FFF5D9; color: #7A5A10; }
+.amen-row span:first-child { font-size: 18px; }
+.amen-tip { font-size: 14px; font-weight: 700; color: var(--coral-ink); }
+.amen a { color: inherit; text-decoration: underline; }

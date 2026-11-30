@@ -8,6 +8,7 @@ import InstallHint from './InstallHint';
 import NearbyMap from './NearbyMap';
 import DestinationPicker from './DestinationPicker';
 import { codeshareInfo, delayStamp } from '../lib/flightLogic';
+import { amenitiesFor } from '../lib/amenities';
 import { flightStage, boardingAt } from '../lib/stageLogic';
 import { mealInfo, mealLabel } from '../lib/mealLogic';
 import MEALS from '../data/meals.json';
@@ -916,9 +917,9 @@ function FlightsTab({ f, now, editing, setEditing, search, error, changes, clear
       cancelled: [pass, more([codeshareCard, timesCard])],
       early: [pass, weather, destTeaser, more([codeshareCard, planeCard, timesCard])],
       // כרטיס הטיסה תמיד ראשון, בכל שלב
-      today: [pass, leavePick, weather, more([destTeaser, codeshareCard, planeCard, inboundCard, timesCard])],
+      today: [pass, leavePick, <AmenitiesCard key="am" f={f} compact />, weather, more([destTeaser, codeshareCard, planeCard, inboundCard, timesCard])],
       // בשלוש השעות האחרונות: גם מד העומס בשדה, כי זה בדיוק הזמן של התורים
-      airport: [pass, <BoardingLead key="bl" f={f} depAt={t.depAt} />, leavePick, weather, f.aircraft?.registration || f.rotation ? inboundCard : null, more([destTeaser, codeshareCard, planeCard, gateNote, timesCard])],
+      airport: [pass, <BoardingLead key="bl" f={f} depAt={t.depAt} />, leavePick, <AmenitiesCard key="am" f={f} compact />, weather, f.aircraft?.registration || f.rotation ? inboundCard : null, more([destTeaser, codeshareCard, planeCard, gateNote, timesCard])],
       air: arrivingTLV
         ? [pass, airLead, leavePick, weather, more([planeCard, codeshareCard, timesCard])]
         : [pass, airLead, weather, destTeaser, more([planeCard, codeshareCard, timesCard])],
@@ -1015,6 +1016,57 @@ function FlightsTab({ f, now, editing, setEditing, search, error, changes, clear
         )}
       </div>
     </>
+  );
+}
+
+// ---------- מה יש במטוס: שקעים, מסך, בידור לטלפון ו-Wi-Fi ----------
+function opIata(f) {
+  const cs = codeshareInfo(f);
+  return cs ? cs.op.iata : airIata(f);
+}
+
+function AmenitiesCard({ f, compact = false }) {
+  const tr = useT();
+  const a = amenitiesFor(opIata(f), f.aircraft?.type || null);
+  if (!a) return null;
+  const rows = [];
+  const POWER = { 'ac+usb': ['good', tr('שקע חשמל ו-USB ליד המושב')], usb: ['good', tr('שקע USB ליד המושב')], none: ['bad', tr('אין שקעים: כדאי לקחת מטען נייד')], some: ['warn', tr('שקע USB רק בחלק מהמטוסים')] };
+  const WIFI = { free: ['good', tr('Wi-Fi חינם')], paid: ['warn', tr('Wi-Fi בתשלום')], yes: ['good', tr('יש Wi-Fi')], none: ['bad', tr('אין Wi-Fi')], some: ['warn', tr('Wi-Fi בחלק מהמטוסים, בתשלום')] };
+  if (a.power) rows.push(['🔌', ...POWER[a.power]]);
+  if (a.screen !== undefined) rows.push(['📺', a.screen ? 'good' : 'bad', a.screen ? tr('מסך אישי עם סרטים וסדרות') : tr('אין מסך אישי')]);
+  if (a.stream) rows.push(['📱', 'good', tr('סרטים וסדרות בחינם לטלפון, דרך הרשת של המטוס')]);
+  if (a.wifi) rows.push(['📶', ...WIFI[a.wifi]]);
+  const noFun = a.screen === false && !a.stream;
+  if (compact) {
+    // לפני הטיסה: רק מה שצריך להכין
+    const tips = [];
+    if (noFun) tips.push(tr('אין מסך אישי ואין סרטים לטלפון בטיסה הזו: כדאי להוריד סרטים וסדרות מראש'));
+    if (a.power === 'none') tips.push(tr('אין שקעים במטוס: כדאי להטעין את הטלפון ולקחת מטען נייד'));
+    if (!tips.length) return null;
+    return (
+      <section className="card cream note">
+        <span aria-hidden="true" style={{ fontSize: 24 }}>🎒</span>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+          <span className="strong">{tr('להכין לפני הטיסה')}</span>
+          {tips.map((x) => <span key={x} style={{ fontSize: 14, color: '#5C4A12', lineHeight: 1.5 }}>{x}</span>)}
+        </div>
+      </section>
+    );
+  }
+  return (
+    <section className="card amen">
+      <span className="strong" style={{ fontSize: 17 }}>{tr('מה יש במטוס')}</span>
+      <div className="amen-rows">
+        {rows.map(([icon, tone, text]) => (
+          <div key={text} className={`amen-row ${tone}`}><span aria-hidden="true">{icon}</span><span>{text}</span></div>
+        ))}
+      </div>
+      {noFun && <span className="amen-tip">{tr('כדאי להוריד סרטים וסדרות לטלפון לפני ההמראה.')}</span>}
+      <span className="small muted">
+        {a.type ? tr('לפי מה שפורסם על {type} של החברה, במחלקת תיירים. ייתכנו מטוסים בצי בלי השדרוג.', { type: aircraftName(a.type, tr) }) : tr('לפי מה שהחברה מפרסמת על הצי שלה, במחלקת תיירים.')}
+        {' '}{a.sources.slice(0, 2).map((x, i) => <Fragment key={x.url}>{i ? ' · ' : ''}<a href={x.url} target="_blank" rel="noopener noreferrer">{tr('מקור')}</a></Fragment>)}
+      </span>
+    </section>
   );
 }
 
@@ -1142,6 +1194,7 @@ function LiveTab({ f, now, onRefresh, loading, liveLoading }) {
         ) : (
           <div className="card cream">{landed ? (f.arrival.probablyLanded && !f.arrival.actual ? tr('לפי הזמן, הטיסה כבר נחתה. אין לנו אישור על שעת הנחיתה המדויקת.') : tr('הטיסה נחתה.')) : departed ? (f.viewEstimated ? tr('אין כרגע קליטה של המטוס, אז המיקום מוצג כהערכה לפי הזמן שעבר מההמראה. הוא יתעדכן לבד כשהמטוס ייקלט שוב.') : tr('המטוס באוויר, אבל כרגע אין לנו את המיקום שלו. המיקום יופיע לבד כשהמטוס ייקלט שוב.')) : tr('המיקום החי יופיע אחרי ההמראה.')}</div>
         )}
+        {!landed && <AmenitiesCard f={f} />}
 
         <section className="card">
           <div className="phases">
