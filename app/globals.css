@@ -341,3 +341,28 @@ button:disabled { opacity: 0.6; cursor: default; }
 .board-day:first-child { margin-top: 0; }
 .board-more { height: 48px; border-radius: 14px; border: 2px solid var(--ink); background: #fff; color: var(--ink); font-family: inherit; font-size: 15px; font-weight: 800; cursor: pointer; }
 .board-more:disabled { opacity: .6; cursor: default; }
+
+/* מזג האוויר בנחיתה */
+.wx-card { display: flex; flex-direction: column; gap: 10px; background: linear-gradient(160deg, #EAF6FF 0%, #FFFFFF 70%); }
+.wx-card.wx-rain, .wx-card.wx-storm { background: linear-gradient(160deg, #E3ECF4 0%, #FFFFFF 75%); }
+.wx-card.wx-snow { background: linear-gradient(160deg, #F1F7FC 0%, #FFFFFF 75%); }
+.wx-card.wx-clear:not(.wx-night) { background: linear-gradient(160deg, #FFF4D6 0%, #FFFFFF 75%); }
+/* לילה אחרון, כדי לגבור על צבעי הגשם והשלג */
+.card.wx-card.wx-night { background: linear-gradient(160deg, #1B2B4D 0%, #2C4372 100%); color: #fff; }
+.card.wx-card.wx-night .muted, .card.wx-card.wx-night .wx-kicker { color: rgba(255,255,255,.8); }
+.wx-top { display: flex; align-items: center; gap: 10px; }
+.wx-main { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.wx-kicker { font-size: 13px; font-weight: 700; color: #3B6A8F; }
+.wx-where { font-size: 16px; font-weight: 700; }
+.wx-temp { font-size: 44px; font-weight: 800; line-height: 1.05; }
+.wx-desc { font-size: 15px; font-weight: 600; opacity: .9; }
+.wx-figure { width: 118px; height: 166px; flex: none; }
+.wx-wear { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 14px; background: rgba(255,255,255,.7); font-size: 16px; font-weight: 700; color: var(--ink); }
+.wx-wear-t { font-size: 12px; font-weight: 800; color: var(--coral-ink); }
+.wx-drop { animation: wx-fall 1.4s linear infinite; }
+.wx-flake { animation: wx-snow 3s ease-in-out infinite; }
+.wx-sun { transform-origin: 100px 18px; animation: wx-spin 18s linear infinite; }
+@keyframes wx-fall { 0% { transform: translateY(-8px); opacity: 0; } 30% { opacity: 1; } 100% { transform: translateY(26px); opacity: 0; } }
+@keyframes wx-snow { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(4px, 10px); } }
+@keyframes wx-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .wx-drop, .wx-flake, .wx-sun { animation: none; } }
