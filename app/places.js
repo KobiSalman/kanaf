@@ -3,7 +3,7 @@
 const P = {
   bigben: ['LHR', 'LGW', 'LTN', 'STN', 'LCY'],
   eiffel: ['CDG', 'ORY', 'BVA'],
-  colosseum: ['FCO', 'CIA'],
+  colosseum: ['FCO', 'CIA', 'VRN'],
   duomo: ['MXP', 'LIN', 'BGY'],
   parthenon: ['ATH'],
   canal: ['AMS', 'EIN'],
@@ -18,12 +18,34 @@ const P = {
   prague: ['PRG'],
   tram: ['LIS', 'OPO'],
   onion: ['MUC'],
-  alps: ['ZRH', 'GVA', 'SZG', 'INN'],
-  palms: ['LCA', 'PFO', 'ETM', 'HER', 'RHO', 'SSH'],
+  alps: ['ZRH', 'GVA', 'SZG', 'INN', 'GNB', 'MRV', 'TIA'],
+  palms: ['LCA', 'PFO', 'ETM', 'HER', 'RHO', 'SSH', 'MIA', 'MRS', 'PMO', 'BRI', 'ZNZ', 'SEZ', 'NOS', 'AER', 'MLE'],
   church: ['TBS', 'BUS', 'KUT', 'EVN'],
-  azrieli: ['TLV']
+  azrieli: ['TLV'],
+  alcala: ['MAD', 'VIT'],
+  arch: ['RMO', 'DEL'],
+  palace: ['OTP', 'SCV'],
+  pkin: ['WAW'],
+  flames: ['GYD'],
+  acacia: ['ADD', 'LAD', 'JRO'],
+  skyline: ['FRA', 'DUS', 'KTW', 'ORD', 'LAX', 'MSQ'],
+  twin: ['KRK', 'CGN'],
+  goldengate: ['SFO'],
+  capitol: ['IAD', 'BOS'],
+  cntower: ['YYZ'],
+  basil: ['ZIA', 'SVO', 'DME', 'VKO', 'KRR'],
+  atomium: ['BRU', 'CRL'],
+  fuji: ['NRT', 'HND', 'KIX'],
+  obelisk: ['EZE', 'AEP'],
+  castle: ['BTS', 'VNO'],
+  whitetower: ['SKG'],
+  venice: ['VCE', 'TSF'],
+  volcano: ['NAP', 'CTA'],
+  registan: ['TAS', 'SKD'],
+  domes: ['SOF', 'BEG', 'LYS'],
+  pagoda: ['HAN', 'SGN']
 };
-const ITEMS = { CDG: 'baguette', ORY: 'baguette', BVA: 'baguette', FCO: 'gelato', CIA: 'gelato', AMS: 'tulip', MUC: 'pretzel', BKK: 'garland', HKT: 'garland', DMK: 'garland', ATH: 'wreath' };
+const ITEMS = { MAD: 'fan', VIT: 'fan', NRT: 'fan', HND: 'fan', CDG: 'baguette', ORY: 'baguette', BVA: 'baguette', FCO: 'gelato', CIA: 'gelato', AMS: 'tulip', MUC: 'pretzel', BKK: 'garland', HKT: 'garland', DMK: 'garland', ATH: 'wreath' };
 const HATS = { CDG: 'beret', ORY: 'beret', BVA: 'beret', ATH: 'wreath' };
 const SCENE = Object.fromEntries(Object.entries(P).flatMap(([s, codes]) => codes.map((c) => [c, s])));
 
@@ -197,6 +219,145 @@ export function Landmark({ scene, night }) {
         {night && [[-46, 90], [-22, 110], [6, 96], [-46, 140], [10, 150]].map(([x, y], i) => <rect key={i} className="wx-sparkle" x={x} y={y} width="4" height="3" fill="#FFE9A8" style={{ animationDelay: `${i * 0.4}s` }} />)}
       </g>
     );
+    case 'alcala': return (
+      <g {...g}>
+        <path d="M-60 178v-62h84v62h-12v-30a8 8 0 0 0-16 0v30h-6v-36a12 12 0 0 0-24 0v36h-6v-30a8 8 0 0 0-16 0v30z" />
+        <path d="M-64 116h92v-8h-92z" /><path d="M-30 108l12-14l12 14z" /><circle cx="-18" cy="90" r="4" />
+      </g>
+    );
+    case 'arch': return (
+      <g {...g}>
+        <path d="M-50 178V96h64v82h-18v-44a14 14 0 0 0-28 0v44z" /><path d="M-54 96h72v-10h-72z" /><path d="M-40 86h44v-10h-44z" />
+      </g>
+    );
+    case 'palace': return (
+      <g {...g}>
+        <path d="M-62 178v-40h96v40z" /><path d="M-52 138v-14h76v14z" /><path d="M-40 124v-12h52v12z" /><path d="M-26 112v-12h24v12z" />
+        {[-56, -44, -32, -20, -8, 4, 16].map((x) => <rect key={x} x={x} y="146" width="6" height="12" rx="1" fill={l} opacity=".5" />)}
+      </g>
+    );
+    case 'pkin': return (
+      <g {...g}>
+        <path d="M-56 178v-36h76v36z" /><path d="M-44 142v-30h52v30z" /><path d="M-34 112V70h32v42z" /><path d="M-28 70V50h20v20z" /><path d="M-22 50l4-34l4 34z" />
+        <circle cx="-18" cy="88" r="5" fill={l} opacity=".7" />
+      </g>
+    );
+    case 'flames': return (
+      <g>
+        {[[-52, 92, 18], [-30, 64, 22], [-6, 86, 18]].map(([x, top, w], i) => (
+          <path key={i} className="wx-flicker" style={{ animationDelay: `${i * 0.4}s` }} d={`M${x} 178V${top + 30}q0-22 ${w / 2}-${30}q${w / 2} 8 ${w / 2} 30V178z`} fill={night ? 'rgba(255,205,140,.72)' : 'rgba(14,42,71,.16)'} />
+        ))}
+      </g>
+    );
+    case 'acacia': return (
+      <g {...g}>
+        <path d="M-60 178q30-10 84 0z" />
+        <path d="M-22 178q1-26-3-44l-10-12l3-2l9 10l4-10l3 1l-4 12q4 18 2 45z" />
+        <path d="M-58 118q6-12 22-12q6-6 16-4q10-4 20 2q16 0 20 12q-14 6-40 6t-38-4z" />
+      </g>
+    );
+    case 'skyline': return (
+      <g {...g}>
+        {[[-60, 128, 14], [-44, 92, 16], [-26, 70, 14], [-10, 104, 16], [8, 120, 14]].map(([x, y, w], i) => (
+          <g key={i}><rect x={x} y={y} width={w} height={178 - y} rx="1.5" />{i === 2 && <path d={`M${x + w / 2} ${y}v-14`} stroke={f} strokeWidth="2" />}
+            {Array.from({ length: Math.floor((170 - y) / 12) }, (_, r) => <rect key={r} x={x + 4} y={y + 6 + r * 12} width={w - 8} height="4" rx="1" fill={l} opacity={night ? 0.5 : 0.45} />)}</g>
+        ))}
+      </g>
+    );
+    case 'twin': return (
+      <g {...g}>
+        <path d="M-56 178v-44h76v44z" /><path d="M-54 134V70h18v64zM-2 134V58h18v76z" />
+        <path d="M-54 70l9-34l9 34zM-2 58l9-40l9 40z" /><rect x="-26" y="148" width="16" height="30" rx="8" fill={l} opacity=".5" />
+      </g>
+    );
+    case 'goldengate': return (
+      <g>
+        <path d="M-62 150h96v6h-96z" fill={night ? 'rgba(255,150,110,.5)' : 'rgba(214,74,50,.45)'} />
+        {[-44, 6].map((x) => <path key={x} d={`M${x} 178V70h8v108zM${x - 2} 92h12M${x - 2} 120h12`} stroke={night ? 'rgba(255,150,110,.6)' : 'rgba(214,74,50,.55)'} strokeWidth="3" fill={night ? 'rgba(255,150,110,.5)' : 'rgba(214,74,50,.45)'} />)}
+        <path d="M-62 120q22 28 22-50q24 72 50 0q0 78 24 50" fill="none" stroke={night ? 'rgba(255,150,110,.6)' : 'rgba(214,74,50,.55)'} strokeWidth="2" />
+        <path d="M-62 170q24-6 48 0t48 0v8h-96z" fill={night ? 'rgba(120,170,230,.3)' : 'rgba(90,169,230,.28)'} />
+      </g>
+    );
+    case 'capitol': return (
+      <g {...g}>
+        <path d="M-62 178v-30h96v30z" /><path d="M-36 148v-14h44v14z" /><path d="M-30 134a16 18 0 0 1 32 0z" /><path d="M-16 116v-10M-19 104h6" stroke={f} strokeWidth="2.4" />
+        {[-58, -48, -38, 14, 24].map((x) => <rect key={x} x={x} y="152" width="5" height="20" fill={l} opacity=".5" />)}
+      </g>
+    );
+    case 'cntower': return (
+      <g {...g}>
+        <path d="M-26 178l4-96h8l4 96z" /><ellipse cx="-18" cy="80" rx="12" ry="7" /><path d="M-20 74l1-56h2l1 56z" />
+        <path d="M-60 178v-30h20v30zM4 178v-40h22v40z" />
+      </g>
+    );
+    case 'basil': return (
+      <g>
+        <g {...g}><path d="M-56 178v-48h78v48z" />{[-54, -34, -12, 8].map((x) => <path key={x} d={`M${x} 130V${x === -34 ? 84 : 104}h12V130z`} />)}<path d="M-26 84V44l4-10l4 10v40z" /></g>
+        {[[-48, 104, '#E8604C'], [-28, 84, '#3BA88E'], [-6, 104, '#F2B33A'], [14, 104, '#3F7BC4']].map(([x, y, c], i) => (
+          <path key={i} d={`M${x - 8} ${y}q0-12 8-18q8 6 8 18z`} fill={c} opacity={night ? 0.55 : 0.5} />
+        ))}
+      </g>
+    );
+    case 'atomium': return (
+      <g>
+        <g stroke={f} strokeWidth="3"><path d="M-20 70L-40 100L-20 130L0 100z" fill="none" /><path d="M-20 70v60M-40 100h40" /><path d="M-20 130v48M-30 178l10-48l10 48" fill="none" /></g>
+        {[[-20, 70], [-40, 100], [0, 100], [-20, 130], [-20, 100]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r="8" fill={night ? 'rgba(220,230,255,.5)' : 'rgba(150,170,195,.55)'} />)}
+      </g>
+    );
+    case 'fuji': return (
+      <g>
+        <path d="M-64 178l40-70q6-6 12 0l40 70z" fill={f} />
+        <path d="M-35 128l11-20q6-6 12 0l11 20l-6-3l-5 5l-6-6l-6 6l-5-5z" fill={night ? 'rgba(255,255,255,.6)' : '#fff'} />
+        <g fill={night ? 'rgba(255,150,130,.55)' : 'rgba(214,74,50,.5)'}><rect x="-6" y="140" width="4" height="38" /><rect x="18" y="140" width="4" height="38" /><path d="M-12 136h40l-3 6h-34z" /><rect x="-8" y="148" width="32" height="3" /></g>
+      </g>
+    );
+    case 'obelisk': return (
+      <g {...g}><path d="M-60 178v-8h80v8z" /><path d="M-26 170l3-120l3-8l3 8l3 120z" /><rect x="-24" y="70" width="4" height="6" fill={l} opacity=".7" /></g>
+    );
+    case 'castle': return (
+      <g {...g}>
+        <path d="M-58 178q30-26 80 0z" /><path d="M-46 160v-46h52v46z" />
+        {[-46, 6].map((x) => <path key={x} d={`M${x - 4} 114v-20h12v20z`} />)}
+        <path d="M-50 94h12v-5h-12zM2 94h12v-5H2z" /><rect x="-26" y="126" width="12" height="16" rx="1.5" fill={l} opacity=".5" />
+      </g>
+    );
+    case 'whitetower': return (
+      <g {...g}><rect x="-38" y="86" width="40" height="92" rx="6" /><rect x="-30" y="66" width="24" height="22" rx="3" />{[-38, -30, -22, -14, -6].map((x) => <rect key={x} x={x} y="80" width="6" height="7" />)}<path d="M-60 174q30-6 80 0v4h-80z" fill={night ? 'rgba(120,170,230,.3)' : 'rgba(90,169,230,.28)'} /></g>
+    );
+    case 'venice': return (
+      <g>
+        <g {...g}><path d="M-48 178V68h16v110z" /><path d="M-50 68l10-26l10 26z" /><path d="M-26 178v-40h46v40z" /><path d="M-20 138a14 12 0 0 1 28 0z" /></g>
+        <path d="M-62 166q30-6 90 0v12h-90z" fill={night ? 'rgba(120,170,230,.3)' : 'rgba(90,169,230,.28)'} />
+        <path className="wx-boat" d="M-56 164q24 8 48 0q-2 4-6 6h-36q-4-2-6-6zM-30 160l2-22" stroke={night ? 'rgba(255,255,255,.5)' : 'rgba(14,42,71,.45)'} strokeWidth="2" fill={night ? 'rgba(255,255,255,.4)' : 'rgba(14,42,71,.35)'} />
+      </g>
+    );
+    case 'volcano': return (
+      <g>
+        <path d="M-64 178l36-66h20l36 66z" fill={f} />
+        {[0, 1, 2].map((i) => <circle key={i} className="wx-smoke" cx={-18 + i * 4} cy={104 - i * 10} r={5 + i * 2} fill={night ? 'rgba(255,255,255,.18)' : 'rgba(14,42,71,.1)'} style={{ animationDelay: `${i * 0.8}s` }} />)}
+        <path d="M-60 174q30-6 80 0v4h-80z" fill={night ? 'rgba(120,170,230,.3)' : 'rgba(90,169,230,.28)'} />
+      </g>
+    );
+    case 'registan': return (
+      <g>
+        <g {...g}><path d="M-56 178v-60h72v60z" /><path d="M-60 178V96h8v82zM12 178V96h8v82z" /></g>
+        <path d="M-30 118a12 14 0 0 1 24 0z" fill={night ? 'rgba(90,210,220,.55)' : 'rgba(40,160,180,.5)'} />
+        <path d="M-34 178v-40a16 16 0 0 1 32 0v40z" fill={night ? 'rgba(90,210,220,.35)' : 'rgba(40,160,180,.3)'} />
+      </g>
+    );
+    case 'domes': return (
+      <g>
+        <g {...g}><path d="M-56 178v-50h76v50z" /><path d="M-36 128v-16h36v16z" /><path d="M-22 92v-10M-25 86h6" stroke={f} strokeWidth="2" /></g>
+        <path d="M-36 112a18 20 0 0 1 36 0z" fill={night ? 'rgba(255,209,92,.55)' : 'rgba(230,170,40,.5)'} />
+        <path d="M-56 128a9 10 0 0 1 18 0zM2 128a9 10 0 0 1 18 0z" fill={night ? 'rgba(255,209,92,.45)' : 'rgba(230,170,40,.45)'} />
+      </g>
+    );
+    case 'pagoda': return (
+      <g {...g}>
+        <path d="M-40 178v-24h44v24z" />{[0, 1, 2, 3].map((i) => <path key={i} d={`M${-48 + i * 5} ${154 - i * 22}q22 -6 ${60 - i * 10} 0l-6 -8h-${48 - i * 10}z`} />)}
+        {[0, 1, 2].map((i) => <rect key={i} x={-34 + i * 4} y={126 - i * 22} width={32 - i * 8} height="14" />)}<path d="M-18 70v-14" stroke={f} strokeWidth="2.4" />
+      </g>
+    );
     default: return null;
   }
 }
@@ -207,6 +368,7 @@ export function HandItem({ item }) {
     case 'baguette': return <g transform="rotate(-28 40 119)"><rect x="34" y="92" width="11" height="44" rx="5.5" fill="#E2A65A" /><path d="M36 100l7-3M36 110l7-3M36 120l7-3" stroke="#B9783A" strokeWidth="1.8" strokeLinecap="round" /></g>;
     case 'gelato': return <g><path d="M34 112l6 18l6-18z" fill="#E5B36C" /><circle cx="37" cy="108" r="5" fill="#FF9EB5" /><circle cx="43" cy="107" r="5" fill="#9BE1C4" /><circle cx="40" cy="102" r="5" fill="#FFE08A" /></g>;
     case 'tulip': return <g><path d="M40 119q-2-14 0-26" stroke="#3E9B55" strokeWidth="2.2" fill="none" /><path d="M40 106q-8-2-6 6q4-2 6-6z" fill="#3E9B55" /><path d="M34 88q0 10 6 10t6-10l-3 4l-3-6l-3 6z" fill="#F2545B" /></g>;
+    case 'fan': return <g className="wx-fan" style={{ transformOrigin: '40px 119px' }}><path d="M40 119l-14-18q14-8 28 0z" fill="#E8604C" /><path d="M40 119l-10-16M40 119l-3-19M40 119l4-19M40 119l10-16" stroke="rgba(255,255,255,.7)" strokeWidth="1.2" /></g>;
     case 'pretzel': return <g><path d="M33 114q-4-12 7-12t7 12q-2 6-7 0q-5 6-7 0z" fill="none" stroke="#B86B2F" strokeWidth="3.4" strokeLinecap="round" /><circle cx="37" cy="108" r=".8" fill="#fff" /><circle cx="43" cy="110" r=".8" fill="#fff" /></g>;
     default: return null;
   }
