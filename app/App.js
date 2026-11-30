@@ -680,7 +680,7 @@ function PlaneCard({ f, fs, goAircraft, liveLoading }) {
   );
 }
 
-function FlightsTab({ f, now, editing, setEditing, search, error, changes, clearChanges, goAircraft, goDest, inbound, rotLive, goStatus, goLive, loading, liveLoading }) {
+function FlightsTab({ f, now, editing, setEditing, search, error, changes, clearChanges, goAircraft, goDest, inbound, rotLive, goStatus, goLive, loading, liveLoading, loadingNo }) {
   const tr = useT();
   const hasFlight = !!f;
   const st = hasFlight ? statusOf(f, tr) : null;
@@ -887,7 +887,7 @@ function FlightsTab({ f, now, editing, setEditing, search, error, changes, clear
       </header>
 
       <div className="content">
-        {loading && !editing && <section className="card big"><PlaneLoader text={tr('טוען את הטיסה…')} /></section>}
+        {loading && !editing && <section className="card big"><PlaneLoader text={!hasFlight && loadingNo ? tr('טוען את טיסה {flight}…', { flight: loadingNo }) : tr('טוען את הטיסה…')} /></section>}
         {(editing || (!hasFlight && !loading)) && search}
         {error && <div className="error" role="alert">{error}</div>}
 
@@ -1356,7 +1356,13 @@ export default function App() {
   const [liveLoading, setLiveLoading] = useState(false);
   const [wasAirborne, setWasAirborne] = useState(false);
 
+  const shownKey = useRef('');
   const search = useCallback(async (no, d) => {
+    // טיסה אחרת (מהלוח, מחיפוש או מהאחרונות): מנקים את הקודמת מיד ומציגים טעינה, כדי שלא תוצג טיסה לא נכונה.
+    // רענון של אותה טיסה משאיר את מה שעל המסך עד שהנתונים החדשים מגיעים
+    const key = `${String(no).toUpperCase()}|${d}`;
+    if (key !== shownKey.current) { setFlight(null); setChanges(null); window.scrollTo?.(0, 0); }
+    shownKey.current = key;
     setLoading(true); setError('');
     try {
       const res = await fetch(apiUrl(tr, `/api/flight?flight=${encodeURIComponent(no)}&date=${encodeURIComponent(d)}`));
@@ -1540,7 +1546,7 @@ export default function App() {
   return (
     <main className="app">
       <BrandBar />
-      {tab === 'flights' && <FlightsTab f={view} now={now} editing={editing} setEditing={setEditing} search={searchCard} error={error} changes={changes} clearChanges={() => setChanges(null)} goAircraft={() => setTab('aircraft')} goDest={() => setTab('dest')} inbound={inbound} rotLive={rotLive} goStatus={() => setTab('status')} goLive={() => setTab('live')} loading={loading} liveLoading={liveLoading} />}
+      {tab === 'flights' && <FlightsTab f={view} now={now} editing={editing} setEditing={setEditing} search={searchCard} error={error} changes={changes} clearChanges={() => setChanges(null)} goAircraft={() => setTab('aircraft')} goDest={() => setTab('dest')} inbound={inbound} rotLive={rotLive} goStatus={() => setTab('status')} goLive={() => setTab('live')} loading={loading} liveLoading={liveLoading} loadingNo={flightNo} />}
       {tab === 'live' && <LiveTab f={view} now={now} liveLoading={liveLoading} loading={loading} onRefresh={() => search(flightNo, date)} goAircraft={() => setTab('aircraft')} />}
       {tab === 'nearby' && <NearbyTab now={now} />}
       {tab === 'status' && <StatusTab />}
