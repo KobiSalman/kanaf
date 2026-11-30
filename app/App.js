@@ -637,18 +637,6 @@ function LandedLead({ f, now, waiting }) {
   );
 }
 
-// "עוד פרטים": כל מה שלא חשוב ברגע הזה, מקופל
-function MoreDetails({ children }) {
-  const tr = useT();
-  const items = (Array.isArray(children) ? children : [children]).filter(Boolean);
-  if (!items.length) return null;
-  return (
-    <details className="more">
-      <summary className="card more-sum"><span className="strong">{tr('עוד פרטים על הטיסה')}</span><span className="muted small">{tr('זמנים, המטוס ועוד')}</span></summary>
-      <div className="more-body">{items.map((x, i) => <Fragment key={i}>{x}</Fragment>)}</div>
-    </details>
-  );
-}
 
 // "יש אוכל בטיסה?": לפי החברה שמפעילה בפועל (בשיתוף קוד זו לא בהכרח החברה שבכרטיס)
 function MealCard({ f }) {
@@ -673,30 +661,22 @@ function MealCard({ f }) {
   );
 }
 
-function CodeshareCard({ f }) {
+
+// המטוס של הטיסה: דגם ורישום, ולחיצה למסך המטוס (בלשונית "בטיסה")
+function PlaneCard({ f, fs, goAircraft, liveLoading }) {
   const tr = useT();
-  const c = codeshareInfo(f);
-  if (!c) return null;
-  const mine = c.op.own;
-  const names = c.others.map((x) => `${x.airline || x.iata} (${x.flight})`).join(', ');
+  const known = !!f.aircraft?.type;
+  const Tag = known ? 'button' : 'section';
   return (
-    <section className="card" style={{ gap: 8, border: '2px solid #CFE6F7' }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-        <AirlineLogo iata={c.op.iata} name={c.op.airline} size={30} />
-        <span style={{ display: 'flex', flexDirection: 'column' }}>
-          <span className="small muted">{tr('טיסה משותפת')}{c.certain ? '' : ` · ${tr('ככל הנראה')}`}</span>
-          <span className="strong" style={{ fontSize: 16 }}>
-            {mine ? tr('{airline} מפעילה את הטיסה', { airline: c.op.airline }) : tr('בפועל טסים עם {airline} ({flight})', { airline: c.op.airline || c.op.iata, flight: c.op.flight })}
-          </span>
-        </span>
+    <Tag {...(known ? { type: 'button', onClick: goAircraft } : {})} className="card peach" style={{ border: 'none', textAlign: 'start', cursor: known ? 'pointer' : 'default', flexDirection: 'row', alignItems: 'center', gap: 14, color: 'inherit' }}>
+      <div className="plane-dot" style={{ width: 54, height: 54, borderRadius: 18 }}><span style={{ color: '#fff', display: 'flex' }}><TopIcon /></span></div>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 2, flex: 1 }}>
+        <span style={{ fontSize: 13, color: '#6B3A2A' }}>{known ? tr('תטוס ב-') : tr('המטוס של הטיסה')}</span>
+        <span style={{ fontSize: 17, fontWeight: 800 }}>{known ? `${aircraftName(f.aircraft.type, tr)}${f.aircraft.registration ? ` · ${f.aircraft.registration}` : ''}` : (fs.departed ? tr('לא הצלחנו לזהות את המטוס') : tr('נזהה את המטוס בקרוב'))}</span>
+        <span style={{ fontSize: 14, fontWeight: known ? 700 : 400, color: known ? 'var(--coral-ink)' : '#6B3A2A', lineHeight: 1.5 }}>{known ? `${tr('הכר את המטוס שלך')} ${GO[tr.dir]}` : fs.departed ? tr('המטוס לא משדר זיהוי שאנחנו קולטים כרגע') : tr('בדרך כלל כחצי שעה עד שעה לפני ההמראה, כשהמטוס מתחיל לשדר. אז יופיעו דגם, תמונה ותרשים מושבים')}</span>
+        {!known && liveLoading && <PlaneLoader small text={tr('מחפש את המטוס…')} />}
       </div>
-      <span style={{ fontSize: 14, lineHeight: 1.55 }}>
-        {mine
-          ? tr('אותה טיסה נמכרת גם בתור {names}. אם בכרטיס שלך כתוב מספר אחר, זו אותה טיסה ואותו מטוס.', { names })
-          : tr('הכרטיס שלך הוא של {airline} ({flight}), אבל המטוס, הצוות והדלפקים בשדה הם של {op}. בלוחות בטרמינל הטיסה יכולה להופיע תחת {opFlight}.', { airline: f.airline, flight: f.flight, op: c.op.airline || c.op.iata, opFlight: c.op.flight })}
-      </span>
-      <span className="small muted">{tr('תנאי כבודה ושינויים בכרטיס נקבעים בדרך כלל לפי החברה שממנה קניתם. כדאי לבדוק מולה.')}</span>
-    </section>
+    </Tag>
   );
 }
 
@@ -755,39 +735,6 @@ function FlightsTab({ f, now, editing, setEditing, search, error, changes, clear
               {f.arrival.iata === 'TLV' && f.status !== 'cancelled' && !/CANCEL/.test(f.statusEn || '') && <PickupCard f={f} now={now} />}
       </>
     );
-    const gateNote = (
-      <>
-              {f.source !== 'iaa' && !f.departure.gate && f.status === 'scheduled' && (
-                <section className="card cream note">
-                  <div className="icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0E2A47" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" /></svg></div>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                    <span className="strong">{tr('השער עוד לא פורסם')}</span>
-                    <span style={{ fontSize: 14, color: '#5C4A12', lineHeight: 1.5 }}>{tr('הוא נקבע בדרך כלל כמה שעות לפני ההמראה.')}</span>
-                  </div>
-                </section>
-              )}
-      </>
-    );
-    const planeCard = (
-      <>
-              {(() => {
-                // רק כשהמטוס זוהה הכרטיס לחיץ ומוביל למסך המטוס
-                const known = !!f.aircraft?.type;
-                const Tag = known ? 'button' : 'section';
-                return (
-                <Tag {...(known ? { type: 'button', onClick: goAircraft } : {})} className="card peach" style={{ border: 'none', textAlign: 'start', cursor: known ? 'pointer' : 'default', flexDirection: 'row', alignItems: 'center', gap: 14, color: 'inherit' }}>
-                  <div className="plane-dot" style={{ width: 54, height: 54, borderRadius: 18 }}><span style={{ color: '#fff', display: 'flex' }}><TopIcon /></span></div>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 2, flex: 1 }}>
-                    <span style={{ fontSize: 13, color: '#6B3A2A' }}>{f.aircraft?.type ? tr('תטוס ב-') : tr('המטוס של הטיסה')}</span>
-                    <span style={{ fontSize: 17, fontWeight: 800 }}>{f.aircraft?.type ? `${aircraftName(f.aircraft.type, tr)}${f.aircraft.registration ? ` · ${f.aircraft.registration}` : ''}` : (fs.departed ? tr('לא הצלחנו לזהות את המטוס') : tr('נזהה את המטוס בקרוב'))}</span>
-                    <span style={{ fontSize: 14, fontWeight: f.aircraft?.type ? 700 : 400, color: f.aircraft?.type ? 'var(--coral-ink)' : '#6B3A2A', lineHeight: 1.5 }}>{f.aircraft?.type ? `${tr('הכר את המטוס שלך')} ${GO[tr.dir]}` : fs.departed ? tr('המטוס לא משדר זיהוי שאנחנו קולטים כרגע') : tr('בדרך כלל כחצי שעה עד שעה לפני ההמראה, כשהמטוס מתחיל לשדר. אז יופיעו דגם, תמונה ותרשים מושבים')}</span>
-                    {!f.aircraft?.type && liveLoading && <PlaneLoader small text={tr('מחפש את המטוס…')} />}
-                  </div>
-                </Tag>
-                );
-              })()}
-      </>
-    );
     const inboundCard = (
       <>
               {!fs.departed && f.rotation && !(inbound && ['at_origin', 'inbound'].includes(inbound.state)) && <RotationCard r={f.rotation} live={rotLive} />}
@@ -796,31 +743,6 @@ function FlightsTab({ f, now, editing, setEditing, search, error, changes, clear
                 : <section className="card"><h2>{tr('המטוס הגיע?')}</h2><PlaneLoader small text={tr('בודק איפה המטוס עכשיו…')} /></section>)}
       </>
     );
-    const timesCard = (
-      <>
-              <section className="card">
-                <h2>{tr('הזמנים')}</h2>
-                {!f.departure.ourSched && <div className="row"><span className="muted">{f.departure.estimatedByUs ? tr('המראה משוערת (לפי המרחק, שעון מקומי)') : tr('המראה מתוכננת')}</span><span className="strong">{approx(f.departure)}{hhmm(f.departure.estimated || f.departure.scheduled)}</span></div>}
-                {f.source === 'iaa' && f.direction === 'departure' && !f.departure.actual && f.departure.delay > 0 && (
-                  <div className="row"><span className="muted">{tr('שעה מעודכנת')}</span><span className="strong" style={{ color: 'var(--coral-ink)' }}>{hhmm(f.departure.estimated)} · {tr('איחור {n} דק׳', { n: f.departure.delay })}</span></div>
-                )}
-                {f.departure.actual && (
-                  <div className="row"><span className="muted">{tr('המראה בפועל')}</span><span className="strong" style={{ color: f.departure.delay > 0 ? 'var(--coral-ink)' : 'var(--good)' }}>{hhmm(f.departure.actual)}{f.departure.delay > 0 ? ` · ${tr('איחור {n} דק׳', { n: f.departure.delay })}` : ''}</span></div>
-                )}
-                {!f.arrival.estimatedByUs && !f.arrival.ourSched && <div className="row"><span className="muted">{tr('נחיתה מתוכננת (שעון מקומי)')}</span><span className="strong">{hhmm(f.arrival.scheduled)}</span></div>}
-                <div className="row"><span className="muted">{f.arrival.actual ? tr('נחיתה בפועל') : f.arrival.estimatedByUs ? tr('נחיתה משוערת (לפי המרחק, שעון מקומי)') : tr('נחיתה צפויה')}</span>
-                  <span className="strong" style={{ color: 'var(--good)' }}>
-                    {approx(f.arrival)}{hhmm(f.arrival.actual || f.arrival.estimated || f.arrival.scheduled)}
-                    {!f.arrival.actual && left > 0 ? ` · ${tr('עוד {time}', { time: minutesLabel(left, tr) })}` : ''}
-                    {early > 0 && !f.arrival.estimatedByUs ? ` · ${tr('{n} דק׳ מוקדם', { n: early })}` : ''}
-                  </span>
-                </div>
-                {f.arrival.terminal && <div className="row"><span className="muted">{tr('טרמינל נחיתה')}</span><span className="strong">{f.arrival.terminal}</span></div>}
-                <span className="small muted">{f.source === 'iaa' ? tr('נתונים רשמיים מלוח נתב״ג של רשות שדות התעופה') : tr('נתונים אמיתיים מ-Aviationstack')} · {agoLabel(now - Date.parse(f.fetchedAt), tr)}{(f.departure.by === 'fr24' || f.arrival.by === 'fr24') ? `. ${tr('שעת ההמראה בפועל והנחיתה הצפויה לפי Flightradar24, לפי המיקום החי של המטוס.')}` : ''}</span>
-              </section>
-      </>
-    );
-
     const pass = (
       <>
               <BoardingPass
@@ -860,7 +782,20 @@ function FlightsTab({ f, now, editing, setEditing, search, error, changes, clear
                       <div className="tile"><span className="label">{tr('עלייה*')}</span><span className="value">{(!f.departure.estimatedByUs && boarding) || '—'}</span></div>
                     </div>
                     {f.departure.checkin && <span className="strong" style={{ fontSize: 14, marginTop: -6 }}>{tr('דלפקי צ׳ק-אין: {desks}', { desks: f.departure.checkin })}{f.departure.checkinZone ? ` · ${tr('אזור {zone}', { zone: f.departure.checkinZone })}` : ''}</span>}
-                    {csLine && <span className="cs-callout">✈️ {csLine}</span>}
+                    {csLine && cs && (
+                      <div className="cs-callout">
+                        <div className="cs-logos">
+                          {[cs.op, ...cs.others].map((x, i) => (
+                            <span key={x.flight} className={`cs-logo${i === 0 ? ' op' : ''}`}>
+                              <AirlineLogo iata={x.iata} name={x.airline} size={22} />
+                              <bdi>{x.flight}</bdi>
+                            </span>
+                          ))}
+                        </div>
+                        <span>{csLine}{cs.certain ? '' : ` (${tr('ככל הנראה')})`}</span>
+                        <span className="cs-note">{tr('תנאי כבודה ושינויים בכרטיס נקבעים בדרך כלל לפי החברה שממנה קניתם. כדאי לבדוק מולה.')}</span>
+                      </div>
+                    )}
                     <span className="small muted" style={{ marginTop: -8 }}>{tr('* שעת עלייה משוערת, כ-40 דק׳ לפני ההמראה. השעה הקובעת היא זו שבכרטיס שלך.')}{(f.departure.estimatedByUs || f.arrival.estimatedByUs) ? ` ${tr('שעת הנחיתה ביעד היא הערכה שלנו לפי המרחק.')}` : ''}</span>
                   </>
                 }
@@ -907,26 +842,23 @@ function FlightsTab({ f, now, editing, setEditing, search, error, changes, clear
               />
       </>
     );
-    const codeshareCard = <CodeshareCard f={f} />;
     const destTeaser = <DestinationTeaser f={f} onOpen={goDest} />;
     const weather = <LandingWeather f={f} now={now} />;
     const stage = flightStage({ arrivingTLV, depAt: t.depAt, departed: fs.departed, landed: fs.landed, cancelled }, now);
     const airLead = <AirLead f={f} left={left} arrivingTLV={arrivingTLV} goLive={goLive} />;
-    const more = (items) => <MoreDetails>{items}</MoreDetails>;
+    // כרטיס הטיסה תמיד ראשון, בכל שלב. בשלוש השעות האחרונות גם מד העומס בשדה, כי זה הזמן של התורים
     const S = {
-      cancelled: [pass, more([codeshareCard, timesCard])],
-      early: [pass, weather, destTeaser, more([codeshareCard, planeCard, timesCard])],
-      // כרטיס הטיסה תמיד ראשון, בכל שלב
-      today: [pass, leavePick, <AmenitiesCard key="am" f={f} compact />, weather, more([destTeaser, codeshareCard, planeCard, inboundCard, timesCard])],
-      // בשלוש השעות האחרונות: גם מד העומס בשדה, כי זה בדיוק הזמן של התורים
-      airport: [pass, <BoardingLead key="bl" f={f} depAt={t.depAt} />, leavePick, <AmenitiesCard key="am" f={f} compact />, weather, f.aircraft?.registration || f.rotation ? inboundCard : null, more([destTeaser, codeshareCard, planeCard, gateNote, timesCard])],
+      cancelled: [pass],
+      early: [pass, weather, destTeaser],
+      today: [pass, leavePick, <AmenitiesCard key="am" f={f} compact />, inboundCard, weather, destTeaser],
+      airport: [pass, <BoardingLead key="bl" f={f} depAt={t.depAt} />, leavePick, <AmenitiesCard key="am" f={f} compact />, f.aircraft?.registration || f.rotation ? inboundCard : null, weather, destTeaser],
       air: arrivingTLV
-        ? [pass, airLead, leavePick, weather, more([planeCard, codeshareCard, timesCard])]
-        : [pass, airLead, weather, destTeaser, more([planeCard, codeshareCard, timesCard])],
+        ? [pass, airLead, leavePick, weather]
+        : [pass, airLead, weather, destTeaser],
       landed: arrivingTLV
-        ? [pass, <LandedLead key="ll" f={f} now={now} waiting />, more([codeshareCard, timesCard, planeCard])]
-        : [pass, <LandedLead key="ll" f={f} now={now} />, weather, destTeaser, more([codeshareCard, timesCard, planeCard])],
-      before: [pass, leavePick, weather, more([inboundCard, planeCard, codeshareCard, timesCard])]
+        ? [pass, <LandedLead key="ll" f={f} now={now} waiting />]
+        : [pass, <LandedLead key="ll" f={f} now={now} />, weather, destTeaser],
+      before: [pass, leavePick, inboundCard, weather]
     };
     if (typeof window !== 'undefined') window.__kanafCtx = { ...(window.__kanafCtx || {}), stage };
     stageView = (S[stage] || S.today).map((x, i) => <Fragment key={i}>{x}</Fragment>);
@@ -1072,7 +1004,7 @@ function AmenitiesCard({ f, compact = false }) {
   );
 }
 
-function LiveTab({ f, now, onRefresh, loading, liveLoading }) {
+function LiveTab({ f, now, onRefresh, loading, liveLoading, goAircraft }) {
   const tr = useT();
   if (!f) {
     return (
@@ -1197,6 +1129,7 @@ function LiveTab({ f, now, onRefresh, loading, liveLoading }) {
           <div className="card cream">{landed ? (f.arrival.probablyLanded && !f.arrival.actual ? tr('לפי הזמן, הטיסה כבר נחתה. אין לנו אישור על שעת הנחיתה המדויקת.') : tr('הטיסה נחתה.')) : departed ? (f.viewEstimated ? tr('אין כרגע קליטה של המטוס, אז המיקום מוצג כהערכה לפי הזמן שעבר מההמראה. הוא יתעדכן לבד כשהמטוס ייקלט שוב.') : tr('המטוס באוויר, אבל כרגע אין לנו את המיקום שלו. המיקום יופיע לבד כשהמטוס ייקלט שוב.')) : tr('המיקום החי יופיע אחרי ההמראה.')}</div>
         )}
         {!landed && <AmenitiesCard f={f} />}
+        <PlaneCard f={f} fs={{ departed }} goAircraft={goAircraft} liveLoading={liveLoading} />
 
         <section className="card">
           <div className="phases">
@@ -1608,7 +1541,7 @@ export default function App() {
     <main className="app">
       <BrandBar />
       {tab === 'flights' && <FlightsTab f={view} now={now} editing={editing} setEditing={setEditing} search={searchCard} error={error} changes={changes} clearChanges={() => setChanges(null)} goAircraft={() => setTab('aircraft')} goDest={() => setTab('dest')} inbound={inbound} rotLive={rotLive} goStatus={() => setTab('status')} goLive={() => setTab('live')} loading={loading} liveLoading={liveLoading} />}
-      {tab === 'live' && <LiveTab f={view} now={now} liveLoading={liveLoading} loading={loading} onRefresh={() => search(flightNo, date)} />}
+      {tab === 'live' && <LiveTab f={view} now={now} liveLoading={liveLoading} loading={loading} onRefresh={() => search(flightNo, date)} goAircraft={() => setTab('aircraft')} />}
       {tab === 'nearby' && <NearbyTab now={now} />}
       {tab === 'status' && <StatusTab />}
       {tab === 'board' && <BoardTab now={now} onOpen={(no, d) => { setFlightNo(no); setDate(d); setEditing(false); setTab('flights'); search(no, d); }} />}
