@@ -1,13 +1,33 @@
 {
- "checkedAt": "2026-11-27",
- "note": "מדיניות האוכל משתנה לפי חברה, אורך הטיסה וסוג הכרטיס. נבדק ברשת בנובמבר 2026.",
- "lowcost": ["W6", "W4", "W9", "5W", "FR", "RK", "U2", "EC", "DS", "PC", "VY", "HV", "TO", "LS", "F9", "NK"],
+ "updatedAt": "2026-11-30",
+ "note": "Meals in economy by operating airline. short = under 5,000 km, long = 5,000 km or more (USA, South America, Far East). Values: included | paid | depends (on the fare). A missing value means we don't know. note picks the wording in lib/mealLogic.js.",
  "airlines": {
-  "LY": { "short": "included", "text": "ארוחה קלה ושתייה כלולות, גם בכרטיס הזול (Lite) ובטיסות קצרות." },
-  "6H": { "short": "paid", "long": "depends", "text": "בטיסות לאירופה האוכל והשתייה בתשלום, אפשר לקנות במטוס.", "longText": "בטיסות הארוכות של ישראייר כדאי לבדוק בהזמנה מה כלול." },
-  "IZ": { "short": "depends", "long": "depends", "text": "תלוי באורך הטיסה ובסוג הכרטיס: בטיסות קצרות לרוב אפשר לקנות במטוס, ובטיסות ארוכות מגישים. כדאי לבדוק בהזמנה." },
-  "LH": { "short": "snack", "long": "included", "text": "בטיסות באירופה: מים וחטיף קטן חינם, ארוחות בתשלום. בטיסות ארוכות הארוחה כלולה." },
-  "LX": { "short": "snack", "long": "included", "text": "בטיסות באירופה: מים ושוקולד קטן חינם, ארוחות בתשלום. בטיסות ארוכות הארוחה כלולה." },
-  "OS": { "short": "paid", "long": "included", "text": "בטיסות באירופה: מתוק קטן מתנה, ואוכל ושתייה בתשלום. בטיסות ארוכות הארוחה כלולה." }
- }
+  "LY": { "short": "included", "long": "included", "note": "ly", "src": [0, 1, 2] },
+  "W6": { "short": "paid", "long": "paid", "note": "nofree", "src": [3, 4] },
+  "W4": { "short": "paid", "long": "paid", "note": "nofree", "src": [3, 4] },
+  "W9": { "short": "paid", "long": "paid", "note": "nofree", "src": [3, 4] },
+  "5W": { "short": "paid", "long": "paid", "note": "nofree", "src": [3, 4] },
+  "6H": { "short": "paid", "note": "israir", "src": [5] },
+  "IZ": { "long": "depends", "note": "arkia", "src": [6] },
+  "LH": { "short": "paid", "long": "included", "src": [7] },
+  "EY": { "short": "included", "long": "included", "src": [8] },
+  "DL": { "long": "included", "src": [9] },
+  "FR": { "short": "paid", "note": "nofree", "src": [8] },
+  "RK": { "short": "paid", "note": "nofree", "src": [8] },
+  "U2": { "short": "paid", "src": [9] },
+  "EC": { "short": "paid", "src": [9] },
+  "DS": { "short": "paid", "src": [9] }
+ },
+ "sources": [
+  { "title": "EL AL: new economy menu on short-haul flights to Europe (sandwich or poke bowl)", "url": "https://www.elal.com/media/inovations/index_en_global.html", "date": "2026-11-30" },
+  { "title": "Inflight Feed: EL AL economy meals on long-haul flights", "url": "https://inflightfeed.com/elal/", "date": "2026-11-30" },
+  { "title": "Cheapflights: EL AL serves two meals on flights over seven hours", "url": "https://www.cheapflights.com/news/el-al-airlines", "date": "2026-11-30" },
+  { "title": "Inflight Feed: Wizz Air does not provide free meals", "url": "https://inflightfeed.com/airline/wizz-air/", "date": "2026-11-30" },
+  { "title": "Bloomberg: Wizz Air tells long-haul passengers nothing comes for free", "url": "https://www.bloomberg.com/news/articles/2024-09-18/wizz-air-tells-long-haul-passengers-nothing-comes-for-free", "date": "2024-09-18" },
+  { "title": "Ynet: Israir offers sandwiches and soft drinks for a fee", "url": "https://www.ynet.co.il/vacation/flights/article/5271908", "date": "2026-11-30" },
+  { "title": "Alternative Airlines: Arkia meals on long-haul flights depend on the fare", "url": "https://www.alternativeairlines.com/fr/arkia-israeli-airlines", "date": "2026-11-30" },
+  { "title": "APH: airline meal policies (Lufthansa)", "url": "https://www.aph.com/holidays/airline-meals/?noamp=mobile", "date": "2025-10-01" },
+  { "title": "APH: airline meal policies (Etihad, Ryanair)", "url": "https://www.aph.com/community/holidays/air-", "date": "2025-10-01" },
+  { "title": "APH: airline meal policies (Delta, easyJet)", "url": "https://www.aph.com/community/holidays/airline-meals/amp/", "date": "2025-10-01" }
+ ]
 }

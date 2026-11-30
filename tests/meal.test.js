@@ -1,18 +1,36 @@
 import { describe, it, expect } from 'vitest';
 import { mealInfo } from '../lib/mealLogic.js';
+import MEALS from '../data/meals.json';
 
-describe('אוכל בטיסה', () => {
-  it('אל על: כלול גם בכרטיס Lite', () => expect(mealInfo('LY', 270).kind).toBe('included'));
-  it('וויז: לואו-קוסט, בתשלום', () => expect(mealInfo('W6', 180).kind).toBe('paid'));
-  it('ישראייר לאירופה: בתשלום', () => expect(mealInfo('6H', 200).kind).toBe('paid'));
-  it('לופטהנזה קצר: חטיף כלול, ארוך: ארוחה כלולה', () => {
-    expect(mealInfo('LH', 240).kind).toBe('snack');
-    expect(mealInfo('LH', 660).kind).toBe('included');
+describe('יש אוכל בטיסה?', () => {
+  it('אל על לאירופה: ארוחה קלה כלולה', () => {
+    const m = mealInfo('LY', { distanceKm: 2900 });
+    expect(m.kind).toBe('included');
+    expect(m.text).toContain('פוקי בול');
   });
-  it('חברה לא מוכרת: "תלוי בכרטיס", ומסומן כהערכה', () => {
-    const m = mealInfo('XX', 200);
-    expect(m.kind).toBe('depends');
-    expect(m.known).toBe(false);
+  it('אל על לניו יורק ולבנגקוק: ארוחה מלאה כלולה', () => {
+    expect(mealInfo('LY', { distanceKm: 9100 }).text).toContain('ארוחה מלאה');
+    expect(mealInfo('LY', { distanceKm: 7000 }).kind).toBe('included');
   });
-  it('שיתוף קוד: קובעת החברה המפעילה (IB7716 = אל על)', () => expect(mealInfo('LY', 300).kind).toBe('included'));
+  it('וויז: בתשלום, גם בקו ארוך', () => {
+    expect(mealInfo('W6', { distanceKm: 2000 }).kind).toBe('paid');
+    expect(mealInfo('W4', { distanceKm: 6000 }).kind).toBe('paid');
+  });
+  it('לופטהנזה: בתשלום בקצר, כלול בארוך', () => {
+    expect(mealInfo('LH', { distanceKm: 2900 }).kind).toBe('paid');
+    expect(mealInfo('LH', { distanceKm: 9000 }).kind).toBe('included');
+  });
+  it('ישראייר בקו ארוך: אין לנו מידע', () => expect(mealInfo('6H', { distanceKm: 9100 }).kind).toBe('unknown'));
+  it('חברה שלא ברשימה: אין לנו מידע', () => {
+    const m = mealInfo('XX', { distanceKm: 3000 });
+    expect(m.kind).toBe('unknown');
+    expect(m.text).toContain('אין בידינו מידע');
+  });
+  it('כל ערך תקין וכל רשומה מפנה למקור קיים', () => {
+    for (const [code, a] of Object.entries(MEALS.airlines)) {
+      for (const k of ['short', 'long']) if (a[k] !== undefined) expect(['included', 'paid', 'depends'], code).toContain(a[k]);
+      expect((a.src || []).length, code).toBeGreaterThan(0);
+      expect(a.src.every((i) => MEALS.sources[i]?.url?.startsWith('https://')), code).toBe(true);
+    }
+  });
 });
