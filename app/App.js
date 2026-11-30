@@ -1027,7 +1027,9 @@ function opIata(f) {
 
 function AmenitiesCard({ f, compact = false }) {
   const tr = useT();
-  const a = amenitiesFor(opIata(f), f.aircraft?.type || null);
+  const A = AIRPORTS[f.departure?.iata], B = AIRPORTS[f.arrival?.iata];
+  const km = A && B ? distanceKm(A[0], A[1], B[0], B[1]) : null;
+  const a = amenitiesFor(opIata(f), f.aircraft?.type || null, { distanceKm: km });
   if (!a) return null;
   const rows = [];
   const POWER = { 'ac+usb': ['good', tr('שקע חשמל ו-USB ליד המושב')], usb: ['good', tr('שקע USB ליד המושב')], none: ['bad', tr('אין שקעים: כדאי לקחת מטען נייד')], some: ['warn', tr('שקע USB רק בחלק מהמטוסים')] };
@@ -1063,7 +1065,7 @@ function AmenitiesCard({ f, compact = false }) {
       </div>
       {noFun && <span className="amen-tip">{tr('כדאי להוריד סרטים וסדרות לטלפון לפני ההמראה.')}</span>}
       <span className="small muted">
-        {a.type ? tr('לפי מה שפורסם על {type} של החברה, במחלקת תיירים. ייתכנו מטוסים בצי בלי השדרוג.', { type: aircraftName(a.type, tr) }) : tr('לפי מה שהחברה מפרסמת על הצי שלה, במחלקת תיירים.')}
+        {a.type ? tr('לפי מה שפורסם על {type} של החברה, במחלקת תיירים. ייתכנו מטוסים בצי בלי השדרוג.', { type: aircraftName(a.type, tr) }) : a.longHaul ? tr('בקווים הארוכים של החברה, במחלקת תיירים.') : tr('לפי מה שהחברה מפרסמת על הצי שלה, במחלקת תיירים.')}
         {' '}{a.sources.slice(0, 2).map((x, i) => <Fragment key={x.url}>{i ? ' · ' : ''}<a href={x.url} target="_blank" rel="noopener noreferrer">{tr('מקור')}</a></Fragment>)}
       </span>
     </section>
