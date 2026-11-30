@@ -1,18 +1,9 @@
 import { NextResponse } from 'next/server';
 import { sharedCacheEnabled, cacheGet, cacheSet, usageToday, inCooldown } from '../../../lib/cache';
-import { DAILY_CAP, DAILY_CREDITS, MONTHLY_CREDITS, credits24h } from '../../../lib/fr24';
+import { DAILY_CAP, DAILY_CREDITS, MONTHLY_CREDITS, credits24h, usageRows } from '../../../lib/fr24';
 
 export const dynamic = 'force-dynamic';
 
-async function fr24Usage() {
-  if (!process.env.FR24_API_TOKEN) return null;
-  try {
-    const res = await fetch('https://fr24api.flightradar24.com/api/usage', { cache: 'no-store', headers: { Accept: 'application/json', 'Accept-Version': 'v1', Authorization: `Bearer ${process.env.FR24_API_TOKEN}` } });
-    return res.ok ? await res.json() : { error: res.status };
-  } catch {
-    return { error: 'unreachable' };
-  }
-}
 
 // בדיקת מצב: האם המטמון המשותף מחובר ועובד (בלי לחשוף סודות)
 export async function GET() {
@@ -41,7 +32,8 @@ export async function GET() {
     fr24Credits24h: await credits24h({ fresh: true }),
     fr24Cooldown: await inCooldown('fr24'),
     // הניצול לפי Flightradar24 עצמו (קרדיטים), כשיש מפתח
-    fr24Usage: await fr24Usage(),
+    // אותה פנייה של credits24h (פנייה אחת ל-Flightradar24, ולא שתיים)
+    fr24Usage: await usageRows(),
     fr24Last: await cacheGet('fr24:last'),
     sharedCacheConnected: sharedCacheEnabled,
     sharedCacheWorks,

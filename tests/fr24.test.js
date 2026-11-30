@@ -82,4 +82,12 @@ describe('Flightradar24', () => {
     vi.stubGlobal('fetch', vi.fn(async () => resp({ data: [{ endpoint: 'live/flight-positions/full', request_count: 2, credits: 9 }] })));
     expect(await fr24Available()).toBe(true);
   });
+  it('לפני ההמראה: לא מחפשים שוב לפי אות קריאה', async () => {
+    vi.stubEnv('FR24_API_TOKEN', 'test-token');
+    const fetch = vi.fn(async () => resp({ data: [] }));
+    vi.stubGlobal('fetch', fetch);
+    const r = await fr24Live({ flights: ['LY999'], callsigns: ['ELY999'], beforeDep: true });
+    expect(r).toBeNull();
+    expect(fetch.mock.calls.filter(([u]) => u.includes('flight-positions')).length).toBe(1);
+  });
 });
