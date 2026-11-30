@@ -855,5 +855,19 @@
  "לפי מה שהחברה מפרסמת על הצי שלה, במחלקת תיירים.": "Based on what the airline publishes about its fleet, in economy.",
  "מקור": "Source",
  "בקווים הארוכים של החברה, במחלקת תיירים.": "On the airline's long-haul routes, in economy.",
- "טוען את טיסה {flight}…": "Loading flight {flight}…"
+ "טוען את טיסה {flight}…": "Loading flight {flight}…",
+ "🍽️ אוכל בטיסה": "🍽️ Food on board",
+ "במחלקת תיירים. צריכים ארוחה כשרה, צמחונית או ללא גלוטן? ברוב החברות מזמינים מראש באתר או באפליקציה, בדרך כלל עד 24–48 שעות לפני הטיסה.": "In economy. Need a kosher, vegetarian or gluten-free meal? Most airlines let you order it in advance on their website or app, usually up to 24–48 hours before the flight.",
+ "אין אוכל חינם בטיסה: אפשר לקנות במטוס או להביא מהבית": "No free food on this flight: buy on board or bring your own",
+ "גם בטיסות לאירופה מגישים ארוחה קלה ושתייה: כריך או פוקי בול.": "Even on flights to Europe there's a light meal and drinks: a sandwich or a poke bowl.",
+ "ארוחה מלאה ושתייה כלולות בכל סוג כרטיס. בטיסות של יותר משבע שעות מגישים גם ארוחה שנייה לפני הנחיתה.": "A full meal and drinks are included on every fare. On flights over seven hours there's also a second meal before landing.",
+ "אין אוכל או שתייה חינם. אפשר לקנות במטוס, או להביא אוכל מהבית (בבידוק מגבילים רק נוזלים).": "No free food or drinks. Buy on board, or bring food from home (security only limits liquids).",
+ "אוכל ושתייה בתשלום: כריכים ושתייה קלה שאפשר לקנות במטוס.": "Food and drinks for a fee: sandwiches and soft drinks to buy on board.",
+ "בטיסות הארוכות מגישים ארוחה, אבל זה תלוי בסוג הכרטיס. כדאי לבדוק בהזמנה.": "On long flights a meal is served, but it depends on the fare. Check your booking.",
+ "ארוחה או חטיף ושתייה כלולים בכרטיס.": "A meal or snack and drinks are included.",
+ "ארוחה ושתייה כלולות בכרטיס.": "A meal and drinks are included.",
+ "אין ארוחות חינם. אפשר לקנות אוכל ושתייה במטוס.": "No free meals. Food and drinks can be bought on board.",
+ "תלוי בסוג הכרטיס. כדאי לבדוק בהזמנה.": "Depends on the fare. Check your booking.",
+ "אין בידינו מידע על הארוחות בטיסה הזו. כדאי לבדוק באתר של החברה או בהזמנה.": "We don't have information about meals on this flight. Check the airline's website or your booking.",
+ "אין לנו מידע": "No info"
 }

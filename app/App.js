@@ -11,7 +11,6 @@ import { codeshareInfo, delayStamp } from '../lib/flightLogic';
 import { amenitiesFor } from '../lib/amenities';
 import { flightStage, boardingAt } from '../lib/stageLogic';
 import { mealInfo, mealLabel } from '../lib/mealLogic';
-import MEALS from '../data/meals.json';
 import { DestinationTeaser, DestinationTab } from './Destination';
 import { LandingWeather } from './Weather';
 import { aircraftName, distanceKm } from '../lib/aviation';
@@ -638,25 +637,26 @@ function LandedLead({ f, now, waiting }) {
 }
 
 
-// "יש אוכל בטיסה?": לפי החברה שמפעילה בפועל (בשיתוף קוד זו לא בהכרח החברה שבכרטיס)
+// "יש אוכל בטיסה?": לפי החברה שמפעילה בפועל (בשיתוף קוד זו לא בהכרח החברה שבכרטיס) ואורך הקו
+function routeKm(f) {
+  const A = AIRPORTS[f.departure?.iata], B = AIRPORTS[f.arrival?.iata];
+  return A && B ? distanceKm(A[0], A[1], B[0], B[1]) : null;
+}
+
 function MealCard({ f }) {
   const tr = useT();
   const cs = codeshareInfo(f);
-  const op = cs ? cs.op : { iata: f.airlineIata, airline: f.airline };
-  const dep = localToInstant(f.departure.scheduled, f.departure.timezone || 'Asia/Jerusalem');
-  const arr = localToInstant(f.arrival.scheduled || f.arrival.estimated, f.arrival.timezone);
-  const dur = dep && arr && arr > dep ? Math.round((arr - dep) / 60000) : null;
-  const m = mealInfo(op.iata, dur, tr);
-  if (!m) return null;
+  const op = cs ? cs.op : { iata: airIata(f), airline: f.airline };
+  const m = mealInfo(op.iata, { distanceKm: routeKm(f) }, tr);
   const tone = m.kind === 'included' ? 'good' : m.kind === 'paid' ? 'warn' : '';
   return (
     <section className="card" style={{ gap: 8 }}>
       <div className="row">
-        <h2>{tr('🍽️ יש אוכל בטיסה?')}</h2>
-        <span className={`badge ${tone}`}>{mealLabel(m.kind, tr)}{m.known ? '' : ` · ${tr('בדרך כלל')}`}</span>
+        <span className="strong" style={{ fontSize: 17 }}>{tr('🍽️ אוכל בטיסה')}</span>
+        <span className={`badge ${tone}`}>{mealLabel(m.kind, tr)}</span>
       </div>
-      <span style={{ fontSize: 14, lineHeight: 1.55 }}>{cs && !cs.op.own ? `${tr('הטיסה מופעלת על ידי {airline}, ולכן המדיניות שלה קובעת.', { airline: op.airline || op.iata })} ` : ''}{m.text}</span>
-      <span className="small muted">{tr('צריכים ארוחה כשרה, צמחונית או ללא גלוטן? ברוב החברות מזמינים מראש באתר או באפליקציה, בדרך כלל עד 24–48 שעות לפני הטיסה.')} {tr.raw(MEALS.note)}</span>
+      <span style={{ fontSize: 15, lineHeight: 1.55 }}>{cs && !cs.op.own && m.known ? `${tr('הטיסה מופעלת על ידי {airline}, ולכן המדיניות שלה קובעת.', { airline: op.airline || op.iata })} ` : ''}{m.text}</span>
+      {m.known && <span className="small muted">{tr('במחלקת תיירים. צריכים ארוחה כשרה, צמחונית או ללא גלוטן? ברוב החברות מזמינים מראש באתר או באפליקציה, בדרך כלל עד 24–48 שעות לפני הטיסה.')} {m.sources.slice(0, 2).map((x, i) => <Fragment key={x.url}>{i ? ' · ' : ''}<a href={x.url} target="_blank" rel="noopener noreferrer" style={{ color: 'inherit' }}>{tr('מקור')}</a></Fragment>)}</span>}
     </section>
   );
 }
@@ -961,8 +961,11 @@ function AmenitiesCard({ f, compact = false }) {
   const tr = useT();
   const A = AIRPORTS[f.departure?.iata], B = AIRPORTS[f.arrival?.iata];
   const km = A && B ? distanceKm(A[0], A[1], B[0], B[1]) : null;
-  const a = amenitiesFor(opIata(f), f.aircraft?.type || null, { distanceKm: km });
-  if (!a) return null;
+  const a0 = amenitiesFor(opIata(f), f.aircraft?.type || null, { distanceKm: km });
+  const meal = mealInfo(opIata(f), { distanceKm: km }, tr);
+  // לפני הטיסה מספיק שאחד מהם ידוע (למשל ארוחות בתשלום, גם בלי מידע על השקעים)
+  if (!a0 && !(compact && meal.kind === 'paid')) return null;
+  const a = a0 || { sources: [] };
   const rows = [];
   const POWER = { 'ac+usb': ['good', tr('שקע חשמל ו-USB ליד המושב')], usb: ['good', tr('שקע USB ליד המושב')], none: ['bad', tr('אין שקעים: כדאי לקחת מטען נייד')], some: ['warn', tr('שקע USB רק בחלק מהמטוסים')] };
   const WIFI = { free: ['good', tr('Wi-Fi חינם')], paid: ['warn', tr('Wi-Fi בתשלום')], yes: ['good', tr('יש Wi-Fi')], none: ['bad', tr('אין Wi-Fi')], some: ['warn', tr('Wi-Fi בחלק מהמטוסים, בתשלום')] };
@@ -976,6 +979,7 @@ function AmenitiesCard({ f, compact = false }) {
     const tips = [];
     if (noFun) tips.push(tr('אין מסך אישי ואין סרטים לטלפון בטיסה הזו: כדאי להוריד סרטים וסדרות מראש'));
     if (a.power === 'none') tips.push(tr('אין שקעים במטוס: כדאי להטעין את הטלפון ולקחת מטען נייד'));
+    if (meal.kind === 'paid') tips.push(tr('אין אוכל חינם בטיסה: אפשר לקנות במטוס או להביא מהבית'));
     if (!tips.length) return null;
     return (
       <section className="card cream note">
@@ -1129,6 +1133,7 @@ function LiveTab({ f, now, onRefresh, loading, liveLoading, goAircraft }) {
           <div className="card cream">{landed ? (f.arrival.probablyLanded && !f.arrival.actual ? tr('לפי הזמן, הטיסה כבר נחתה. אין לנו אישור על שעת הנחיתה המדויקת.') : tr('הטיסה נחתה.')) : departed ? (f.viewEstimated ? tr('אין כרגע קליטה של המטוס, אז המיקום מוצג כהערכה לפי הזמן שעבר מההמראה. הוא יתעדכן לבד כשהמטוס ייקלט שוב.') : tr('המטוס באוויר, אבל כרגע אין לנו את המיקום שלו. המיקום יופיע לבד כשהמטוס ייקלט שוב.')) : tr('המיקום החי יופיע אחרי ההמראה.')}</div>
         )}
         {!landed && <AmenitiesCard f={f} />}
+        {!landed && <MealCard f={f} />}
         <PlaneCard f={f} fs={{ departed }} goAircraft={goAircraft} liveLoading={liveLoading} />
 
         <section className="card">
