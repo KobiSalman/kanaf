@@ -275,6 +275,11 @@ button:disabled { opacity: 0.6; cursor: default; }
 /* שיתוף קוד בתוך כרטיס הטיסה: מודגש */
 .cs-callout { display: block; margin-top: -4px; padding: 10px 12px; border-radius: 14px; background: #FFE9E1; border: 2px solid #FFB79E; color: #7A2E14; font-size: 14px; font-weight: 600; line-height: 1.55; text-align: start; }
 .cs-callout b { font-weight: 800; color: #5A1E08; }
+div.cs-callout { display: flex; flex-direction: column; gap: 8px; }
+.cs-logos { display: flex; flex-wrap: wrap; gap: 6px; }
+.cs-logo { display: inline-flex; align-items: center; gap: 6px; padding: 4px 9px 4px 5px; border-radius: 999px; background: #fff; border: 1px solid #FFCDBB; font-size: 13px; font-weight: 800; color: #5A1E08; }
+.cs-logo.op { border-color: #E8604C; box-shadow: 0 0 0 1px #E8604C inset; }
+.cs-note { font-size: 12.5px; font-weight: 500; opacity: .85; }
 
 /* ניווט ב-Waze */
 .waze-btn { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 16px; border-radius: 999px; background: #33CCFF; color: #0E2A47; font-size: 15px; font-weight: 800; text-decoration: none; }
