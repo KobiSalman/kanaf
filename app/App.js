@@ -853,10 +853,9 @@ function FlightsTab({ f, now, editing, setEditing, search, error, changes, clear
                         <span className="strong" style={{ fontSize: 15 }}>{f.arrival.actual ? `${tr('נחתה')} ` : ''}{approx(f.arrival)}{hhmm(f.arrival.actual || f.arrival.estimated || f.arrival.scheduled)}</span>
                       </div>
                     </div>
-                    <div className="tiles" style={{ gridTemplateColumns: 'repeat(4, minmax(0, 1fr))' }}>
+                    <div className="tiles">
                       <div className="tile"><span className="label">{tr('טרמינל')}</span><span className="value">{f.departure.terminal || f.arrival.terminal || '—'}</span></div>
                       <div className="tile"><span className="label">{tr('שער')}</span>{f.departure.gate ? <span className="value">{f.departure.gate}</span> : (fs.departed || f.source === 'iaa') ? <span className="value" style={{ color: '#8AA0B8' }}>—</span> : <span className="soon">{tr('בקרוב')}</span>}</div>
-                      <div className="tile"><span className="label">{tr('מושב')}</span><span className="value" style={{ color: seat ? 'var(--ink)' : '#8AA0B8' }}>{seat || '—'}</span></div>
                       <div className="tile"><span className="label">{tr('עלייה*')}</span><span className="value">{(!f.departure.estimatedByUs && boarding) || '—'}</span></div>
                     </div>
                     {f.departure.checkin && <span className="strong" style={{ fontSize: 14, marginTop: -6 }}>{tr('דלפקי צ׳ק-אין: {desks}', { desks: f.departure.checkin })}{f.departure.checkinZone ? ` · ${tr('אזור {zone}', { zone: f.departure.checkinZone })}` : ''}</span>}

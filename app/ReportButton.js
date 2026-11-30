@@ -37,23 +37,23 @@ export default function ReportButton() {
 
   return (
     <>
-      <button type="button" className="beta-chip" onClick={() => setOpen(true)} aria-haspopup="dialog">{tr('בהרצה · דווח על בעיה')}</button>
+      <button type="button" className="beta-chip" onClick={() => setOpen(true)} aria-haspopup="dialog">{tr('כתוב לנו')}</button>
       {open && (
         <div className="sheet-bg" onClick={close}>
           <form className="sheet" role="dialog" aria-modal="true" aria-label={tr('דיווח על בעיה')} onClick={(e) => e.stopPropagation()} onSubmit={send}>
             <div className="row">
-              <h2 style={{ fontSize: 18 }}>{tr('משהו לא עבד?')}</h2>
+              <h2 style={{ fontSize: 18 }}>{tr('כתוב לנו')}</h2>
               <button type="button" onClick={close} aria-label={tr('סגור')} style={{ border: 'none', background: 'none', fontSize: 20, cursor: 'pointer', color: 'inherit' }}>✕</button>
             </div>
             {state === 'done' ? (
               <>
-                <span style={{ fontSize: 16, lineHeight: 1.6 }}>{tr('תודה! הדיווח נשלח, ונעבור עליו בהקדם 🙏')}</span>
+                <span style={{ fontSize: 16, lineHeight: 1.6 }}>{tr('תודה! ההודעה נשלחה, ונעבור עליה בהקדם 🙏')}</span>
                 <button type="button" className="btn-sun" onClick={close} style={{ flex: 'none' }}>{tr('סגור')}</button>
               </>
             ) : (
               <>
-                <span className="small muted">{tr('כנף עדיין בהרצה, וכל דיווח עוזר לנו לתקן. נצרף לדיווח את הטיסה והמסך שבהם היית, כדי שנבין מה קרה.')}</span>
-                <label className="field"><span>{tr('מה קרה?')}</span>
+                <span className="small muted">{tr('משהו לא עבד, רעיון, או סתם מילה טובה: נשמח לשמוע. נצרף להודעה את הטיסה והמסך שבהם היית, כדי שנבין על מה מדובר.')}</span>
+                <label className="field"><span>{tr('מה תרצה לכתוב?')}</span>
                   <textarea ref={box} value={msg} onChange={(e) => setMsg(e.target.value)} rows={4} maxLength={2000} required placeholder={tr('למשל: השעה בכרטיס לא תואמת ללוח בשדה')} />
                 </label>
                 <label className="field"><span>{tr('מייל, אם תרצו שנחזור אליכם (לא חובה)')}</span>
