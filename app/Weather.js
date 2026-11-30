@@ -45,7 +45,7 @@ export function LandingWeather({ f, now }) {
             {w.windKmh >= 20 ? ` · ${tr('רוח {n} קמ״ש', { n: w.windKmh })}` : ''}
           </span>
         </div>
-        <Outfit o={o} night={w.night} kind={w.kind} />
+        <Outfit o={o} night={w.night} kind={w.kind} wind={w.windKmh || 0} />
       </div>
       <div className="wx-wear">
         <span className="wx-wear-t">{tr('מה ללבוש')}</span>
@@ -56,55 +56,169 @@ export function LandingWeather({ f, now }) {
   );
 }
 
-// הדמות: אותו אדם, עם שכבות לבוש לפי tier (0 קל מאוד, 5 חורף), מטרייה, משקפי שמש, שלג או גשם
-function Outfit({ o, night, kind }) {
+// הדמות: אותו אדם, עם שכבות לבוש לפי tier (0 קל מאוד, 5 חורף), ואנימציות שמתאימות למזג האוויר:
+// נושמת ומתנדנדת, ממצמצת, מנופפת לשלום, רועדת בקור, מזיעה בחום, מטרייה שמתנדנדת בגשם, צעיף ברוח
+const PALETTE = [
+  ['#FFC15E', '#F29B30'], // גופייה
+  ['#5CC8F5', '#2E9FD6'], // חולצה קצרה
+  ['#9B7BE0', '#7254C4'], // שרוולים ארוכים
+  ['#3BA88E', '#23806A'], // ז׳קט
+  ['#E8604C', '#C2412F'], // מעיל
+  ['#3F7BC4', '#2A5A99']  // מעיל חורף
+];
+
+function Outfit({ o, night, kind, wind }) {
   const tr = useT();
   const t = o.tier;
-  const top = ['#FFB547', '#4FC3F7', '#7E57C2', '#2E7D6B', '#C0392B', '#2F5F98'][t];
-  const legs = t <= 1 ? 'shorts' : 'pants';
-  const longSleeve = t >= 2;
+  const [c1, c2] = PALETTE[t];
+  const shorts = t <= 1;
+  const sleeves = t >= 2;
   const coat = t >= 4;
-  const skin = '#F2C29B';
+  const winter = t >= 5;
+  const cold = t >= 4;
+  const hot = t === 0;
+  const windy = wind >= 25;
+  const skin = '#F5C9A5', skinD = '#E8AE85';
+  const id = `wx${t}${o.umbrella ? 'u' : ''}`;
   return (
-    <svg className="wx-figure" viewBox="0 0 120 170" role="img" aria-label={tr('דמות לבושה: {text}', { text: o.text })}>
-      {kind === 'rain' || kind === 'storm' ? [14, 34, 92, 108, 22, 100].map((x, i) => <line key={i} className="wx-drop" x1={x} y1={20 + (i % 3) * 22} x2={x - 3} y2={30 + (i % 3) * 22} stroke="#5AA9E6" strokeWidth="2.5" strokeLinecap="round" style={{ animationDelay: `${i * 0.25}s` }} />) : null}
-      {o.snow ? [16, 36, 90, 106, 26, 98].map((x, i) => <circle key={i} className="wx-flake" cx={x} cy={22 + (i % 3) * 24} r="3" fill="#fff" stroke="#BFD7EA" style={{ animationDelay: `${i * 0.3}s` }} />) : null}
-      {o.sun && !night ? <g className="wx-sun"><circle cx="100" cy="18" r="11" fill="#FFC93C" />{[0, 45, 90, 135, 180, 225, 270, 315].map((a) => <line key={a} x1="100" y1="18" x2={100 + 17 * Math.cos(a * Math.PI / 180)} y2={18 + 17 * Math.sin(a * Math.PI / 180)} stroke="#FFC93C" strokeWidth="2.5" strokeLinecap="round" />)}</g> : null}
-      {/* רגליים */}
-      {legs === 'shorts' ? (
-        <>
-          <rect x="47" y="112" width="11" height="40" rx="5" fill={skin} /><rect x="62" y="112" width="11" height="40" rx="5" fill={skin} />
-          <path d="M44 104h32v20H62l-2-6-2 6H44z" fill="#34495E" />
-        </>
-      ) : (
-        <path d="M45 104h30l-2 50H63l-3-38-3 38H47z" fill={t >= 4 ? '#2C3E50' : '#3D5A80'} />
-      )}
-      <ellipse cx="52" cy="156" rx="9" ry="4.5" fill={o.snow ? '#6D4C41' : '#263238'} /><ellipse cx="68" cy="156" rx="9" ry="4.5" fill={o.snow ? '#6D4C41' : '#263238'} />
-      {/* זרועות */}
-      <rect x="31" y="66" width="11" height={longSleeve ? 40 : 38} rx="5.5" fill={longSleeve ? top : skin} transform="rotate(8 36 66)" />
-      <rect x="78" y="66" width="11" height={longSleeve ? 40 : 38} rx="5.5" fill={longSleeve ? top : skin} transform="rotate(-8 84 66)" />
-      {!longSleeve && <><rect x="31" y="64" width="12" height="13" rx="5" fill={top} transform="rotate(8 36 66)" /><rect x="77" y="64" width="12" height="13" rx="5" fill={top} transform="rotate(-8 84 66)" /></>}
-      <circle cx="33" cy="106" r="5" fill={t >= 5 ? '#B03A2E' : skin} /><circle cx="87" cy="106" r="5" fill={t >= 5 ? '#B03A2E' : skin} />
-      {/* גוף */}
-      <path d={coat ? 'M40 62h40l4 66H36z' : 'M41 62h38l2 46H39z'} fill={top} />
-      {t === 3 && <line x1="60" y1="64" x2="60" y2="106" stroke="#1E5246" strokeWidth="2" />}
-      {coat && <><line x1="60" y1="64" x2="60" y2="126" stroke="rgba(0,0,0,.25)" strokeWidth="2" />{[78, 94, 110].map((y) => <circle key={y} cx="64" cy={y} r="2" fill="rgba(0,0,0,.3)" />)}</>}
-      {/* ראש */}
-      <rect x="54" y="52" width="12" height="12" fill={skin} />
-      <circle cx="60" cy="40" r="16" fill={skin} />
-      {t >= 5 ? <path d="M43 38a17 17 0 0 1 34 0z" fill="#E74C3C" /> : <path d="M44 38c0-12 7-17 16-17s16 5 16 15c-5-5-12-6-16-6s-11 2-16 8z" fill="#4E342E" />}
-      {t >= 5 && <circle cx="60" cy="20" r="4" fill="#fff" />}
-      {o.sun ? <><rect x="49" y="37" width="9" height="6" rx="2" fill="#1B1B1B" /><rect x="62" y="37" width="9" height="6" rx="2" fill="#1B1B1B" /><line x1="58" y1="39" x2="62" y2="39" stroke="#1B1B1B" strokeWidth="1.5" /></> : <><circle cx="54" cy="40" r="1.8" fill="#263238" /><circle cx="66" cy="40" r="1.8" fill="#263238" /></>}
-      <path d={t >= 4 ? 'M55 48q5 2 10 0' : 'M54 47q6 5 12 0'} stroke="#8D4B3A" strokeWidth="1.8" fill="none" strokeLinecap="round" />
-      {t >= 5 && <path d="M44 58h32v8H44z" fill="#F39C12" />}
-      {t >= 5 && <rect x="64" y="62" width="7" height="18" rx="2" fill="#F39C12" />}
-      {/* מטרייה */}
-      {o.umbrella && (
-        <g className="wx-umbrella">
-          <line x1="87" y1="106" x2="84" y2="8" stroke="#455A64" strokeWidth="2.5" />
-          <path d="M50 24a34 18 0 0 1 68 0q-5.67-4-11.33 0q-5.67-4-11.33 0q-5.67-4-11.33 0q-5.67-4-11.33 0q-5.67-4-11.33 0q-5.67-4-11.33 0z" fill="#E94F37" />
+    <svg className={`wx-figure${cold ? ' is-cold' : ''}${hot ? ' is-hot' : ''}${windy ? ' is-windy' : ''}`} viewBox="0 0 140 190" role="img" aria-label={tr('דמות לבושה: {text}', { text: o.text })}>
+      <defs>
+        <linearGradient id={`${id}-top`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={c1} /><stop offset="1" stopColor={c2} /></linearGradient>
+        <linearGradient id={`${id}-leg`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={coat ? '#34495E' : '#4A6FA5'} /><stop offset="1" stopColor={coat ? '#22313F' : '#34548A'} /></linearGradient>
+        <radialGradient id={`${id}-face`} cx=".45" cy=".4" r=".65"><stop offset="0" stopColor="#FBD9BC" /><stop offset="1" stopColor={skin} /></radialGradient>
+        <linearGradient id={`${id}-umb`} x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#FF7A59" /><stop offset=".5" stopColor="#F2545B" /><stop offset="1" stopColor="#D63D5A" /></linearGradient>
+      </defs>
+
+      {/* רקע: שמש, ירח וכוכבים, גשם, שלג, רוח */}
+      {o.sun && !night && (
+        <g className="wx-sun">
+          <circle cx="118" cy="22" r="12" fill="#FFD54A" />
+          {[0, 45, 90, 135, 180, 225, 270, 315].map((a) => <line key={a} x1={118 + 16 * Math.cos(a * Math.PI / 180)} y1={22 + 16 * Math.sin(a * Math.PI / 180)} x2={118 + 22 * Math.cos(a * Math.PI / 180)} y2={22 + 22 * Math.sin(a * Math.PI / 180)} stroke="#FFC93C" strokeWidth="3" strokeLinecap="round" />)}
         </g>
       )}
+      {night && (
+        <g>
+          <path d="M120 12a12 12 0 1 0 8 21a10 10 0 0 1-8-21z" fill="#FFE9A8" className="wx-moon" />
+          {[[16, 18], [34, 8], [104, 46], [12, 60]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r="1.8" fill="#fff" className="wx-star" style={{ animationDelay: `${i * 0.7}s` }} />)}
+        </g>
+      )}
+      {(kind === 'rain' || kind === 'storm') && [10, 26, 40, 98, 112, 126, 18, 120].map((x, i) => (
+        <line key={i} className="wx-drop" x1={x} y1={8 + (i % 4) * 14} x2={x - 3} y2={18 + (i % 4) * 14} stroke="#6BB6EE" strokeWidth="2.6" strokeLinecap="round" style={{ animationDelay: `${(i * 0.19).toFixed(2)}s` }} />
+      ))}
+      {o.snow && [12, 30, 108, 126, 20, 116, 40].map((x, i) => (
+        <g key={i} className="wx-flake" style={{ animationDelay: `${(i * 0.45).toFixed(2)}s` }}>
+          <circle cx={x} cy={14 + (i % 3) * 22} r={i % 2 ? 2.6 : 3.4} fill="#fff" />
+        </g>
+      ))}
+      {windy && [[6, 70], [2, 92], [10, 114]].map(([x, y], i) => (
+        <path key={i} className="wx-wind" d={`M${x} ${y}h20q6 0 6-5`} stroke="#9FC3E0" strokeWidth="2.4" fill="none" strokeLinecap="round" style={{ animationDelay: `${i * 0.35}s` }} />
+      ))}
+
+      {/* צל על הקרקע */}
+      <ellipse className="wx-shadow" cx="70" cy="181" rx="30" ry="5" fill="rgba(14,42,71,.16)" />
+
+      <g className="wx-body">
+        {/* רגליים */}
+        {shorts ? (
+          <>
+            <rect x="55" y="128" width="12" height="40" rx="6" fill={skin} />
+            <rect x="73" y="128" width="12" height="40" rx="6" fill={skin} />
+            <path d="M51 120h38v18q0 4-4 4H72l-2-7-2 7H55q-4 0-4-4z" fill={`url(#${id}-leg)`} />
+          </>
+        ) : (
+          <>
+            <path d="M53 120h16l-1 48h-13z" fill={`url(#${id}-leg)`} />
+            <path d="M71 120h16l-2 48H72z" fill={`url(#${id}-leg)`} />
+          </>
+        )}
+        <path d="M50 168h18q3 0 3 4v2H47q0-6 3-6z" fill={o.snow ? '#7B5136' : '#2B3442'} />
+        <path d="M72 168h18q3 0 3 6H69v-2q0-4 3-4z" fill={o.snow ? '#7B5136' : '#2B3442'} />
+
+        {/* יד שמאל (בצד הצופה): לצד הגוף */}
+        <g className="wx-arm-l">
+          <rect x="40" y="74" width="13" height="44" rx="6.5" fill={sleeves ? `url(#${id}-top)` : skin} transform="rotate(8 46 76)" />
+          {!sleeves && <rect x="39" y="72" width="15" height="15" rx="6" fill={`url(#${id}-top)`} transform="rotate(8 46 76)" />}
+          <circle cx="40" cy="119" r="6.5" fill={winter ? '#C0392B' : skin} />
+        </g>
+
+        {/* גוף */}
+        <path d={coat ? 'M47 72q23-8 46 0l5 66q-28 7-56 0z' : 'M48 72q22-8 44 0l2 52q-24 6-48 0z'} fill={`url(#${id}-top)`} />
+        {coat && <path d="M70 70v68" stroke="rgba(0,0,0,.2)" strokeWidth="2" />}
+        {coat && [88, 104, 120].map((y) => <circle key={y} cx="75" cy={y} r="2.2" fill="rgba(255,255,255,.55)" />)}
+        {coat && <path d="M52 112h12v10H52zM76 112h12v10H76z" fill="rgba(0,0,0,.12)" rx="2" />}
+        {t === 3 && <><path d="M70 72v50" stroke="rgba(255,255,255,.7)" strokeWidth="1.6" strokeDasharray="2 2" /><path d="M54 80q16 6 32 0" stroke="rgba(0,0,0,.15)" strokeWidth="3" fill="none" /></>}
+        {t === 1 && <text x="70" y="104" textAnchor="middle" fontSize="13" fontWeight="800" fill="rgba(255,255,255,.85)">✈</text>}
+        {t === 0 && <path d="M58 72q12 12 24 0" fill={skin} />}
+
+        {/* צוואר וראש */}
+        <rect x="64" y="60" width="12" height="13" rx="4" fill={skinD} />
+        <g className="wx-head">
+          <circle cx="70" cy="44" r="22" fill={`url(#${id}-face)`} />
+          <ellipse cx="48" cy="46" rx="4" ry="5.5" fill={skin} /><ellipse cx="92" cy="46" rx="4" ry="5.5" fill={skin} />
+          {winter ? (
+            <g>
+              <path d="M46 40a24 22 0 0 1 48 0v3H46z" fill="#E74C3C" />
+              <path d="M46 38h48v7H46z" fill="#C0392B" />
+              {[50, 56, 62, 68, 74, 80, 86].map((x) => <line key={x} x1={x} y1="38" x2={x} y2="45" stroke="rgba(255,255,255,.25)" strokeWidth="1.4" />)}
+              <circle cx="70" cy="17" r="5.5" fill="#fff" className="wx-pompom" />
+            </g>
+          ) : (
+            <g>
+              <path d="M47 42q-1-22 23-22t23 20q-8-9-22-9q-6 0-12 4q-6 1-12 7z" fill="#5A3A2B" />
+              <path d="M58 25q8-4 18-1" stroke="#7A5440" strokeWidth="2.4" fill="none" strokeLinecap="round" />
+            </g>
+          )}
+          {/* עיניים: מצמוץ, או משקפי שמש */}
+          {o.sun ? (
+            <g>
+              <rect x="55" y="41" width="12" height="8" rx="3.5" fill="#1C2733" />
+              <rect x="73" y="41" width="12" height="8" rx="3.5" fill="#1C2733" />
+              <path d="M67 44h6" stroke="#1C2733" strokeWidth="2" />
+              <path d="M57 43l4-1" stroke="rgba(255,255,255,.6)" strokeWidth="1.5" strokeLinecap="round" />
+            </g>
+          ) : (
+            <g className="wx-eyes">
+              <ellipse cx="62" cy="45" rx="2.4" ry="3" fill="#2B2B33" />
+              <ellipse cx="78" cy="45" rx="2.4" ry="3" fill="#2B2B33" />
+              <circle cx="62.8" cy="44" r=".8" fill="#fff" /><circle cx="78.8" cy="44" r=".8" fill="#fff" />
+            </g>
+          )}
+          <circle cx="57" cy="53" r="3.5" fill={cold ? '#F59A9A' : '#F7A8A0'} opacity={cold ? 0.9 : 0.55} />
+          <circle cx="83" cy="53" r="3.5" fill={cold ? '#F59A9A' : '#F7A8A0'} opacity={cold ? 0.9 : 0.55} />
+          {cold ? <ellipse cx="70" cy="56" rx="3" ry="2.4" fill="#A8553F" /> : <path d="M63 54q7 6 14 0" stroke="#A8553F" strokeWidth="2.2" fill="none" strokeLinecap="round" />}
+          {hot && <path className="wx-sweat" d="M89 30q3 5 0 7q-3-2 0-7z" fill="#7EC8F2" />}
+        </g>
+
+        {/* צעיף ברוח */}
+        {winter && (
+          <g>
+            <path d="M52 64q18 8 36 0v8q-18 7-36 0z" fill="#FFB020" />
+            <path className="wx-scarf" d="M78 70q2 14 0 26h9q2-12-1-25z" fill="#F59E0B" />
+            <path d="M80 82h7M80 88h7" stroke="rgba(255,255,255,.5)" strokeWidth="1.5" />
+          </g>
+        )}
+
+        {/* יד ימין: מחזיקה מטרייה, או מנופפת לשלום */}
+        {o.umbrella ? (
+          <g className="wx-umbrella">
+            <path d="M101 48v58" stroke="#455A64" strokeWidth="2.6" />
+            <path d="M101 106q0 6-5 6" stroke="#455A64" strokeWidth="2.6" fill="none" strokeLinecap="round" />
+            <path d="M64 50a37 22 0 0 1 74 0q-6-5-12.3 0q-6.2-5-12.4 0q-6.1-5-12.3 0q-6.2-5-12.3 0q-6.2-5-12.4 0q-6.2-5-12.3 0z" fill={`url(#${id}-umb)`} />
+            <path d="M101 28v22M84 32l-4 18M118 32l4 18" stroke="rgba(255,255,255,.35)" strokeWidth="1.4" />
+            <circle cx="101" cy="27" r="2.4" fill="#455A64" />
+            <g>
+              <path d="M86 76q14 6 15 28" stroke={sleeves ? c2 : skin} strokeWidth="13" strokeLinecap="round" fill="none" />
+              <circle cx="101" cy="104" r="6" fill={winter ? '#C0392B' : skin} />
+            </g>
+          </g>
+        ) : (
+          <g className="wx-arm-wave">
+            <rect x="91" y="40" width="13" height="40" rx="6.5" fill={sleeves ? `url(#${id}-top)` : skin} />
+            {!sleeves && <rect x="90" y="66" width="14" height="15" rx="6" fill={`url(#${id}-top)`} />}
+            <circle cx="97.5" cy="38" r="6.5" fill={winter ? '#C0392B' : skin} />
+          </g>
+        )}
+      </g>
     </svg>
   );
 }
