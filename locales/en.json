@@ -795,5 +795,7 @@
  "שעתיים אחורה ו-{n} שעות קדימה": "2 hours back and {n} hours ahead",
  "טוען…": "Loading…",
  "הצג עוד 12 שעות": "Show 12 more hours",
- "שעת ההמראה בפועל והנחיתה הצפויה לפי Flightradar24, לפי המיקום החי של המטוס.": "Actual take-off and expected landing from Flightradar24, based on the aircraft's live position."
+ "שעת ההמראה בפועל והנחיתה הצפויה לפי Flightradar24, לפי המיקום החי של המטוס.": "Actual take-off and expected landing from Flightradar24, based on the aircraft's live position.",
+ "כנראה נחתה": "Probably landed",
+ "לפי הזמן, הטיסה כבר נחתה. אין לנו אישור על שעת הנחיתה המדויקת.": "Based on the time, the flight has already landed. We don't have the exact landing time."
 }
