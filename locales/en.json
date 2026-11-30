@@ -775,7 +775,6 @@
  "זמן משוער בצ׳ק-אין, בבידוק ובביקורת הדרכונים": "Estimated time at check-in, security and passport control",
  "צ׳ק-אין: {range}": "Check-in: {range}",
  "בידוק כבודת יד: {range}": "Hand-luggage screening: {range}",
- "גם כשאין תור בכלל לוקח זמן: כ-5 דקות לצ׳ק-אין או למעבר עם העגלה, לפחות 8 דקות לבידוק כבודת היד, ולרוב כ-5 דקות לביקורת הדרכונים. ככל שיותר טיסות ממריאות, התורים מתארכים, ובשעות הכי עמוסות הבידוק לבדו יכול לקחת כחצי שעה. מספר הבודקים בפועל, חגים ומזוודות יכולים לשנות את הזמן.": "Even with no queue at all it takes time: about 5 minutes for check-in or getting through with your trolley, at least 8 minutes for hand-luggage screening, and usually about 5 minutes for passport control. The more flights departing, the longer the queues, and at the busiest times screening alone can take about half an hour. Actual staffing, holidays and luggage can change the time.",
  "זמן משוער בשדה עד הדיוטי פרי": "Estimated time from arrival to duty free",
  "הטיסה שמביאה את המטוס בוטלה": "The flight bringing your aircraft was cancelled",
  "הטיסה צפויה לצאת בזמן": "Your flight is expected to leave on time",
@@ -833,5 +832,6 @@
  "כתוב לנו": "Write to us",
  "משהו לא עבד, רעיון, או סתם מילה טובה: נשמח לשמוע. נצרף להודעה את הטיסה והמסך שבהם היית, כדי שנבין על מה מדובר.": "Something didn't work, an idea, or just a kind word: we'd love to hear it. We'll attach the flight and screen you were on, so we know what it's about.",
  "מה תרצה לכתוב?": "What would you like to tell us?",
- "תודה! ההודעה נשלחה, ונעבור עליה בהקדם 🙏": "Thanks! Your message was sent and we'll read it soon 🙏"
+ "תודה! ההודעה נשלחה, ונעבור עליה בהקדם 🙏": "Thanks! Your message was sent and we'll read it soon 🙏",
+ "גם כשאין תור בכלל לוקח זמן: לפחות 20 דקות לצ׳ק-אין עם מזוודה (10 עם תיק יד בלבד), לפחות 10 דקות לבידוק כבודת היד, ולרוב כ-5 דקות לביקורת הדרכונים. ככל שיותר טיסות ממריאות, התורים מתארכים, ובשעות הכי עמוסות הבידוק לבדו יכול לקחת כ-45 דקות. מספר הבודקים בפועל וחגים יכולים לשנות את הזמן.": "Even with no queue it takes time: at least 20 minutes for check-in with a suitcase (10 with hand luggage only), at least 10 minutes for the hand-luggage security check, and usually about 5 minutes for passport control. The more flights depart, the longer the queues, and at the busiest hours security alone can take about 45 minutes. The actual number of staff and holidays can change the time."
 }
