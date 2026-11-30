@@ -1,54 +1,360 @@
 {
  "updatedAt": "2026-11-30",
- "note": "Onboard amenities in economy by operating airline and aircraft type (ICAO codes). power: ac+usb | usb | none | some. screen: personal seatback screen. stream: entertainment streamed to your own device. wifi: free | paid | yes (cost unknown) | none | some. A field left out means unknown. types '*' = every aircraft of the airline.",
+ "note": "Onboard amenities in economy by operating airline and aircraft type (ICAO codes). power: ac+usb | usb | none | some. screen: personal seatback screen. stream: entertainment streamed to your own device. wifi: free | paid | yes (cost unknown) | none | some. A field left out means unknown. types '*' = every aircraft of the airline. longHaul: true = applies when the route is 5,000 km or more and the aircraft type isn't known yet.",
  "airlines": {
   "LY": [
-   { "types": ["B788", "B789"], "power": "ac+usb", "screen": true, "wifi": "yes", "src": [0, 1] },
-   { "types": ["B772", "B77W"], "power": "usb", "screen": true, "src": [2] },
-   { "types": ["B738"], "power": "usb", "screen": false, "stream": true, "src": [3, 4] },
-   { "types": ["B739"], "screen": false, "stream": true, "src": [4] }
+   {
+    "types": [
+     "B788",
+     "B789"
+    ],
+    "power": "ac+usb",
+    "screen": true,
+    "wifi": "yes",
+    "src": [
+     0,
+     1
+    ]
+   },
+   {
+    "types": [
+     "B772",
+     "B77W"
+    ],
+    "power": "usb",
+    "screen": true,
+    "src": [
+     2
+    ]
+   },
+   {
+    "types": [
+     "B738"
+    ],
+    "power": "usb",
+    "screen": false,
+    "stream": true,
+    "src": [
+     3,
+     4
+    ]
+   },
+   {
+    "types": [
+     "B739"
+    ],
+    "screen": false,
+    "stream": true,
+    "src": [
+     4
+    ]
+   },
+   {
+    "longHaul": true,
+    "types": [],
+    "power": "usb",
+    "screen": true,
+    "src": [
+     0,
+     1,
+     2
+    ]
+   }
   ],
-  "W6": [{ "types": ["*"], "power": "none", "screen": false, "stream": false, "wifi": "none", "src": [5] }],
-  "W4": [{ "types": ["*"], "power": "none", "screen": false, "stream": false, "wifi": "none", "src": [5] }],
-  "W9": [{ "types": ["*"], "power": "none", "screen": false, "stream": false, "wifi": "none", "src": [5] }],
-  "5W": [{ "types": ["*"], "power": "none", "screen": false, "stream": false, "wifi": "none", "src": [5] }],
-  "6H": [{ "types": ["*"], "wifi": "paid", "src": [6] }],
-  "IZ": [{ "types": ["A21N"], "wifi": "some", "src": [7] }],
+  "W6": [
+   {
+    "types": [
+     "*"
+    ],
+    "power": "none",
+    "screen": false,
+    "stream": false,
+    "wifi": "none",
+    "src": [
+     5
+    ]
+   }
+  ],
+  "W4": [
+   {
+    "types": [
+     "*"
+    ],
+    "power": "none",
+    "screen": false,
+    "stream": false,
+    "wifi": "none",
+    "src": [
+     5
+    ]
+   }
+  ],
+  "W9": [
+   {
+    "types": [
+     "*"
+    ],
+    "power": "none",
+    "screen": false,
+    "stream": false,
+    "wifi": "none",
+    "src": [
+     5
+    ]
+   }
+  ],
+  "5W": [
+   {
+    "types": [
+     "*"
+    ],
+    "power": "none",
+    "screen": false,
+    "stream": false,
+    "wifi": "none",
+    "src": [
+     5
+    ]
+   }
+  ],
+  "6H": [
+   {
+    "types": [
+     "*"
+    ],
+    "wifi": "paid",
+    "src": [
+     6
+    ]
+   }
+  ],
+  "IZ": [
+   {
+    "types": [
+     "A21N"
+    ],
+    "wifi": "some",
+    "src": [
+     7
+    ]
+   }
+  ],
   "EY": [
-   { "types": ["A319", "A320", "A321", "A20N", "A21N"], "power": "usb", "screen": false, "stream": true, "src": [8, 9] },
-   { "types": ["B788", "B789", "B78X", "B77W", "A359", "A35K", "A388"], "power": "usb", "screen": true, "src": [9, 10] }
+   {
+    "types": [
+     "A319",
+     "A320",
+     "A321",
+     "A20N",
+     "A21N"
+    ],
+    "power": "usb",
+    "screen": false,
+    "stream": true,
+    "src": [
+     8,
+     9
+    ]
+   },
+   {
+    "types": [
+     "B788",
+     "B789",
+     "B78X",
+     "B77W",
+     "A359",
+     "A35K",
+     "A388"
+    ],
+    "power": "usb",
+    "screen": true,
+    "src": [
+     9,
+     10
+    ]
+   }
   ],
   "LH": [
-   { "types": ["A20N", "A21N"], "power": "usb", "screen": false, "src": [11] },
-   { "types": ["A320"], "power": "some", "screen": false, "src": [12] }
+   {
+    "types": [
+     "A20N",
+     "A21N"
+    ],
+    "power": "usb",
+    "screen": false,
+    "src": [
+     11
+    ]
+   },
+   {
+    "types": [
+     "A320"
+    ],
+    "power": "some",
+    "screen": false,
+    "src": [
+     12
+    ]
+   }
   ],
   "A3": [
-   { "types": ["A20N", "A21N"], "power": "usb", "screen": false, "stream": true, "wifi": "paid", "src": [13, 14] },
-   { "types": ["A320", "A321"], "power": "none", "screen": false, "wifi": "none", "src": [15] }
+   {
+    "types": [
+     "A20N",
+     "A21N"
+    ],
+    "power": "usb",
+    "screen": false,
+    "stream": true,
+    "wifi": "paid",
+    "src": [
+     13,
+     14
+    ]
+   },
+   {
+    "types": [
+     "A320",
+     "A321"
+    ],
+    "power": "none",
+    "screen": false,
+    "wifi": "none",
+    "src": [
+     15
+    ]
+   }
   ],
-  "LO": [{ "types": ["B38M"], "power": "usb", "screen": false, "src": [16] }],
-  "BT": [{ "types": ["BCS3"], "wifi": "free", "src": [17] }],
-  "DL": [{ "types": ["*"], "wifi": "free", "src": [18] }]
+  "LO": [
+   {
+    "types": [
+     "B38M"
+    ],
+    "power": "usb",
+    "screen": false,
+    "src": [
+     16
+    ]
+   }
+  ],
+  "BT": [
+   {
+    "types": [
+     "BCS3"
+    ],
+    "wifi": "free",
+    "src": [
+     17
+    ]
+   }
+  ],
+  "DL": [
+   {
+    "types": [
+     "*"
+    ],
+    "wifi": "free",
+    "src": [
+     18
+    ]
+   }
+  ]
  },
  "sources": [
-  { "title": "AeroLOPA: El Al Boeing 787-8", "url": "https://www.aerolopa.com/ly-788", "date": "2026-11-30" },
-  { "title": "The Points Guy: Inside El Al's 787 Dreamliner", "url": "https://thepointsguy.com/news/el-al-israel-boeing-787-8-dreamliner/", "date": "2021-12-08" },
-  { "title": "The Points Guy: El Al Boeing 777 new cabins", "url": "https://thepointsguy.com/news/el-al-boeing-777-new-cabins", "date": "2026-11-30" },
-  { "title": "Aviation Business News: El Al renovates 737-800 fleet", "url": "https://www.aviationbusinessnews.com/cabin/el-al-airline-renovates-737-800-fleet/", "date": "2026-11-30" },
-  { "title": "Bluebox: El Al wireless IFE on 26 Boeing 737s", "url": "https://blueboxaviation.com/?p=5055", "date": "2026-11-30" },
-  { "title": "Business Insider: Wizz Air A321XLR no-frills cabin", "url": "https://www.aol.com/wizz-says-passengers-suffer-7-125428584.html", "date": "2026-11-30" },
-  { "title": "PassportNews: Israir full-fleet Wi-Fi", "url": "https://passport.news/article/592", "date": "2026-11-30" },
-  { "title": "Ynetnews: Delta free Wi-Fi; Arkia paid Wi-Fi on A321neo", "url": "https://www.ynetnews.com/travel/article/hjzdezlzwl", "date": "2026-11-30" },
-  { "title": "APEX: Etihad ditches seatback screens in economy", "url": "https://apex.aero/articles/etihad-ditches-seatback-screens-economy-experience-overhaul", "date": "2019-04-28" },
-  { "title": "Etihad: In-flight entertainment", "url": "https://test.etihad.com/en-qa/fly-etihad/in-flight-entertainment", "date": "2026-11-30" },
-  { "title": "Future Travel Experience: Etihad keeps seatback screens on wide-bodies", "url": "https://futuretravelexperience.com/2019/05/etihad-replaces-seatback-screens-wireless-ife-a320-321-economy", "date": "2019-05-01" },
-  { "title": "Business Traveller: Lufthansa new short-haul seats with USB", "url": "https://www.pressreader.com/international/business-traveller/20190701/281870119985112", "date": "2019-07-01" },
-  { "title": "Lufthansa Group: A320 retrofit with USB at every seat by 2029", "url": "https://business.lufthansagroup.com/be/en/program/experts/news/a320-retrofit--more-comfort-on-lufthansa-short--and-medium-haul-", "date": "2026-03-03" },
-  { "title": "Executive Traveller: Aegean A320neo", "url": "https://executivetraveller.com/news/aegean-airlines-airbus-a320neo-business-class", "date": "2026-11-30" },
-  { "title": "One Mile at a Time: Aegean A320neo review", "url": "https://onemileatatime.com/reviews/aegean-business-class-a320neo/", "date": "2023-08-01" },
-  { "title": "One Mile at a Time: Aegean A321 review", "url": "https://onemileatatime.com/?p=257236", "date": "2026-11-30" },
-  { "title": "LOT: Boeing 737 MAX 8", "url": "https://www.lot.com/de/en/explore/about-lot/fleet/boeing-737-8-max", "date": "2026-11-30" },
-  { "title": "airBaltic: Free Starlink internet on board", "url": "https://www.airbaltic.com/en/extra-services/fast-and-free-internet-on-board", "date": "2026-11-30" },
-  { "title": "Ynetnews: Delta first airline in Israel with free Wi-Fi", "url": "https://www.ynetnews.com/travel/article/hjzdezlzwl", "date": "2026-11-30" }
+  {
+   "title": "AeroLOPA: El Al Boeing 787-8",
+   "url": "https://www.aerolopa.com/ly-788",
+   "date": "2026-11-30"
+  },
+  {
+   "title": "The Points Guy: Inside El Al's 787 Dreamliner",
+   "url": "https://thepointsguy.com/news/el-al-israel-boeing-787-8-dreamliner/",
+   "date": "2021-12-08"
+  },
+  {
+   "title": "The Points Guy: El Al Boeing 777 new cabins",
+   "url": "https://thepointsguy.com/news/el-al-boeing-777-new-cabins",
+   "date": "2026-11-30"
+  },
+  {
+   "title": "Aviation Business News: El Al renovates 737-800 fleet",
+   "url": "https://www.aviationbusinessnews.com/cabin/el-al-airline-renovates-737-800-fleet/",
+   "date": "2026-11-30"
+  },
+  {
+   "title": "Bluebox: El Al wireless IFE on 26 Boeing 737s",
+   "url": "https://blueboxaviation.com/?p=5055",
+   "date": "2026-11-30"
+  },
+  {
+   "title": "Business Insider: Wizz Air A321XLR no-frills cabin",
+   "url": "https://www.aol.com/wizz-says-passengers-suffer-7-125428584.html",
+   "date": "2026-11-30"
+  },
+  {
+   "title": "PassportNews: Israir full-fleet Wi-Fi",
+   "url": "https://passport.news/article/592",
+   "date": "2026-11-30"
+  },
+  {
+   "title": "Ynetnews: Delta free Wi-Fi; Arkia paid Wi-Fi on A321neo",
+   "url": "https://www.ynetnews.com/travel/article/hjzdezlzwl",
+   "date": "2026-11-30"
+  },
+  {
+   "title": "APEX: Etihad ditches seatback screens in economy",
+   "url": "https://apex.aero/articles/etihad-ditches-seatback-screens-economy-experience-overhaul",
+   "date": "2019-04-28"
+  },
+  {
+   "title": "Etihad: In-flight entertainment",
+   "url": "https://test.etihad.com/en-qa/fly-etihad/in-flight-entertainment",
+   "date": "2026-11-30"
+  },
+  {
+   "title": "Future Travel Experience: Etihad keeps seatback screens on wide-bodies",
+   "url": "https://futuretravelexperience.com/2019/05/etihad-replaces-seatback-screens-wireless-ife-a320-321-economy",
+   "date": "2019-05-01"
+  },
+  {
+   "title": "Business Traveller: Lufthansa new short-haul seats with USB",
+   "url": "https://www.pressreader.com/international/business-traveller/20190701/281870119985112",
+   "date": "2019-07-01"
+  },
+  {
+   "title": "Lufthansa Group: A320 retrofit with USB at every seat by 2029",
+   "url": "https://business.lufthansagroup.com/be/en/program/experts/news/a320-retrofit--more-comfort-on-lufthansa-short--and-medium-haul-",
+   "date": "2026-03-03"
+  },
+  {
+   "title": "Executive Traveller: Aegean A320neo",
+   "url": "https://executivetraveller.com/news/aegean-airlines-airbus-a320neo-business-class",
+   "date": "2026-11-30"
+  },
+  {
+   "title": "One Mile at a Time: Aegean A320neo review",
+   "url": "https://onemileatatime.com/reviews/aegean-business-class-a320neo/",
+   "date": "2023-08-01"
+  },
+  {
+   "title": "One Mile at a Time: Aegean A321 review",
+   "url": "https://onemileatatime.com/?p=257236",
+   "date": "2026-11-30"
+  },
+  {
+   "title": "LOT: Boeing 737 MAX 8",
+   "url": "https://www.lot.com/de/en/explore/about-lot/fleet/boeing-737-8-max",
+   "date": "2026-11-30"
+  },
+  {
+   "title": "airBaltic: Free Starlink internet on board",
+   "url": "https://www.airbaltic.com/en/extra-services/fast-and-free-internet-on-board",
+   "date": "2026-11-30"
+  },
+  {
+   "title": "Ynetnews: Delta first airline in Israel with free Wi-Fi",
+   "url": "https://www.ynetnews.com/travel/article/hjzdezlzwl",
+   "date": "2026-11-30"
+  }
  ]
 }
