@@ -869,5 +869,7 @@
  "אין ארוחות חינם. אפשר לקנות אוכל ושתייה במטוס.": "No free meals. Food and drinks can be bought on board.",
  "תלוי בסוג הכרטיס. כדאי לבדוק בהזמנה.": "Depends on the fare. Check your booking.",
  "אין בידינו מידע על הארוחות בטיסה הזו. כדאי לבדוק באתר של החברה או בהזמנה.": "We don't have information about meals on this flight. Check the airline's website or your booking.",
- "אין לנו מידע": "No info"
+ "אין לנו מידע": "No info",
+ "לא מצאנו את {flight} בלוח של נתב״ג. אם זו טיסה שלא עוברת בישראל, חפשו אותה מתוך מסך הטיסות בכנף.": "We couldn't find {flight} on the Ben Gurion board. If it's a flight that doesn't pass through Israel, search for it from Kanaf's flights screen.",
+ "לא מצאנו את {flight}. כדאי לבדוק את מספר הטיסה בכרטיס, למשל LY315.": "We couldn't find {flight}. Check the flight number on your ticket, for example LY315."
 }
