@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useT, apiUrl } from './i18n';
 import { localToInstant, hhmm } from '../lib/time';
+import { localTouch, Landmark, HandItem, NeckItem, Hat } from './places';
 
 const CITY_TIME = (f) => f.arrival.actual || f.arrival.estimated || f.arrival.scheduled;
 
@@ -45,7 +46,7 @@ export function LandingWeather({ f, now }) {
             {w.windKmh >= 20 ? ` · ${tr('רוח {n} קמ״ש', { n: w.windKmh })}` : ''}
           </span>
         </div>
-        <Outfit o={o} night={w.night} kind={w.kind} wind={w.windKmh || 0} />
+        <Outfit o={o} night={w.night} kind={w.kind} wind={w.windKmh || 0} iata={f.arrival.iata} />
       </div>
       <div className="wx-wear">
         <span className="wx-wear-t">{tr('מה ללבוש')}</span>
@@ -67,7 +68,8 @@ const PALETTE = [
   ['#3F7BC4', '#2A5A99']  // מעיל חורף
 ];
 
-function Outfit({ o, night, kind, wind }) {
+export function Outfit({ o, night, kind, wind, iata }) {
+  const local = localTouch(iata);
   const tr = useT();
   const t = o.tier;
   const [c1, c2] = PALETTE[t];
@@ -81,7 +83,7 @@ function Outfit({ o, night, kind, wind }) {
   const skin = '#F5C9A5', skinD = '#E8AE85';
   const id = `wx${t}${o.umbrella ? 'u' : ''}`;
   return (
-    <svg className={`wx-figure${cold ? ' is-cold' : ''}${hot ? ' is-hot' : ''}${windy ? ' is-windy' : ''}`} viewBox="0 0 140 190" role="img" aria-label={tr('דמות לבושה: {text}', { text: o.text })}>
+    <svg className={`wx-figure${local.scene ? ' has-place' : ''}${cold ? ' is-cold' : ''}${hot ? ' is-hot' : ''}${windy ? ' is-windy' : ''}`} viewBox={local.scene ? '-62 0 202 190' : '0 0 140 190'} role="img" aria-label={tr('דמות לבושה: {text}', { text: o.text })}>
       <defs>
         <linearGradient id={`${id}-top`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={c1} /><stop offset="1" stopColor={c2} /></linearGradient>
         <linearGradient id={`${id}-leg`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={night ? '#7D97C2' : coat ? '#34495E' : '#4A6FA5'} /><stop offset="1" stopColor={night ? '#5F7CAD' : coat ? '#22313F' : '#34548A'} /></linearGradient>
@@ -90,6 +92,8 @@ function Outfit({ o, night, kind, wind }) {
         <linearGradient id={`${id}-umb`} x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#FF7A59" /><stop offset=".5" stopColor="#F2545B" /><stop offset="1" stopColor="#D63D5A" /></linearGradient>
       </defs>
 
+      {/* האתר המוכר של היעד, מאחור */}
+      <Landmark scene={local.scene} night={night} />
       {/* רקע: שמש, ירח וכוכבים, גשם, שלג, רוח */}
       {o.sun && !night && (
         <g className="wx-sun">
@@ -141,6 +145,7 @@ function Outfit({ o, night, kind, wind }) {
           <rect x="40" y="74" width="13" height="44" rx="6.5" fill={sleeves ? `url(#${id}-top)` : skin} transform="rotate(8 46 76)" />
           {!sleeves && <rect x="39" y="72" width="15" height="15" rx="6" fill={`url(#${id}-top)`} transform="rotate(8 46 76)" />}
           <circle cx="40" cy="119" r="6.5" fill={winter ? '#C0392B' : skin} />
+          <HandItem item={local.item} />
         </g>
 
         {/* גוף */}
@@ -168,6 +173,7 @@ function Outfit({ o, night, kind, wind }) {
             <g>
               <path d="M47 42q-1-22 23-22t23 20q-8-9-22-9q-6 0-12 4q-6 1-12 7z" fill="#5A3A2B" />
               <path d="M58 25q8-4 18-1" stroke="#7A5440" strokeWidth="2.4" fill="none" strokeLinecap="round" />
+              <Hat hat={local.hat} />
             </g>
           )}
           {/* עיניים: מצמוץ, או משקפי שמש */}
@@ -194,6 +200,7 @@ function Outfit({ o, night, kind, wind }) {
           {hot && <path className="wx-sweat" d="M89 30q3 5 0 7q-3-2 0-7z" fill="#7EC8F2" />}
         </g>
 
+        {!winter && <NeckItem item={local.item} />}
         {/* צעיף ברוח */}
         {winter && (
           <g>
