@@ -1096,7 +1096,7 @@ function LiveTab({ f, now, onRefresh, loading, liveLoading }) {
             <span style={{ fontSize: 22, fontWeight: 800 }}>{statusOf(f, tr).text}</span>
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 2, alignItems: 'flex-end' }}>
-            <span className="small muted">{departed && !landed ? tr('נותרו') : landed ? tr('שעת נחיתה') : tr('המראה מתוכננת')}</span>
+            <span className="small muted">{departed && !landed ? tr('נותרו') : landed ? (f.arrival.timezone && f.arrival.timezone !== 'Asia/Jerusalem' ? tr('שעת נחיתה, שעון {city}', { city: cityOf(f.arrival, tr) }) : tr('שעת נחיתה')) : tr('המראה מתוכננת')}</span>
             <span style={{ fontSize: 22, fontWeight: 800, color: 'var(--coral-ink)' }}>{landed ? (f.arrival.actual ? hhmm(f.arrival.actual) : `~${hhmm(f.arrival.estimated || f.arrival.scheduled) || '—'}`) : departed ? (left == null ? '—' : left > 0 ? minutesLabel(left, tr) : tr('עוד רגע')) : (depTime || '—')}</span>
           </div>
         </section>
