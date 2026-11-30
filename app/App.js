@@ -12,6 +12,7 @@ import { flightStage, boardingAt } from '../lib/stageLogic';
 import { mealInfo, mealLabel } from '../lib/mealLogic';
 import MEALS from '../data/meals.json';
 import { DestinationTeaser, DestinationTab } from './Destination';
+import { LandingWeather } from './Weather';
 import { aircraftName, distanceKm } from '../lib/aviation';
 import { AIRPORTS } from '../lib/airports';
 import { AIRLINE_STATUS, assessFlight, heDate } from '../lib/airlineStatus';
@@ -908,23 +909,24 @@ function FlightsTab({ f, now, editing, setEditing, search, error, changes, clear
     );
     const codeshareCard = <CodeshareCard f={f} />;
     const destTeaser = <DestinationTeaser f={f} onOpen={goDest} />;
+    const weather = <LandingWeather f={f} now={now} />;
     const stage = flightStage({ arrivingTLV, depAt: t.depAt, departed: fs.departed, landed: fs.landed, cancelled }, now);
     const airLead = <AirLead f={f} left={left} arrivingTLV={arrivingTLV} goLive={goLive} />;
     const more = (items) => <MoreDetails>{items}</MoreDetails>;
     const S = {
       cancelled: [pass, more([codeshareCard, timesCard])],
-      early: [pass, destTeaser, more([codeshareCard, planeCard, timesCard])],
+      early: [pass, weather, destTeaser, more([codeshareCard, planeCard, timesCard])],
       // כרטיס הטיסה תמיד ראשון, בכל שלב
-      today: [pass, leavePick, more([destTeaser, codeshareCard, planeCard, inboundCard, timesCard])],
+      today: [pass, leavePick, weather, more([destTeaser, codeshareCard, planeCard, inboundCard, timesCard])],
       // בשלוש השעות האחרונות: גם מד העומס בשדה, כי זה בדיוק הזמן של התורים
-      airport: [pass, <BoardingLead key="bl" f={f} depAt={t.depAt} />, leavePick, f.aircraft?.registration || f.rotation ? inboundCard : null, more([destTeaser, codeshareCard, planeCard, gateNote, timesCard])],
+      airport: [pass, <BoardingLead key="bl" f={f} depAt={t.depAt} />, leavePick, weather, f.aircraft?.registration || f.rotation ? inboundCard : null, more([destTeaser, codeshareCard, planeCard, gateNote, timesCard])],
       air: arrivingTLV
-        ? [pass, airLead, leavePick, more([planeCard, codeshareCard, timesCard])]
-        : [pass, airLead, destTeaser, more([planeCard, codeshareCard, timesCard])],
+        ? [pass, airLead, leavePick, weather, more([planeCard, codeshareCard, timesCard])]
+        : [pass, airLead, weather, destTeaser, more([planeCard, codeshareCard, timesCard])],
       landed: arrivingTLV
         ? [pass, <LandedLead key="ll" f={f} now={now} waiting />, more([codeshareCard, timesCard, planeCard])]
-        : [pass, <LandedLead key="ll" f={f} now={now} />, destTeaser, more([codeshareCard, timesCard, planeCard])],
-      before: [pass, leavePick, more([inboundCard, planeCard, codeshareCard, timesCard])]
+        : [pass, <LandedLead key="ll" f={f} now={now} />, weather, destTeaser, more([codeshareCard, timesCard, planeCard])],
+      before: [pass, leavePick, weather, more([inboundCard, planeCard, codeshareCard, timesCard])]
     };
     if (typeof window !== 'undefined') window.__kanafCtx = { ...(window.__kanafCtx || {}), stage };
     stageView = (S[stage] || S.today).map((x, i) => <Fragment key={i}>{x}</Fragment>);
