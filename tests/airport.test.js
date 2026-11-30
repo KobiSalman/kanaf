@@ -47,17 +47,19 @@ describe('זמן משוער בשדה', () => {
     expect(terminalLoad(crowd(14, 2), t0, '3')).toBe(14);
     expect(terminalLoad(crowd(14, 2), t0, '1')).toBe(2);
   });
-  it('גם בלי תור בכלל: לפחות 5 לצ׳ק-אין, 8 לבידוק ו-4 לדרכונים', () => {
+  it('גם בלי תור בכלל: לפחות 20 לצ׳ק-אין עם מזוודה, 10 לבידוק ו-4 לדרכונים', () => {
     const q = queueEstimate(crowd(0), t0, { term: '3' });
-    expect([q.checkin[0], q.security[0], q.passport[0]]).toEqual([5, 8, 4]);
-    expect(q.total[0]).toBeGreaterThanOrEqual(17);
+    expect([q.checkin[0], q.security[0], q.passport[0]]).toEqual([20, 10, 4]);
+    expect(q.total[0]).toBeGreaterThanOrEqual(34);
+    expect(queueEstimate(crowd(0), t0, { term: '3', bags: false }).checkin[0]).toBe(10);
   });
   it('עמוס: בידוק כבודת יד בערך 20 עד 30 דקות', () => {
     const q = queueEstimate(crowd(14), t0, { term: '3' });
     expect(q.security[0]).toBeGreaterThanOrEqual(15);
     expect(q.security[1]).toBeLessThanOrEqual(35);
+    expect(q.checkin[0]).toBeGreaterThanOrEqual(30);
   });
-  it('בשעות הכי עמוסות הבידוק לא עולה הרבה מעל חצי שעה', () => expect(queueEstimate(crowd(40), t0, { term: '3' }).security[1]).toBeLessThanOrEqual(40));
+  it('בשעות הכי עמוסות הבידוק עד כ-45 דקות', () => expect(queueEstimate(crowd(40), t0, { term: '3' }).security[1]).toBeLessThanOrEqual(50));
   it('טרמינל 1: פחות טיסות כבר נחשבות עומס', () => {
     expect(queueEstimate(crowd(0, 6), t0, { term: '1' }).security).toEqual(queueEstimate(crowd(14), t0, { term: '3' }).security);
   });
