@@ -24,6 +24,7 @@ const STATUS = {
   scheduled: { text: 'מתוכננת', tone: 'good' },
   active: { text: 'בטיסה', tone: 'good' },
   landed: { text: 'נחתה', tone: 'good' },
+  probablyLanded: { text: 'כנראה נחתה', tone: 'good' },
   cancelled: { text: 'בוטלה', tone: 'bad' },
   incident: { text: 'אירוע', tone: 'bad' },
   diverted: { text: 'הוסטה', tone: 'warn' }
@@ -89,7 +90,7 @@ function flightState(f) {
     guessedAirborne = !!depAt && Date.now() > depAt + (f.direction === 'arrival' ? 15 : 20) * 60000;
   }
   const departed = !!f.departure.actual || !!(f.live && !f.live.isGround) || !!f.wasAirborne || guessedAirborne;
-  const landed = f.status === 'landed' || !!f.arrival.actual || !!(f.wasAirborne && f.live && f.live.isGround);
+  const landed = f.status === 'landed' || !!f.arrival.actual || !!f.arrival.probablyLanded || !!(f.wasAirborne && f.live && f.live.isGround);
   return { departed, landed };
 }
 
@@ -97,7 +98,7 @@ function statusOf(f, tr) {
   const { departed, landed } = flightState(f);
   const loc = (s) => ({ ...s, text: tr.raw(s.text) });
   if (f.status === 'cancelled' || f.status === 'diverted' || f.status === 'incident') return loc(STATUS[f.status]);
-  if (landed) return loc(STATUS.landed);
+  if (landed) return loc(f.arrival.probablyLanded && !f.arrival.actual ? STATUS.probablyLanded : STATUS.landed);
   if (!departed) return { text: tr('לפני המראה'), tone: 'warn' };
   return loc(STATUS.active);
 }
@@ -1096,7 +1097,7 @@ function LiveTab({ f, now, onRefresh, loading, liveLoading }) {
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 2, alignItems: 'flex-end' }}>
             <span className="small muted">{departed && !landed ? tr('נותרו') : landed ? tr('שעת נחיתה') : tr('המראה מתוכננת')}</span>
-            <span style={{ fontSize: 22, fontWeight: 800, color: 'var(--coral-ink)' }}>{landed ? (hhmm(f.arrival.actual || f.arrival.estimated || f.arrival.scheduled) || '—') : departed ? (left == null ? '—' : left > 0 ? minutesLabel(left, tr) : tr('עוד רגע')) : (depTime || '—')}</span>
+            <span style={{ fontSize: 22, fontWeight: 800, color: 'var(--coral-ink)' }}>{landed ? (f.arrival.actual ? hhmm(f.arrival.actual) : `~${hhmm(f.arrival.estimated || f.arrival.scheduled) || '—'}`) : departed ? (left == null ? '—' : left > 0 ? minutesLabel(left, tr) : tr('עוד רגע')) : (depTime || '—')}</span>
           </div>
         </section>
 
@@ -1138,7 +1139,7 @@ function LiveTab({ f, now, onRefresh, loading, liveLoading }) {
               : <div className="tile"><span className="label">{tr('מיקום')}</span><span className="value" style={{ fontSize: 16 }}>{live.latitude.toFixed(2)}°, {live.longitude.toFixed(2)}°</span></div>}
           </div>
         ) : (
-          <div className="card cream">{landed ? tr('הטיסה נחתה.') : departed ? (f.viewEstimated ? tr('אין כרגע קליטה של המטוס, אז המיקום מוצג כהערכה לפי הזמן שעבר מההמראה. הוא יתעדכן לבד כשהמטוס ייקלט שוב.') : tr('המטוס באוויר, אבל כרגע אין לנו את המיקום שלו. המיקום יופיע לבד כשהמטוס ייקלט שוב.')) : tr('המיקום החי יופיע אחרי ההמראה.')}</div>
+          <div className="card cream">{landed ? (f.arrival.probablyLanded && !f.arrival.actual ? tr('לפי הזמן, הטיסה כבר נחתה. אין לנו אישור על שעת הנחיתה המדויקת.') : tr('הטיסה נחתה.')) : departed ? (f.viewEstimated ? tr('אין כרגע קליטה של המטוס, אז המיקום מוצג כהערכה לפי הזמן שעבר מההמראה. הוא יתעדכן לבד כשהמטוס ייקלט שוב.') : tr('המטוס באוויר, אבל כרגע אין לנו את המיקום שלו. המיקום יופיע לבד כשהמטוס ייקלט שוב.')) : tr('המיקום החי יופיע אחרי ההמראה.')}</div>
         )}
 
         <section className="card">

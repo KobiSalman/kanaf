@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { cachedFetch, cdnHeaders, noStore } from '../../../lib/cache';
-import { localToInstant } from '../../../lib/time';
+import { localToInstant, toLocal } from '../../../lib/time';
+import { fr24Landing } from '../../../lib/fr24';
 import { lookupLive, CALLSIGN_RE } from '../../../lib/adsb';
 import { iaaFlight } from '../../../lib/iaa';
 import { airlineOf } from '../../../lib/aviation';
@@ -31,6 +32,24 @@ async function liveOnly(callsign, date, reason) {
     view: live.view,
     fetchedAt: new Date().toISOString()
   };
+}
+
+// טיסה שיצאה מנתב״ג והגיעה בערך לזמן הנחיתה: הלוח של נתב״ג לא יודע אם היא נחתה ביעד.
+// שואלים את Flightradar24, ואם אין תשובה ועברה חצי שעה מזמן הנחיתה המשוער, מסמנים "כנראה נחתה"
+async function landedAway(f) {
+  if (f.departure?.iata !== 'TLV' || !f.departure.actual || f.arrival?.actual || f.status === 'cancelled') return;
+  const depAt = localToInstant(f.departure.actual, f.departure.timezone);
+  const arrAt = localToInstant(f.arrival.estimated || f.arrival.scheduled, f.arrival.timezone);
+  if (!depAt || !arrAt || Date.now() < arrAt - 45 * 60e3) return;
+  const x = await fr24Landing(f.flight, depAt);
+  if (x?.landed && f.arrival.timezone && (!x.dest || x.dest === f.arrival.iata)) {
+    f.arrival.actual = toLocal(Date.parse(x.landed), f.arrival.timezone);
+    f.arrival.estimatedByUs = false;
+    f.arrival.by = 'fr24';
+    f.status = 'landed';
+  } else if (Date.now() > arrAt + 30 * 60e3) {
+    f.arrival.probablyLanded = true;
+  }
 }
 
 // השרת מחזיק את המפתח – הדפדפן אף פעם לא רואה אותו.
@@ -102,7 +121,10 @@ export async function GET(request) {
   // 1. לוח נתב״ג של רשות שדות התעופה: חינמי, רשמי, ומכסה כל טיסה מישראל ואליה
   let iaa = null;
   try { iaa = await iaaFlight(flight, date); } catch {}
-  if (iaa?.flight) return NextResponse.json(localizeFlight(iaa.flight, t), { headers: cdnHeaders(60, 300) });
+  if (iaa?.flight) {
+    try { await landedAway(iaa.flight); } catch {}
+    return NextResponse.json(localizeFlight(iaa.flight, t), { headers: cdnHeaders(60, 300) });
+  }
 
   // 2. טיסה שלא עוברת בישראל (או שאינה בלוח): Aviationstack
   const key = process.env.AVIATIONSTACK_KEY;
