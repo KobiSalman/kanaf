@@ -693,7 +693,6 @@
  "צריך מתאם לשקע עם 3 פינים עגולים גדולים.": "You need an adapter for sockets with 3 large round pins.",
  "כדאי מתאם": "Adapter advised",
  "כדאי לקחת מתאם אוניברסלי.": "Bring a universal adapter.",
- "בדקו מול חברת התעופה": "Check with the airline",
  "נחתה בשעה {time}": "Landed at {time}",
  "המריאה בשעה {time}": "Departed at {time}",
  "נחיתה בשעה {time}": "Landing at {time}",
@@ -894,5 +893,8 @@
  "לפי חוק שירותי תעופה (פיצוי וסיוע בשל ביטול טיסה). זה מידע כללי ולא ייעוץ משפטי.": "Under Israel's Aviation Services Law (compensation for cancelled flights). General information, not legal advice.",
  "למידע המלא": "Full details (Hebrew)",
  "חסר יעד": "Missing destination",
- "הטיסה ל{city} בוטלה": "Your flight to {city} is cancelled"
+ "הטיסה ל{city} בוטלה": "Your flight to {city} is cancelled",
+ "חלופות למטה ↓": "Alternatives below ↓",
+ "מצאו חלופה ←": "Find another →",
+ "לחצו כאן למציאת טיסה חלופית": "Tap here to find another flight"
 }

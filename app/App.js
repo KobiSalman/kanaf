@@ -553,7 +553,10 @@ function BoardTab({ now, onOpen }) {
                     </span>
                   </span>
                   {/CANCEL/.test(r.st)
-                    ? <span className="badge bad alt-chip" style={{ fontSize: 12 }}><AltIcon size={14} />{r.stHe || r.st}</span>
+                    ? <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 4 }}>
+                        <span className="badge bad alt-chip" style={{ fontSize: 12 }}><AltIcon size={14} />{r.stHe || r.st}</span>
+                        <span className="alt-find">{tr('מצאו חלופה ←')}</span>
+                      </span>
                     : <span className={`badge ${BOARD_TONE(r.st)}`} style={{ fontSize: 12 }}>{r.stHe || r.st}</span>}
                 </button>
                 </Fragment>
@@ -886,6 +889,11 @@ function FlightsTab({ f, now, editing, setEditing, search, error, changes, clear
           </button>
             {!f.liveOnly && <ShareButton f={f} />}
           </div>
+        )}
+        {hasFlight && !editing && !f.liveOnly && (f.status === 'cancelled' || /CANCEL/.test(f.statusEn || '')) && (
+          <button type="button" className="alt-cta" onClick={() => document.querySelector('.alt-card')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>
+            <AltIcon size={20} />{tr('לחצו כאן למציאת טיסה חלופית')}
+          </button>
         )}
       </header>
 
