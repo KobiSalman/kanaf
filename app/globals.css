@@ -350,6 +350,9 @@ button:disabled { opacity: 0.6; cursor: default; }
 /* לילה אחרון, כדי לגבור על צבעי הגשם והשלג */
 .card.wx-card.wx-night { background: linear-gradient(160deg, #1B2B4D 0%, #2C4372 100%); color: #fff; }
 .card.wx-card.wx-night .muted, .card.wx-card.wx-night .wx-kicker { color: rgba(255,255,255,.8); }
+.card.wx-card.wx-night .wx-wear { background: rgba(255,255,255,.12); color: #fff; border: 1px solid rgba(255,255,255,.18); }
+.card.wx-card.wx-night .wx-wear-t { color: #FFB59A; }
+.card.wx-card.wx-night .wx-shadow { fill: rgba(0,0,0,.3); }
 .wx-top { display: flex; align-items: center; gap: 10px; }
 .wx-main { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
 .wx-kicker { font-size: 13px; font-weight: 700; color: #3B6A8F; }
