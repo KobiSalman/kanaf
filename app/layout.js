@@ -4,12 +4,13 @@ import { I18nProvider } from './i18n';
 import { DIR, OG_LOCALE } from '../lib/i18n';
 import { dictFor, getT } from '../lib/i18nServer';
 import { pageLang } from '../lib/pageLang';
+import { SITE } from '../lib/seo';
 
 export function generateMetadata() {
   const lang = pageLang();
   const t = getT(lang);
   return {
-    metadataBase: new URL('https://kanaf-seven.vercel.app'),
+    metadataBase: new URL(SITE),
     title: t('כנף · מלווה טיסה'),
     description: t('כל המידע על הטיסה שלך, לפני ובזמן הטיסה'),
     // ברירת מחדל לכל העמודים: שם האתר ותמונת השיתוף (עמוד שיש לו תמונה משלו גובר)
