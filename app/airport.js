@@ -168,12 +168,12 @@ export function PickupCard({ f, now }) {
 }
 
 // ---------- עומס בצ׳ק-אין ל-12 השעות הקרובות (בלשונית "לוח") ----------
-export function CrowdForecast({ now }) {
+export function CrowdForecast({ now, hours = 12, title }) {
   const tr = useT();
   const crowd = useCrowd();
   if (!crowd) return null;
   const base = Math.floor(now / HOUR) * HOUR;
-  const cols = Array.from({ length: 12 }, (_, i) => {
+  const cols = Array.from({ length: hours }, (_, i) => {
     const t = base + i * HOUR;
     const n = checkinLoad(crowd, t + HOUR / 2);
     return { t, n, lv: levelOf(n, tr) };
@@ -184,14 +184,14 @@ export function CrowdForecast({ now }) {
   return (
     <section className="card" style={{ gap: 8 }}>
       <div className="row">
-        <h2>{tr('עומס צפוי בצ׳ק-אין')}</h2>
+        <h2>{title || tr('עומס צפוי בצ׳ק-אין')}</h2>
         <span className="badge" style={{ background: cols[0].lv.bg, color: cols[0].lv.color }}>{tr('עכשיו: {level}', { level: cols[0].lv.text })}</span>
       </div>
-      <div style={{ display: 'grid', gridTemplateColumns: `repeat(${cols.length}, minmax(0, 1fr))`, gap: 4, alignItems: 'end', height: 64 }} aria-hidden="true">
+      <div style={{ display: 'grid', gridTemplateColumns: `repeat(${cols.length}, minmax(0, 1fr))`, gap: hours > 12 ? 2 : 4, alignItems: 'end', height: 64 }} aria-hidden="true">
         {cols.map((c, i) => <div key={c.t} style={{ height: `${Math.max(10, (c.n / max) * 100)}%`, borderRadius: 6, background: c.lv.color, opacity: i === 0 ? 1 : 0.6 }} />)}
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: `repeat(${cols.length}, minmax(0, 1fr))`, gap: 4, textAlign: 'center' }}>
-        {cols.map((c, i) => <span key={c.t} style={{ fontSize: 10, color: 'var(--muted)' }}>{i % 2 === 0 ? clockIL(c.t, tr).slice(0, 2) : ''}</span>)}
+        {cols.map((c, i) => <span key={c.t} style={{ fontSize: 10, color: 'var(--muted)' }}>{i % (hours > 12 ? 4 : 2) === 0 ? clockIL(c.t, tr).slice(0, 2) : ''}</span>)}
       </div>
       <span className="small muted">{busiest.lv.key === 'high' ? `${tr('השעה העמוסה ביותר: סביב {time}.', { time: clockIL(busiest.t, tr) })} ` : ''}{tr('מחושב לפי מספר הטיסות שממריאות כשלוש שעות אחר כך.')}</span>
     </section>

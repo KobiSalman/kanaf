@@ -446,3 +446,28 @@ div.cs-callout { display: flex; flex-direction: column; gap: 8px; }
 .alt-chip { display: inline-flex; align-items: center; gap: 4px; }
 .alt-cta { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin-top: 10px; padding: 12px 14px; border: none; border-radius: 14px; background: #E5484D; color: #fff; font-family: inherit; font-size: 16px; font-weight: 800; cursor: pointer; box-shadow: 0 6px 16px rgba(229,72,77,.35); }
 .alt-find { font-size: 12px; font-weight: 800; color: #C0262D; white-space: nowrap; }
+
+/* מצב השדה עכשיו (לשונית "מי טס") */
+.st-live { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #2ECC71; margin-inline-start: 6px; box-shadow: 0 0 0 4px rgba(46,204,113,.25); animation: st-pulse 2s ease-in-out infinite; vertical-align: middle; }
+@keyframes st-pulse { 50% { box-shadow: 0 0 0 7px rgba(46,204,113,.08); } }
+.st-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.st-tile { background: #fff; border-radius: 18px; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px; box-shadow: 0 4px 14px rgba(14,35,64,.06); }
+.st-tile .n { font-size: 28px; font-weight: 800; line-height: 1.15; }
+.st-tile .l { font-size: 13px; color: var(--muted); }
+.st-tile.bad { background: #FFE9E4; } .st-tile.bad .n { color: #C0262D; }
+.st-tile.good { background: var(--mint); } .st-tile.good .n { color: #11804F; }
+.st-tile.warn { background: var(--cream); } .st-tile.warn .n { color: #7A5A00; }
+.st-feed { display: flex; flex-direction: column; }
+.st-ev { display: grid; grid-template-columns: 34px 1fr; gap: 10px; align-items: center; padding: 9px 0; border-bottom: 1px solid #EAF1F7; font-size: 15px; }
+.st-ev:last-child { border-bottom: none; }
+.st-dot { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; font-size: 17px; }
+.st-cx { display: flex; justify-content: space-between; align-items: center; gap: 10px; width: 100%; padding: 10px 0; border: none; border-bottom: 1px solid #F6D3CB; background: none; font-family: inherit; color: inherit; text-align: start; cursor: pointer; }
+.st-cx:last-child { border-bottom: none; }
+.st-group { border-top: 1px solid #EAF1F7; }
+.st-group summary { list-style: none; display: flex; justify-content: space-between; align-items: center; padding: 12px 2px; font-weight: 700; font-size: 15px; cursor: pointer; }
+.st-group summary::-webkit-details-marker { display: none; }
+.st-group.bad summary { color: #8A2412; } .st-group.warn summary { color: #7A5A00; } .st-group.good summary { color: #0B5A33; }
+.st-chev { color: var(--muted); font-weight: 400; font-size: 22px; line-height: 1; transition: transform .2s; }
+.st-group[open] .st-chev { transform: rotate(90deg); }
+[dir="rtl"] .st-group[open] .st-chev { transform: rotate(-90deg); }
+.st-body { display: flex; flex-direction: column; gap: 8px; padding-bottom: 10px; }
