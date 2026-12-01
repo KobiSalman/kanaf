@@ -896,5 +896,21 @@
  "הטיסה ל{city} בוטלה": "Your flight to {city} is cancelled",
  "חלופות למטה ↓": "Alternatives below ↓",
  "מצאו חלופה ←": "Find another →",
- "לחצו כאן למציאת טיסה חלופית": "Tap here to find another flight"
+ "לחצו כאן למציאת טיסה חלופית": "Tap here to find another flight",
+ "{airline} חזרה לטוס לישראל": "{airline} is flying to Israel again",
+ "{airline} חוזרת לטוס": "{airline} returns",
+ "{airline} הפסיקה לטוס לישראל": "{airline} stopped flying to Israel",
+ "טיסות בוטלו היום ומחר": "flights cancelled today and tomorrow",
+ "מתעכבות ב-24 השעות הקרובות": "delayed in the next 24 hours",
+ "מההמראות בזמן": "of departures on time",
+ "עומס בצ׳ק-אין עכשיו": "check-in crowding now",
+ "מתי עמוס ב-24 השעות הקרובות": "When it's busy in the next 24 hours",
+ "מה השתנה השבוע": "What changed this week",
+ "עדיין לא טסות לישראל: {airlines}": "Still not flying to Israel: {airlines}",
+ "עד הודעה חדשה": "Until further notice",
+ "בוטלו היום ומחר": "Cancelled today and tomorrow",
+ "ל{city}": "to {city}",
+ "חברות התעופה": "Airlines",
+ "ביטולים, עיכובים ועומס מהלוח הרשמי של נתב״ג. מצב חברות התעופה מתעדכן כל שבוע.": "Cancellations, delays and crowding come from the official Ben Gurion board. Airline status is updated weekly.",
+ "מצב השדה": "Airport status"
 }

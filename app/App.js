@@ -2,7 +2,8 @@
 
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { hhmm, localToInstant, todayIn, minutesLabel, agoLabel, toLocal } from '../lib/time';
-import { LeaveHomeCard, PickupCard, CrowdForecast } from './airport';
+import { LeaveHomeCard, PickupCard, CrowdForecast, useCrowd, checkinLoad, levelOf } from './airport';
+import { airlineChanges } from '../lib/airportStatus';
 import { BrandBar } from './Logo';
 import InstallHint from './InstallHint';
 import NearbyMap from './NearbyMap';
@@ -338,9 +339,19 @@ function AirlineAlert({ f, goStatus }) {
   );
 }
 
-function StatusTab() {
+function StatusTab({ now, onOpen }) {
   const tr = useT();
   const [q, setQ] = useState('');
+  const [sum, setSum] = useState(null);
+  const crowd = useCrowd();
+  useEffect(() => {
+    let stop = false;
+    const load = () => fetch(apiUrl(tr, '/api/status')).then((r) => (r.ok ? r.json() : null)).then((b) => { if (!stop && b) setSum(b); }).catch(() => {});
+    load();
+    const id = setInterval(load, 3 * 60e3);
+    return () => { stop = true; clearInterval(id); };
+  }, [tr]);
+
   const list = AIRLINE_STATUS.airlines.filter((a, i, arr) => arr.findIndex((b) => b.name === a.name) === i)
     .map((a) => ({ ...a, name: tr.raw(a.name), note: a.note && tr.raw(a.note), routes: (a.routes || []).map((r) => ({ ...r, note: r.note && tr.raw(r.note) })) }));
   const match = (a) => !q || a.name.toLowerCase().includes(q.toLowerCase()) || a.iata.includes(q.toUpperCase()) || (a.icao || '').includes(q.toUpperCase());
@@ -348,6 +359,14 @@ function StatusTab() {
   const returning = list.filter((a) => a.status === 'returning' && match(a));
   const flying = list.filter((a) => a.status === 'flying' && match(a));
   const routeIssues = list.filter((a) => (a.routes || []).some((r) => r.status === 'suspended') && match(a));
+  const changes = airlineChanges(AIRLINE_STATUS, now);
+  const crowdNow = levelOf(checkinLoad(crowd, now), tr);
+  const theme = skyTheme('Asia/Jerusalem', now);
+  const dayOf = (iso) => {
+    const d = (iso || '').slice(0, 10);
+    const rel = (n) => toLocal(now + n * 864e5, 'Asia/Jerusalem').slice(0, 10);
+    return d === rel(0) ? tr('היום') : d === rel(1) ? tr('מחר') : d === rel(-1) ? tr('אתמול') : heDate(d, tr);
+  };
 
   const Row = ({ a, extra }) => (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 2, paddingBottom: 8, borderBottom: '1px solid #EAF1F7' }}>
@@ -359,47 +378,103 @@ function StatusTab() {
       {a.note && <span className="muted" style={{ fontSize: 13 }}>{a.note}</span>}
     </div>
   );
+  const Group = ({ title, count, tone, children, open }) => (
+    <details className={`st-group ${tone || ''}`} open={open || !!q}>
+      <summary><span>{title} · {count}</span><span className="st-chev" aria-hidden="true">{tr.dir === 'rtl' ? '‹' : '›'}</span></summary>
+      <div className="st-body">{children}</div>
+    </details>
+  );
+  const CHANGE = {
+    resumed: { icon: '✈️', bg: 'var(--mint)', text: (c) => tr('{airline} חזרה לטוס לישראל', { airline: tr.raw(c.name) }), sub: (c) => dayOf(c.date) },
+    returning: { icon: '🗓️', bg: 'var(--cream)', text: (c) => tr('{airline} חוזרת לטוס', { airline: tr.raw(c.name) }), sub: (c) => dayOf(c.date) },
+    suspended: { icon: '⏸️', bg: '#FFE9E4', text: (c) => tr('{airline} הפסיקה לטוס לישראל', { airline: tr.raw(c.name) }), sub: (c) => dayOf(c.date) }
+  };
 
   return (
     <>
-      <header className="hero short" style={{ background: skyTheme('Asia/Jerusalem', Date.now()).bg, color: skyTheme('Asia/Jerusalem', Date.now()).ink }}>
-        <Sky theme={skyTheme('Asia/Jerusalem', Date.now())} />
-        <span className="pill">{tr('עודכן {date}', { date: heDate(AIRLINE_STATUS.updatedAt, tr) })} ✦</span>
-        <h1>{tr('מי טס עכשיו?')}</h1>
-        <p>{tr('{a} חברות טסות · {b} חוזרות בקרוב · {c} לא טסות', { a: flying.length, b: returning.length, c: suspended.length })}</p>
+      <header className="hero short" style={{ background: theme.bg, color: theme.ink }}>
+        <Sky theme={theme} />
+        <span className="pill">{sum ? agoLabel(now - Date.parse(sum.at), tr) : tr('עודכן {date}', { date: heDate(AIRLINE_STATUS.updatedAt, tr) })} <span className="st-live" aria-hidden="true" /></span>
+        <h1>{tr('מצב השדה')}</h1>
+        <p>{tr('נתב״ג')} · {new Date(now).toLocaleString(tr.locale, { timeZone: 'Asia/Jerusalem', weekday: 'long', day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false })}</p>
       </header>
       <div className="content flat">
-        <div className="field">
-          <label htmlFor="airlineSearch">{tr('חיפוש חברת תעופה')}</label>
-          <input id="airlineSearch" value={q} onChange={(e) => setQ(e.target.value)} placeholder={tr('לדוגמה: וויז או LH')} />
+        <div className="st-tiles">
+          <div className={`st-tile ${sum?.cancelled.length ? 'bad' : 'good'}`}><span className="n">{sum ? sum.cancelled.length : '–'}</span><span className="l">{tr('טיסות בוטלו היום ומחר')}</span></div>
+          <div className={`st-tile ${sum?.delayed ? 'warn' : ''}`}><span className="n">{sum ? sum.delayed : '–'}</span><span className="l">{tr('מתעכבות ב-24 השעות הקרובות')}</span></div>
+          <div className="st-tile good"><span className="n">{sum?.onTime != null ? `${sum.onTime}%` : '–'}</span><span className="l">{tr('מההמראות בזמן')}</span></div>
+          <div className="st-tile" style={crowdNow ? { background: crowdNow.bg } : undefined}><span className="n" style={{ fontSize: 22, color: crowdNow?.color }}>{crowdNow ? crowdNow.text : '–'}</span><span className="l">{tr('עומס בצ׳ק-אין עכשיו')}</span></div>
         </div>
 
-        {suspended.length > 0 && (
-          <section className="card" style={{ background: '#FFE9E4' }}>
-            <h2>{tr('לא טסות כרגע לישראל')}</h2>
-            {suspended.map((a) => <Row key={a.iata} a={a} extra={a.until ? tr('מושהה עד {date}', { date: heDate(a.until, tr) }) : tr('מושהה עד הודעה חדשה')} />)}
+        <CrowdForecast now={now} hours={24} title={tr('מתי עמוס ב-24 השעות הקרובות')} />
+
+        {(changes.list.length > 0 || changes.stillOff.length > 0) && (
+          <section className="card">
+            <h2>{tr('מה השתנה השבוע')}</h2>
+            <div className="st-feed">
+              {changes.list.map((c) => {
+                const k = CHANGE[c.kind] || CHANGE.resumed;
+                return (
+                  <div className="st-ev" key={c.kind + c.iata}>
+                    <span className="st-dot" style={{ background: k.bg }} aria-hidden="true">{k.icon}</span>
+                    <span style={{ display: 'flex', flexDirection: 'column' }}><span className="strong">{k.text(c)}</span><span className="muted small">{k.sub(c)}</span></span>
+                  </div>
+                );
+              })}
+              {changes.stillOff.length > 0 && (
+                <div className="st-ev">
+                  <span className="st-dot" style={{ background: '#FFE9E4' }} aria-hidden="true">⏸️</span>
+                  <span style={{ display: 'flex', flexDirection: 'column' }}><span className="strong">{tr('עדיין לא טסות לישראל: {airlines}', { airlines: changes.stillOff.map((a) => tr.raw(a.name)).join(', ') })}</span><span className="muted small">{tr('עד הודעה חדשה')}</span></span>
+                </div>
+              )}
+            </div>
           </section>
         )}
 
-        {returning.length > 0 && (
-          <section className="card cream">
-            <h2>{tr('חוזרות בקרוב')}</h2>
-            {returning.map((a) => <Row key={a.iata} a={a} extra={a.date ? tr('חוזרת ב-{date}', { date: heDate(a.date, tr) }) : tr('מועד החזרה טרם נקבע סופית')} />)}
+        {sum?.cancelled.length > 0 && (
+          <section className="card" style={{ background: '#FFE9E4', gap: 0 }}>
+            <h2 style={{ marginBottom: 4 }}>{tr('בוטלו היום ומחר')}</h2>
+            {sum.cancelled.map((c) => (
+              <button type="button" key={c.flight + c.stol} className="st-cx" onClick={() => onOpen(c.flight, c.stol.slice(0, 10))}>
+                <span style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
+                  <AirlineLogo iata={c.flight.slice(0, 2)} name={c.flight} size={24} />
+                  <span style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
+                    <span className="strong"><bdi>{c.flight}</bdi> · {c.dir === 'D' ? tr('ל{city}', { city: c.city }) : tr('מ{city}', { city: c.city })}</span>
+                    <span className="muted small">{dayOf(c.stol)} · {c.stol.slice(11, 16)}{c.also.length > 0 && ` · ${tr('גם {flights}', { flights: c.also.join(', ') })}`}</span>
+                  </span>
+                </span>
+                <span className="alt-find">{tr('מצאו חלופה ←')}</span>
+              </button>
+            ))}
           </section>
         )}
 
-        {routeIssues.length > 0 && (
-          <section className="card cream">
-            <h2>{tr('קווים מושהים')}</h2>
-            {routeIssues.flatMap((a) => (a.routes || []).filter((r) => r.status === 'suspended').map((r) => (
-              <Row key={a.iata + r.iata} a={{ ...a, note: r.note }} extra={`${r.iata}${r.until ? ` · ${tr('עד {date}', { date: heDate(r.until, tr) })}` : ''}`} />
-            )))}
-          </section>
-        )}
-
-        <section className="card mint">
-          <h2>{tr('טסות לישראל')}</h2>
-          {flying.map((a) => <Row key={a.iata} a={a} />)}
+        <section className="card" style={{ gap: 8 }}>
+          <h2>{tr('חברות התעופה')}</h2>
+          <div className="field" style={{ margin: 0 }}>
+            <label htmlFor="airlineSearch">{tr('חיפוש חברת תעופה')}</label>
+            <input id="airlineSearch" value={q} onChange={(e) => setQ(e.target.value)} placeholder={tr('לדוגמה: וויז או LH')} />
+          </div>
+          {suspended.length > 0 && (
+            <Group title={tr('לא טסות כרגע לישראל')} count={suspended.length} tone="bad">
+              {suspended.map((a) => <Row key={a.iata} a={a} extra={a.until ? tr('מושהה עד {date}', { date: heDate(a.until, tr) }) : tr('מושהה עד הודעה חדשה')} />)}
+            </Group>
+          )}
+          {returning.length > 0 && (
+            <Group title={tr('חוזרות בקרוב')} count={returning.length} tone="warn">
+              {returning.map((a) => <Row key={a.iata} a={a} extra={a.date ? tr('חוזרת ב-{date}', { date: heDate(a.date, tr) }) : tr('מועד החזרה טרם נקבע סופית')} />)}
+            </Group>
+          )}
+          {routeIssues.length > 0 && (
+            <Group title={tr('קווים מושהים')} count={routeIssues.length} tone="warn">
+              {routeIssues.flatMap((a) => (a.routes || []).filter((r) => r.status === 'suspended').map((r) => (
+                <Row key={a.iata + r.iata} a={{ ...a, note: r.note }} extra={`${r.iata}${r.until ? ` · ${tr('עד {date}', { date: heDate(r.until, tr) })}` : ''}`} />
+              )))}
+            </Group>
+          )}
+          <Group title={tr('טסות לישראל')} count={flying.length} tone="good">
+            {flying.map((a) => <Row key={a.iata} a={a} />)}
+          </Group>
         </section>
 
         <section className="card">
@@ -407,7 +482,7 @@ function StatusTab() {
           {AIRLINE_STATUS.sources.map((s) => (
             <a key={s.url} href={s.url} target="_blank" rel="noopener noreferrer" style={{ fontSize: 14, color: 'var(--coral-ink)' }}>{tr.raw(s.title)} ({heDate(s.date, tr)})</a>
           ))}
-          <span className="small muted">{tr('המצב משתנה מהר. לפני הטיסה תמיד כדאי לבדוק גם באתר של חברת התעופה.')}</span>
+          <span className="small muted">{tr('ביטולים, עיכובים ועומס מהלוח הרשמי של נתב״ג. מצב חברות התעופה מתעדכן כל שבוע.')} {tr('המצב משתנה מהר. לפני הטיסה תמיד כדאי לבדוק גם באתר של חברת התעופה.')}</span>
         </section>
       </div>
     </>
@@ -1565,7 +1640,7 @@ export default function App() {
       {tab === 'flights' && <FlightsTab f={view} now={now} editing={editing} setEditing={setEditing} search={searchCard} error={error} changes={changes} clearChanges={() => setChanges(null)} goAircraft={() => setTab('aircraft')} goDest={() => setTab('dest')} inbound={inbound} rotLive={rotLive} goStatus={() => setTab('status')} goLive={() => setTab('live')} loading={loading} liveLoading={liveLoading} loadingNo={flightNo} onPick={(no, d) => { setFlightNo(no); setDate(d); setEditing(false); window.scrollTo?.(0, 0); search(no, d); }} />}
       {tab === 'live' && <LiveTab f={view} now={now} liveLoading={liveLoading} loading={loading} onRefresh={() => search(flightNo, date)} goAircraft={() => setTab('aircraft')} />}
       {tab === 'nearby' && <NearbyTab now={now} />}
-      {tab === 'status' && <StatusTab />}
+      {tab === 'status' && <StatusTab now={now} onOpen={(no, d) => { setFlightNo(no); setDate(d); setEditing(false); setTab('flights'); search(no, d); }} />}
       {tab === 'board' && <BoardTab now={now} onOpen={(no, d) => { setFlightNo(no); setDate(d); setEditing(false); setTab('flights'); search(no, d); }} />}
       {tab === 'dest' && <DestinationTab f={view} back={() => setTab('flights')} />}
       {tab === 'aircraft' && <AircraftTab f={view} back={() => setTab('flights')} inbound={inbound} now={now} />}
