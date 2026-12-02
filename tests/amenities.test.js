@@ -22,6 +22,7 @@ describe('מה יש במטוס', () => {
   });
   it('אל על בקו קצר בלי דגם: אין מידע (תלוי בדגם)', () => expect(amenitiesFor('LY', null, { distanceKm: 2500 })).toBeNull());
   it('אל על בקו ארוך עם דגם ידוע: לפי הדגם', () => expect(amenitiesFor('LY', 'B788', { distanceKm: 9100 }).power).toBe('ac+usb'));
+  it('אל על 737-800: אין שקעים (לפי צוות כנף, לשעבר דייל באל על)', () => expect(amenitiesFor('LY', 'B738').power).toBe('none'));
   it('חברה לא מוכרת: אין מידע', () => expect(amenitiesFor('XX', 'A320')).toBeNull());
   it('כל כלל מפנה למקור קיים, וכל הערכים תקינים', () => {
     const ok = { power: ['ac+usb', 'usb', 'none', 'some'], wifi: ['free', 'paid', 'yes', 'none', 'some'] };

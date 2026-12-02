@@ -31,13 +31,13 @@
     "types": [
      "B738"
     ],
-    "power": "usb",
+    "power": "none",
     "screen": false,
     "stream": true,
     "src": [
-     3,
      4
-    ]
+    ],
+    "verified": "Kanaf team (former El Al cabin crew), 2026-12-02: no power outlets on El Al 737-800. Do not change power without an official El Al source."
    },
    {
     "types": [
