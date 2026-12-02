@@ -2,9 +2,7 @@
 const nextConfig = {
   // הגופנים של תמונת השיתוף נקראים מהדיסק, וצריכים להיכלל בפונקציה ב-Vercel
   experimental: { outputFileTracingIncludes: { '/api/og': ['./app/api/og/*.woff'] } },
-  // הכתובת הישנה מפנה לדומיין, כדי שגוגל יראה אתר אחד. כתובות של גרסאות תצוגה (preview) לא מושפעות
-  async redirects() {
-    return [{ source: '/:path*', has: [{ type: 'host', value: 'kanaf-seven.vercel.app' }], destination: 'https://www.kanafly.com/:path*', permanent: true }];
-  }
+  // ההפניה מהכתובת הישנה ל-kanafly.com הוסרה זמנית (2.12.2026): באייפון הדומיין החדש לא נפתח
+  // (כנראה בגלל שרשרת התעודה של Let's Encrypt ש-Vercel מנפיק), בזמן ש-kanaf-seven.vercel.app עובד.
 };
 export default nextConfig;
