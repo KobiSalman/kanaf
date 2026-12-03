@@ -42,7 +42,7 @@ const P = {
   venice: ['VCE', 'TSF'],
   volcano: ['NAP', 'CTA'],
   registan: ['TAS', 'SKD'],
-  domes: ['SOF', 'BEG', 'LYS'],
+  domes: ['SOF', 'BEG'],
   pagoda: ['HAN', 'SGN']
 };
 const ITEMS = { MAD: 'fan', VIT: 'fan', NRT: 'fan', HND: 'fan', CDG: 'baguette', ORY: 'baguette', BVA: 'baguette', FCO: 'gelato', CIA: 'gelato', AMS: 'tulip', MUC: 'pretzel', BKK: 'garland', HKT: 'garland', DMK: 'garland', ATH: 'wreath' };

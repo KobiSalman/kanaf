@@ -985,5 +985,11 @@
  "{n} שע׳": "{n} h",
  "פרטים והרשמה באתר": "Details and booking",
  "נאסף מאתרי הסיורים ונבדק ב-{date}.": "Collected from the tour websites, checked on {date}.",
- "לוח הזמנים יכול להשתנות, כדאי לוודא באתר לפני שמגיעים.": "Schedules can change; check the website before you go."
+ "לוח הזמנים יכול להשתנות, כדאי לוודא באתר לפני שמגיעים.": "Schedules can change; check the website before you go.",
+ "שעון {city} · {time} בישראל": "{city} time · {time} in Israel",
+ "{time} טיסה": "{time} flight",
+ "שעון ישראל": "Israel time",
+ "הסתיימה": "Closed",
+ "עלייה": "Boarding",
+ "* שעת עלייה משוערת, כ-40 דק׳ לפני שעת ההמראה המעודכנת (כבר כולל את העיכוב). השעה הקובעת היא זו שבמסכים בשער.": "* Estimated boarding, about 40 min before the updated departure time (the delay is already included). The gate screens have the final word."
 }

@@ -1,7 +1,7 @@
 'use client';
 
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { hhmm, localToInstant, todayIn, minutesLabel, agoLabel, toLocal } from '../lib/time';
+import { hhmm, localToInstant, todayIn, minutesLabel, agoLabel, toLocal, sameClockAsIsrael, israelHhmm } from '../lib/time';
 import { LeaveHomeCard, PickupCard, CrowdForecast, useCrowd, checkinLoad, levelOf } from './airport';
 import { airlineChanges } from '../lib/airportStatus';
 import { BrandBar } from './Logo';
@@ -702,6 +702,7 @@ function AirLead({ f, left, arrivingTLV, goLive }) {
     <section className="card big" style={{ gap: 8 }}>
       <span className="small muted">{arrivingTLV ? tr('בדרך לישראל') : tr('בטיסה')}</span>
       <span style={{ fontSize: 26, fontWeight: 800 }}>{tr('נוחתים ב-{time}', { time: t })}</span>
+      {!sameClockAsIsrael(f.arrival.timezone) && <span className="small muted">{tr('שעון {city} · {time} בישראל', { city: cityOf(f.arrival, tr), time: israelHhmm(times(f).arrAt) })}</span>}
       {left > 0 && <span style={{ fontSize: 16 }}>{tr('עוד {time}', { time: <b>{minutesLabel(left, tr)}</b> })}{f.arrival.estimatedByUs ? ` ${tr('(הערכה לפי המרחק)')}` : ''}</span>}
       <button type="button" className="btn-sun" onClick={goLive} style={{ flex: 'none' }}>{tr('איפה המטוס עכשיו')} {GO[tr.dir]}</button>
     </section>
@@ -781,6 +782,9 @@ function FlightsTab({ f, now, editing, setEditing, search, error, changes, clear
   const left = t?.arrAt ? Math.ceil((t.arrAt - now) / 60000) : null;
   const toDep = t?.depAt ? Math.ceil((t.depAt - now) / 60000) : null;
   const early = t?.arrAt && t?.arrSched ? Math.round((t.arrSched - t.arrAt) / 60000) : 0;
+  // שעות ההמראה והנחיתה מוצגות כל אחת בשעון המקומי של השדה שלה: כשהשעונים שונים מסמנים את זה
+  const tzSplit = hasFlight && !f.liveOnly && (!sameClockAsIsrael(f.departure.timezone) || !sameClockAsIsrael(f.arrival.timezone));
+  const durMin = t?.depAt && t?.arrAt ? Math.round((t.arrAt - t.depAt) / 60000) : 0;
 
   let pill = tr('מעקב טיסה');
   if (hasFlight) {
@@ -853,20 +857,25 @@ function FlightsTab({ f, now, editing, setEditing, search, error, changes, clear
                         <span className="code">{f.departure.iata}</span>
                         <span className="muted" style={{ fontSize: 13 }}>{cityOf(f.departure, tr)}</span>
                         <span className="strong" style={{ fontSize: 15 }}>{f.departure.actual ? `${tr('המריאה')} ` : ''}{approx(f.departure)}{hhmm(f.departure.actual || f.departure.estimated || f.departure.scheduled)}</span>
+                        {tzSplit && <span className="tz-note">{sameClockAsIsrael(f.departure.timezone) ? tr('שעון ישראל') : tr('שעון {city}', { city: cityOf(f.departure, tr) })}</span>}
                       </div>
-                      <div className="mid" aria-hidden="true">
-                        <div className="dots" /><div className="plane-dot"><PlaneIcon color="#fff" flip={tr.dir === 'rtl'} /></div><div className="dots" />
+                      <div className="mid-col">
+                        <div className="mid" aria-hidden="true">
+                          <div className="dots" /><div className="plane-dot"><PlaneIcon color="#fff" flip={tr.dir === 'rtl'} /></div><div className="dots" />
+                        </div>
+                        {durMin > 0 && <span className="tz-note">{tr('{time} טיסה', { time: minutesLabel(durMin, tr) })}</span>}
                       </div>
                       <div className="end left">
                         <span className="code">{f.arrival.iata}</span>
                         <span className="muted" style={{ fontSize: 13 }}>{cityOf(f.arrival, tr)}</span>
                         <span className="strong" style={{ fontSize: 15 }}>{f.arrival.actual ? `${tr('נחתה')} ` : ''}{approx(f.arrival)}{hhmm(f.arrival.actual || f.arrival.estimated || f.arrival.scheduled)}</span>
+                        {tzSplit && <span className="tz-note">{sameClockAsIsrael(f.arrival.timezone) ? tr('שעון ישראל') : tr('שעון {city}', { city: cityOf(f.arrival, tr) })}</span>}
                       </div>
                     </div>
                     <div className="tiles">
                       <div className="tile"><span className="label">{tr('טרמינל')}</span><span className="value">{f.departure.terminal || f.arrival.terminal || '—'}</span></div>
                       <div className="tile"><span className="label">{tr('שער')}</span>{f.departure.gate ? <span className="value">{f.departure.gate}</span> : (fs.departed || f.source === 'iaa') ? <span className="value" style={{ color: '#8AA0B8' }}>—</span> : <span className="soon">{tr('בקרוב')}</span>}</div>
-                      <div className="tile"><span className="label">{tr('עלייה*')}</span><span className="value">{(!f.departure.estimatedByUs && boarding) || '—'}</span></div>
+                      <div className="tile"><span className="label">{fs.departed ? tr('עלייה') : tr('עלייה*')}</span>{fs.departed ? <span className="value" style={{ fontSize: 16, color: '#8AA0B8' }}>{tr('הסתיימה')}</span> : <span className="value">{(!f.departure.estimatedByUs && boarding) || '—'}</span>}</div>
                     </div>
                     {f.departure.checkin && <span className="strong" style={{ fontSize: 14, marginTop: -6 }}>{tr('דלפקי צ׳ק-אין: {desks}', { desks: f.departure.checkin })}{f.departure.checkinZone ? ` · ${tr('אזור {zone}', { zone: f.departure.checkinZone })}` : ''}</span>}
                     {csLine && cs && (
@@ -883,7 +892,7 @@ function FlightsTab({ f, now, editing, setEditing, search, error, changes, clear
                         <span className="cs-note">{tr('תנאי כבודה ושינויים בכרטיס נקבעים בדרך כלל לפי החברה שממנה קניתם. כדאי לבדוק מולה.')}</span>
                       </div>
                     )}
-                    <span className="small muted" style={{ marginTop: -8 }}>{tr('* שעת עלייה משוערת, כ-40 דק׳ לפני ההמראה. השעה הקובעת היא זו שבכרטיס שלך.')}{(f.departure.estimatedByUs || f.arrival.estimatedByUs) ? ` ${tr('שעת הנחיתה ביעד היא הערכה שלנו לפי המרחק.')}` : ''}</span>
+                    <span className="small muted" style={{ marginTop: -8 }}>{fs.departed ? '' : stamp?.kind === 'delay' ? tr('* שעת עלייה משוערת, כ-40 דק׳ לפני שעת ההמראה המעודכנת (כבר כולל את העיכוב). השעה הקובעת היא זו שבמסכים בשער.') : tr('* שעת עלייה משוערת, כ-40 דק׳ לפני ההמראה. השעה הקובעת היא זו שבכרטיס שלך.')}{(f.departure.estimatedByUs || f.arrival.estimatedByUs) ? ` ${tr('שעת הנחיתה ביעד היא הערכה שלנו לפי המרחק.')}` : ''}</span>
                   </>
                 }
                 back={
