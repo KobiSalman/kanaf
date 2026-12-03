@@ -68,6 +68,9 @@ button:disabled { opacity: 0.6; cursor: default; }
 .route .end { display: flex; flex-direction: column; }
 .route .end.left { align-items: flex-end; }
 .route .mid { flex: 1; display: flex; align-items: center; gap: 6px; }
+.route .mid-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.route .mid-col .mid { width: 100%; }
+.tz-note { font-size: 11px; color: #8AA0B8; font-weight: 600; }
 .route .dots { flex: 1; border-top: 3px dotted var(--sky); }
 .plane-dot { width: 40px; height: 40px; border-radius: 999px; background: var(--coral); display: flex; align-items: center; justify-content: center; }
 
