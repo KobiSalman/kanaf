@@ -875,7 +875,7 @@ function FlightsTab({ f, now, editing, setEditing, search, error, changes, clear
                     <div className="tiles">
                       <div className="tile"><span className="label">{tr('טרמינל')}</span><span className="value">{f.departure.terminal || f.arrival.terminal || '—'}</span></div>
                       <div className="tile"><span className="label">{tr('שער')}</span>{f.departure.gate ? <span className="value">{f.departure.gate}</span> : (fs.departed || f.source === 'iaa') ? <span className="value" style={{ color: '#8AA0B8' }}>—</span> : <span className="soon">{tr('בקרוב')}</span>}</div>
-                      <div className="tile"><span className="label">{tr('עלייה*')}</span><span className="value">{(!f.departure.estimatedByUs && boarding) || '—'}</span></div>
+                      <div className="tile"><span className="label">{fs.departed ? tr('עלייה') : tr('עלייה*')}</span>{fs.departed ? <span className="value" style={{ fontSize: 16, color: '#8AA0B8' }}>{tr('הסתיימה')}</span> : <span className="value">{(!f.departure.estimatedByUs && boarding) || '—'}</span>}</div>
                     </div>
                     {f.departure.checkin && <span className="strong" style={{ fontSize: 14, marginTop: -6 }}>{tr('דלפקי צ׳ק-אין: {desks}', { desks: f.departure.checkin })}{f.departure.checkinZone ? ` · ${tr('אזור {zone}', { zone: f.departure.checkinZone })}` : ''}</span>}
                     {csLine && cs && (
@@ -892,7 +892,7 @@ function FlightsTab({ f, now, editing, setEditing, search, error, changes, clear
                         <span className="cs-note">{tr('תנאי כבודה ושינויים בכרטיס נקבעים בדרך כלל לפי החברה שממנה קניתם. כדאי לבדוק מולה.')}</span>
                       </div>
                     )}
-                    <span className="small muted" style={{ marginTop: -8 }}>{tr('* שעת עלייה משוערת, כ-40 דק׳ לפני ההמראה. השעה הקובעת היא זו שבכרטיס שלך.')}{(f.departure.estimatedByUs || f.arrival.estimatedByUs) ? ` ${tr('שעת הנחיתה ביעד היא הערכה שלנו לפי המרחק.')}` : ''}</span>
+                    <span className="small muted" style={{ marginTop: -8 }}>{fs.departed ? '' : stamp?.kind === 'delay' ? tr('* שעת עלייה משוערת, כ-40 דק׳ לפני שעת ההמראה המעודכנת (כבר כולל את העיכוב). השעה הקובעת היא זו שבמסכים בשער.') : tr('* שעת עלייה משוערת, כ-40 דק׳ לפני ההמראה. השעה הקובעת היא זו שבכרטיס שלך.')}{(f.departure.estimatedByUs || f.arrival.estimatedByUs) ? ` ${tr('שעת הנחיתה ביעד היא הערכה שלנו לפי המרחק.')}` : ''}</span>
                   </>
                 }
                 back={
