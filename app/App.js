@@ -1190,31 +1190,40 @@ function LiveTab({ f, now, onRefresh, loading, liveLoading, goAircraft }) {
       </header>
 
       <div className="content flat">
-        <section className="card live-sum">
-          <div className="ls-col">
-            <span className="small muted">{departed && !landed ? tr('נותרו לנחיתה') : landed ? (f.arrival.timezone && f.arrival.timezone !== 'Asia/Jerusalem' ? tr('שעת נחיתה, שעון {city}', { city: cityOf(f.arrival, tr) }) : tr('שעת נחיתה')) : tr('המראה מתוכננת')}</span>
-            <span className="ls-big">{landed ? (f.arrival.actual ? hhmm(f.arrival.actual) : `~${hhmm(f.arrival.estimated || f.arrival.scheduled) || '—'}`) : departed ? (left == null ? '—' : left > 0 ? minutesLabel(left, tr) : tr('עוד רגע')) : (depTime || '—')}</span>
-            <span className="small muted">{statusOf(f, tr).text}</span>
+        <section className="card" style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+            <span className="small muted">{tr('סטטוס')}</span>
+            <span style={{ fontSize: 22, fontWeight: 800 }}>{statusOf(f, tr).text}</span>
           </div>
-          {f.view?.over && (
-            <div className="ls-col end">
-              <span className="small muted">{f.viewEstimated ? tr('בערך מעל') : live && !live.isGround ? tr('אתה עכשיו מעל') : tr('המטוס נמצא ב')}</span>
-              <span className="ls-over">{f.view.over.name}</span>
-            </div>
-          )}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 2, alignItems: 'flex-end' }}>
+            <span className="small muted">{departed && !landed ? tr('נותרו') : landed ? (f.arrival.timezone && f.arrival.timezone !== 'Asia/Jerusalem' ? tr('שעת נחיתה, שעון {city}', { city: cityOf(f.arrival, tr) }) : tr('שעת נחיתה')) : tr('המראה מתוכננת')}</span>
+            <span style={{ fontSize: 22, fontWeight: 800, color: 'var(--coral-ink)' }}>{landed ? (f.arrival.actual ? hhmm(f.arrival.actual) : `~${hhmm(f.arrival.estimated || f.arrival.scheduled) || '—'}`) : departed ? (left == null ? '—' : left > 0 ? minutesLabel(left, tr) : tr('עוד רגע')) : (depTime || '—')}</span>
+          </div>
         </section>
 
+        {f.view?.over && (
+          <section className="card" style={{ gap: 2, paddingBlock: 12 }}>
+            <span className="small muted">{f.viewEstimated ? tr('בערך מעל') : live && !live.isGround ? tr('אתה עכשיו מעל') : tr('המטוס נמצא ב')}</span>
+            <span style={{ fontSize: 20, fontWeight: 800 }}>{f.view.over.name}</span>
+            {f.viewEstimated && <span className="small muted">{tr('הערכה לפי הזמן שעבר מההמראה ולפי המסלול הקצר, כי כרגע אין לנו את המיקום החי של המטוס.')}</span>}
+          </section>
+        )}
+
         {f.view?.left && f.view?.right && (
-          <section className="card mint win-card">
-            <span className="strong">{tr('מה רואים מהחלון')}</span>
-            <div className="win-sides">
-              {[[tr('שמאל'), f.view.left, true, 'left'], [tr('ימין'), f.view.right, false, 'right']].map(([label, s, dark, sideKey]) => (
-                <span key={label} className="win-side">
-                  <span className="badge" style={{ background: dark ? 'var(--ink)' : '#fff', color: dark ? '#fff' : 'var(--ink)' }}>{label}{mySide === sideKey ? ` · ${tr('הצד שלך')}` : ''}</span>
+          <section className="card mint">
+            <h2>{tr('מה רואים מהחלון')}</h2>
+            {[[tr('שמאל'), f.view.left, true, 'left'], [tr('ימין'), f.view.right, false, 'right']].map(([label, s, dark, sideKey]) => (
+              <div key={label} style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
+                <span className="badge" style={{ background: dark ? 'var(--ink)' : '#fff', color: dark ? '#fff' : 'var(--ink)', flexShrink: 0 }}>{label}{mySide === sideKey ? ` · ${tr('הצד שלך')}` : ''}</span>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 2, fontSize: 14, lineHeight: 1.5 }}>
                   <span className="strong">{s.area.name}</span>
-                </span>
-              ))}
-            </div>
+                  {s.sights.length > 0
+                    ? s.sights.map((x) => <span key={x.name}>{x.name} · {tr('כ-{km} ק״מ', { km: x.km })}</span>)
+                    : <span className="muted">{tr('אין נקודות ציון מוכרות בטווח הראייה')}</span>}
+                </div>
+              </div>
+            ))}
+            <span className="small muted">{tr('טווח ראייה מהגובה הנוכחי: עד כ-{km} ק״מ, אם אין עננים. מושב A הוא בדרך כלל חלון בצד שמאל.', { km: f.view.visibleKm })}</span>
           </section>
         )}
 

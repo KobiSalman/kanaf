@@ -561,11 +561,3 @@ div.cs-callout { display: flex; flex-direction: column; gap: 8px; }
 .tour-row { display: grid; grid-template-columns: 52px 1fr; gap: 10px; align-items: start; }
 .tour-time { font-weight: 800; font-size: 17px; padding-top: 1px; }
 
-.live-sum { flex-direction: row; justify-content: space-between; align-items: center; gap: 12px; padding-block: 12px; }
-.live-sum .ls-col { display: flex; flex-direction: column; gap: 0; min-width: 0; }
-.live-sum .ls-col.end { align-items: flex-end; text-align: end; }
-.live-sum .ls-big { font-size: 34px; font-weight: 800; line-height: 1.1; color: var(--coral-ink); }
-.live-sum .ls-over { font-size: 20px; font-weight: 800; }
-.win-card { gap: 8px; padding-block: 12px; }
-.win-sides { display: flex; flex-direction: column; gap: 6px; }
-.win-side { display: flex; align-items: center; gap: 8px; font-size: 15px; }
