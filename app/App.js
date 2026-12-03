@@ -16,6 +16,8 @@ import { DestinationTeaser, DestinationTab } from './Destination';
 import { LandingWeather } from './Weather';
 import { CancelledCard, AltIcon } from './Cancelled';
 import Ticker from './Ticker';
+import { OfflineFlight, savePackage, loadPackage, useOnline, useOfflineShell, simParams } from './OfflineFlight';
+import { packageActive } from '../lib/offlineFlight';
 import { aircraftName, distanceKm } from '../lib/aviation';
 import { AIRPORTS } from '../lib/airports';
 import { AIRLINE_STATUS, assessFlight, heDate } from '../lib/airlineStatus';
@@ -1624,6 +1626,22 @@ export default function App() {
       ? { ...flight, view: estimate.view, viewEstimated: true }
       : flight;
 
+  // כנף בלי אינטרנט: כל טיסה שנפתחת נשמרת בטלפון, כדי שאפשר יהיה לראות אותה במטוס
+  useOfflineShell();
+  const online = useOnline();
+  const [sim, setSim] = useState(null);
+  useEffect(() => { setSim(simParams()); }, []);
+  const [pkg, setPkg] = useState(null);
+  useEffect(() => { setPkg(loadPackage()); }, []);
+  useEffect(() => {
+    if (!view?.departure || view.liveOnly) return;
+    const t = times(view);
+    const saved = savePackage(view, t, { depName: cityOf(view.departure, tr), arrName: cityOf(view.arrival, tr) });
+    if (saved) setPkg(saved);
+  }, [view?.flight, view?.date, view?.departure?.actual, view?.departure?.estimated, view?.arrival?.estimated, view?.arrival?.actual, tr]); // eslint-disable-line react-hooks/exhaustive-deps
+  const offlineMode = !!sim || (!online && packageActive(pkg, now));
+  useEffect(() => { if (offlineMode) setTab('live'); }, [offlineMode]);
+
   const searchCard = (
     <>
     <DestinationPicker
@@ -1638,9 +1656,10 @@ export default function App() {
   return (
     <main className="app">
       <BrandBar />
-      <Ticker onOpen={(no, d) => { setFlightNo(no); setDate(d); setEditing(false); setTab('flights'); window.scrollTo?.(0, 0); search(no, d); }} />
-      {tab === 'flights' && <FlightsTab f={view} now={now} editing={editing} setEditing={setEditing} search={searchCard} error={error} changes={changes} clearChanges={() => setChanges(null)} goAircraft={() => setTab('aircraft')} goDest={() => setTab('dest')} inbound={inbound} rotLive={rotLive} goStatus={() => setTab('status')} goLive={() => setTab('live')} loading={loading} liveLoading={liveLoading} loadingNo={flightNo} onPick={(no, d) => { setFlightNo(no); setDate(d); setEditing(false); window.scrollTo?.(0, 0); search(no, d); }} />}
-      {tab === 'live' && <LiveTab f={view} now={now} liveLoading={liveLoading} loading={loading} onRefresh={() => search(flightNo, date)} goAircraft={() => setTab('aircraft')} />}
+      {!offlineMode && <Ticker onOpen={(no, d) => { setFlightNo(no); setDate(d); setEditing(false); setTab('flights'); window.scrollTo?.(0, 0); search(no, d); }} />}
+      {!offlineMode && tab === 'flights' && <FlightsTab f={view} now={now} editing={editing} setEditing={setEditing} search={searchCard} error={error} changes={changes} clearChanges={() => setChanges(null)} goAircraft={() => setTab('aircraft')} goDest={() => setTab('dest')} inbound={inbound} rotLive={rotLive} goStatus={() => setTab('status')} goLive={() => setTab('live')} loading={loading} liveLoading={liveLoading} loadingNo={flightNo} onPick={(no, d) => { setFlightNo(no); setDate(d); setEditing(false); window.scrollTo?.(0, 0); search(no, d); }} />}
+      {offlineMode && (tab === 'live' || tab === 'flights') && <OfflineFlight pkg={pkg} now={now} online={online} />}
+      {!offlineMode && tab === 'live' && <LiveTab f={view} now={now} liveLoading={liveLoading} loading={loading} onRefresh={() => search(flightNo, date)} goAircraft={() => setTab('aircraft')} />}
       {tab === 'nearby' && <NearbyTab now={now} />}
       {tab === 'status' && <StatusTab now={now} onOpen={(no, d) => { setFlightNo(no); setDate(d); setEditing(false); setTab('flights'); search(no, d); }} />}
       {tab === 'board' && <BoardTab now={now} onOpen={(no, d) => { setFlightNo(no); setDate(d); setEditing(false); setTab('flights'); search(no, d); }} />}

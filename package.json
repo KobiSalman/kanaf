@@ -16,11 +16,12 @@
     "d3-geo": "^3.1.2",
     "next": "^14.2.35",
     "react": "18.3.1",
-    "react-dom": "18.3.1",
-    "topojson-client": "^3.1.0",
-    "world-atlas": "^2.0.2"
+    "react-dom": "18.3.1"
   },
   "devDependencies": {
-    "vitest": "^2.1.9"
+    "i18n-iso-countries": "^7.14.0",
+    "topojson-client": "^3.1.0",
+    "vitest": "^2.1.9",
+    "world-atlas": "^2.0.2"
   }
 }
