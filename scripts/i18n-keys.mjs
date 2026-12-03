@@ -87,7 +87,8 @@ export function dataStrings() {
     else if (Array.isArray(v)) v.forEach(visit);
     else if (v && typeof v === 'object') Object.values(v).forEach(visit);
   };
-  for (const f of readdirSync(join(ROOT, 'data'))) if (f.endsWith('.json')) visit(JSON.parse(readFileSync(join(ROOT, 'data', f), 'utf8')));
+  // tours.json: שמות של סיורים ונקודות מפגש מועתקים כמו שהם באתר המקור, ולא מתורגמים
+  for (const f of readdirSync(join(ROOT, 'data'))) if (f.endsWith('.json') && f !== 'tours.json') visit(JSON.parse(readFileSync(join(ROOT, 'data', f), 'utf8')));
   return out;
 }
 

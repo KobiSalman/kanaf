@@ -533,3 +533,12 @@ div.cs-callout { display: flex; flex-direction: column; gap: 8px; }
 .pitch { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 7px; font-size: 15px; font-weight: 600; }
 .pitch li { display: flex; align-items: center; gap: 9px; }
 .pitch li span { width: 30px; height: 30px; flex: none; display: grid; place-items: center; border-radius: 10px; background: rgba(255,255,255,.55); font-size: 16px; }
+
+/* סיורים ביעד */
+.tour-filters { display: flex; gap: 6px; flex-wrap: wrap; }
+.tour-filters button { border: 1px solid #CFE0EE; background: #fff; color: var(--ink); border-radius: 99px; padding: 6px 12px; font: 700 13px inherit; font-family: inherit; cursor: pointer; }
+.tour-filters button.on { background: #0E2340; color: #fff; border-color: #0E2340; }
+.tour-note { background: var(--cream); color: #5A4300; border-radius: 14px; padding: 10px 12px; font-size: 13.5px; line-height: 1.5; }
+.tour-day { font-weight: 800; font-size: 14px; color: var(--muted); padding-top: 6px; border-top: 1px solid #EAF1F7; }
+.tour-row { display: grid; grid-template-columns: 52px 1fr; gap: 10px; align-items: start; }
+.tour-time { font-weight: 800; font-size: 17px; padding-top: 1px; }
