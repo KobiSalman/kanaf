@@ -909,7 +909,7 @@
  "ל{city}": "to {city}",
  "חברות התעופה": "Airlines",
  "ביטולים, עיכובים ועומס מהלוח הרשמי של נתב״ג. מצב חברות התעופה מתעדכן כל שבוע.": "Cancellations, delays and crowding come from the official Ben Gurion board. Airline status is updated weekly.",
- "מצב השדה": "Airport status",
+ "מצב השדה": "Airport",
  "עכשיו בנתב״ג": "Now at TLV",
  "{time} המריאה {flight} {place}": "{time} {flight} took off {place}",
  "{time} נחתה {flight} {place}": "{time} {flight} landed {place}",
