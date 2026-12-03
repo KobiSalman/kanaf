@@ -342,7 +342,7 @@ div.cs-callout { display: flex; flex-direction: column; gap: 8px; }
 .queue-bags button:focus-visible { outline: 3px solid var(--sun); outline-offset: 1px; }
 
 /* לוח נתב״ג: חציצה בין הימים וכפתור "הצג עוד" */
-.board-day { position: sticky; top: 0; z-index: 1; margin: 6px 0 2px; padding: 7px 10px; border-radius: 10px; background: var(--ink); color: #fff; font-size: 13px; font-weight: 800; letter-spacing: .2px; }
+.board-day { position: sticky; top: calc(max(6px, env(safe-area-inset-top)) + 46px); z-index: 1; margin: 6px 0 2px; padding: 7px 10px; border-radius: 10px; background: var(--ink); color: #fff; font-size: 13px; font-weight: 800; letter-spacing: .2px; }
 .board-day:first-child { margin-top: 0; }
 .board-more { height: 48px; border-radius: 14px; border: 2px solid var(--ink); background: #fff; color: var(--ink); font-family: inherit; font-size: 15px; font-weight: 800; cursor: pointer; }
 .board-more:disabled { opacity: .6; cursor: default; }
@@ -473,7 +473,7 @@ div.cs-callout { display: flex; flex-direction: column; gap: 8px; }
 .st-body { display: flex; flex-direction: column; gap: 8px; padding-bottom: 10px; }
 
 /* שורה רצה: עכשיו בנתב״ג */
-.ticker { display: flex; align-items: center; gap: 8px; margin: 0 10px 10px; padding: 0 6px 0 0; height: 38px; background: var(--navy, #0E2340); color: #fff; border-radius: 14px; overflow: hidden; }
+.ticker { position: sticky; top: max(6px, env(safe-area-inset-top)); z-index: 40; box-shadow: 0 6px 18px rgba(14,35,64,.18); display: flex; align-items: center; gap: 8px; margin: 0 10px 10px; padding: 0 6px 0 0; height: 38px; background: var(--navy, #0E2340); color: #fff; border-radius: 14px; overflow: hidden; }
 [dir='ltr'] .ticker { padding: 0 0 0 6px; }
 .tk-live { display: flex; align-items: center; gap: 2px; flex: none; font-size: 12px; font-weight: 800; padding-inline-start: 8px; color: #BFE3FF; white-space: nowrap; }
 .tk-live .st-live { margin-inline-start: 0; margin-inline-end: 6px; }
