@@ -1674,7 +1674,7 @@ export default function App() {
       {tab === 'nearby' && <NearbyTab now={now} />}
       {tab === 'status' && <StatusTab now={now} onOpen={(no, d) => { setFlightNo(no); setDate(d); setEditing(false); setTab('flights'); search(no, d); }} />}
       {tab === 'board' && <BoardTab now={now} onOpen={(no, d) => { setFlightNo(no); setDate(d); setEditing(false); setTab('flights'); search(no, d); }} />}
-      {tab === 'dest' && <DestinationTab f={view} back={() => setTab('flights')} />}
+      {tab === 'dest' && <DestinationTab f={view} landAt={view?.arrival ? times(view).arrAt : null} back={() => setTab('flights')} />}
       {tab === 'aircraft' && <AircraftTab f={view} back={() => setTab('flights')} inbound={inbound} now={now} />}
 
       <p className="small muted" style={{ textAlign: 'center', margin: '20px 0 0' }}><a href={tr.href('/terms')} style={{ color: 'inherit' }}>{tr('תנאי שימוש ופרטיות')}</a> · <a href={tr.href('/accessibility')} style={{ color: 'inherit' }}>{tr('הצהרת נגישות')}</a><br />{tr('המידע ממקורות ציבוריים ואינו רשמי. השימוש בו באחריות המשתמש בלבד.')}</p>

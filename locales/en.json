@@ -970,5 +970,20 @@
  "איפה המטוס שלכם עכשיו, ואם יהיה עיכוב": "Where your plane is now, and whether it will be late",
  "בוטלה? חלופות מיד, ומה מגיע לכם": "Cancelled? Alternatives right away, and your rights",
  "✓ המכשיר הזה לא ייספר בסטטיסטיקה": "✓ This device won't be counted in analytics",
- "✓ המכשיר הזה נספר שוב בסטטיסטיקה": "✓ This device is counted in analytics again"
+ "✓ המכשיר הזה נספר שוב בסטטיסטיקה": "✓ This device is counted in analytics again",
+ "בעברית": "in Hebrew",
+ "באנגלית": "in English",
+ "בעברית ובאנגלית": "in Hebrew and English",
+ "חינם, משלמים טיפ": "Free, pay a tip",
+ "הכל": "All",
+ "חינם": "Free",
+ "סיורים ב{city} ב-3 הימים הקרובים 🚶": "Tours in {city} in the next 3 days 🚶",
+ "מיום הנחיתה שלכם, {day}": "From your landing day, {day}",
+ "סינון סיורים": "Filter tours",
+ "סיור \"חינם\" הוא סיור על בסיס טיפ: אין מחיר קבוע, ובסוף כל אחד נותן למדריך כמה שהוא חושב שמגיע. ברוב הסיורים צריך להירשם מראש.": "A \"free\" tour is tip-based: there is no fixed price, and at the end everyone gives the guide what they think it was worth. Most tours ask you to book ahead.",
+ "לא מצאנו סיורים קבועים שמתאימים לימים האלה.": "We found no regular tours on these days.",
+ "{n} שע׳": "{n} h",
+ "פרטים והרשמה באתר": "Details and booking",
+ "נאסף מאתרי הסיורים ונבדק ב-{date}.": "Collected from the tour websites, checked on {date}.",
+ "לוח הזמנים יכול להשתנות, כדאי לוודא באתר לפני שמגיעים.": "Schedules can change; check the website before you go."
 }

@@ -1,7 +1,10 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import INFO from '../data/destinations-info.json';
 import RECS from '../data/recommendations.json';
+import TOURS from '../data/tours.json';
+import { cityTours, upcomingTours } from '../lib/tours';
+import { toLocal } from '../lib/time';
 import TravelersArt from './TravelersArt';
 import TRANSPORT from '../data/airport-transport.json';
 import { offsetMin, diffLabel, clockIn, plugInfo } from '../lib/destLogic';
@@ -158,6 +161,58 @@ export function DestinationRecs({ f }) {
   );
 }
 
+
+// ---------- סיורים ביעד ב-3 הימים הקרובים (מהנחיתה, או מהיום אם כבר שם) ----------
+export function DestinationTours({ f, landAt }) {
+  const tr = useT();
+  const [show, setShow] = useState('all');
+  const a = f.arrival;
+  const city = a?.iata ? cityTours(TOURS, a.iata) : null;
+  if (!city || !city.tours?.length) return null;
+  const now = Date.now();
+  const from = landAt && landAt > now ? landAt : now;
+  const all = upcomingTours(city, from, 3);
+  const list = all.filter((t) => show === 'all' || (show === 'he' && t.lang.includes('he')) || (show === 'free' && t.kind === 'free') || (show === 'paid' && t.kind === 'paid'));
+  const name = a.cityHe || a.iata;
+  const dayName = (day) => new Date(`${day}T12:00:00Z`).toLocaleDateString(tr.locale, { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'numeric' });
+  const langLabel = (l) => (l === 'he' ? tr('בעברית') : l === 'en' ? tr('באנגלית') : l.includes('he') ? tr('בעברית ובאנגלית') : l.toUpperCase());
+  const price = (t) => t.kind === 'free' ? tr('חינם, משלמים טיפ') : t.price?.amount != null ? `${t.price.amount} ${t.price.currency || ''}`.trim() : tr('בתשלום');
+  const checked = TOURS.updatedAt ? new Date(TOURS.updatedAt).toLocaleDateString(tr.locale, { day: 'numeric', month: 'numeric', year: 'numeric' }) : null;
+  const FILTERS = [['all', tr('הכל')], ['he', tr('בעברית')], ['free', tr('חינם')], ['paid', tr('בתשלום')]];
+  return (
+    <section className="card tours" style={{ gap: 10 }}>
+      <h2 style={{ fontSize: 17 }}>{tr('סיורים ב{city} ב-3 הימים הקרובים 🚶', { city: name })}</h2>
+      {landAt && landAt > now && <span className="small muted">{tr('מיום הנחיתה שלכם, {day}', { day: dayName(toLocal(landAt, city.tz).slice(0, 10)) })}</span>}
+      <div className="tour-filters" role="group" aria-label={tr('סינון סיורים')}>
+        {FILTERS.map(([k, l]) => <button key={k} type="button" aria-pressed={show === k} className={show === k ? 'on' : ''} onClick={() => setShow(k)}>{l}</button>)}
+      </div>
+      {list.some((t) => t.kind === 'free') && (
+        <div className="tour-note">💡 {tr('סיור "חינם" הוא סיור על בסיס טיפ: אין מחיר קבוע, ובסוף כל אחד נותן למדריך כמה שהוא חושב שמגיע. ברוב הסיורים צריך להירשם מראש.')}</div>
+      )}
+      {list.length === 0 && <span className="small muted">{tr('לא מצאנו סיורים קבועים שמתאימים לימים האלה.')}</span>}
+      {list.map((t, i) => (
+        <Fragment key={t.id + t.day + t.time}>
+          {(i === 0 || list[i - 1].day !== t.day) && <div className="tour-day">{dayName(t.day)}</div>}
+          <div className="tour-row">
+            <span className="tour-time" dir="ltr">{t.time}</span>
+            <span style={{ display: 'flex', flexDirection: 'column', gap: 3, minWidth: 0 }}>
+              <span className="strong" style={{ fontSize: 15 }}><bdi>{t.name}</bdi></span>
+              <span style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                <span className={`badge ${t.kind === 'free' ? 'good' : 'warn'}`} style={{ fontSize: 11 }}>{price(t)}</span>
+                <span className="badge" style={{ fontSize: 11 }}>{langLabel(t.lang)}</span>
+                {t.durationMin ? <span className="badge" style={{ fontSize: 11 }}>{tr('{n} שע׳', { n: Math.round((t.durationMin / 60) * 2) / 2 })}</span> : null}
+              </span>
+              {(t.provider || t.meet) && <span className="small muted"><bdi>{[t.provider, t.meet].filter(Boolean).join(' · ')}</bdi></span>}
+              <a href={t.url} target="_blank" rel="noopener noreferrer" className="small" style={{ color: 'var(--coral-ink)', fontWeight: 700 }}>{tr('פרטים והרשמה באתר')} ↗</a>
+            </span>
+          </div>
+        </Fragment>
+      ))}
+      <span className="small muted">{checked ? tr('נאסף מאתרי הסיורים ונבדק ב-{date}.', { date: checked }) : null} {tr('לוח הזמנים יכול להשתנות, כדאי לוודא באתר לפני שמגיעים.')}</span>
+    </section>
+  );
+}
+
 // יש מידע על היעד? (טיסה מנתב״ג למדינה שיש לנו עליה נתונים)
 export function destOf(f, tr) {
   const a = f?.arrival;
@@ -200,7 +255,7 @@ export function DestinationTeaser({ f, onOpen }) {
 }
 
 // ---------- מסך הטיפים: מידע על היעד והמלצות ----------
-export function DestinationTab({ f, back }) {
+export function DestinationTab({ f, back, landAt }) {
   const tr = useT();
   const d = destOf(f, tr);
   return (
@@ -223,7 +278,7 @@ export function DestinationTab({ f, back }) {
         <TravelersArt />
       </header>
       <div className="content flat">
-        {d ? <><DestinationSnacks f={f} /><AirportTransport f={f} /><DestinationInfo f={f} /><DestinationRecs f={f} /></> : <div className="card">{tr('אין לנו עדיין מידע על היעד הזה.')}</div>}
+        {d ? <><DestinationSnacks f={f} /><AirportTransport f={f} /><DestinationInfo f={f} /><DestinationRecs f={f} /><DestinationTours f={f} landAt={landAt} /></> : <div className="card">{tr('אין לנו עדיין מידע על היעד הזה.')}</div>}
       </div>
     </>
   );
