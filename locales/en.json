@@ -968,5 +968,7 @@
  "יודעים לפני כולם מה קורה עם הטיסה שלכם": "Know what's happening with your flight before anyone else",
  "מתי לצאת מהבית, לפי העומס בשדה": "When to leave home, based on airport crowding",
  "איפה המטוס שלכם עכשיו, ואם יהיה עיכוב": "Where your plane is now, and whether it will be late",
- "בוטלה? חלופות מיד, ומה מגיע לכם": "Cancelled? Alternatives right away, and your rights"
+ "בוטלה? חלופות מיד, ומה מגיע לכם": "Cancelled? Alternatives right away, and your rights",
+ "✓ המכשיר הזה לא ייספר בסטטיסטיקה": "✓ This device won't be counted in analytics",
+ "✓ המכשיר הזה נספר שוב בסטטיסטיקה": "✓ This device is counted in analytics again"
 }
