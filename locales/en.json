@@ -901,8 +901,6 @@
  "{airline} חוזרת לטוס": "{airline} returns",
  "{airline} הפסיקה לטוס לישראל": "{airline} stopped flying to Israel",
  "טיסות בוטלו היום ומחר": "flights cancelled today and tomorrow",
- "מתעכבות ב-24 השעות הקרובות": "delayed in the next 24 hours",
- "מההמראות בזמן": "of departures on time",
  "עומס בצ׳ק-אין עכשיו": "check-in crowding now",
  "מתי עמוס ב-24 השעות הקרובות": "When it's busy in the next 24 hours",
  "מה השתנה השבוע": "What changed this week",
@@ -964,5 +962,8 @@
  "מפרץ בנגל": "the Bay of Bengal",
  "ים סין הדרומי": "the South China Sea",
  "האוקיינוס ההודי": "the Indian Ocean",
- "האוקיינוס השקט": "the Pacific"
+ "האוקיינוס השקט": "the Pacific",
+ "טיסות קרובות מתעכבות ביותר מ-15 דק׳": "upcoming flights delayed by more than 15 min",
+ "איחור טיפוסי בהמראות של 12 השעות האחרונות": "typical take-off delay over the last 12 hours",
+ "האיחור נמדד מהשעה המתוכננת ועד ההמראה בפועל, כולל הנסיעה מהשער למסלול.": "Delay is measured from the scheduled time to the actual take-off, including taxiing from the gate to the runway."
 }
