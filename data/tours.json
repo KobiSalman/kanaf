@@ -1,5 +1,31 @@
 {
-  "updatedAt": null,
+  "updatedAt": "2026-12-03",
   "note": "Filled by the weekly tours agent. Every tour must link to the page that shows its schedule. Names are copied as they appear on the source page.",
-  "cities": []
+  "cities": [
+    {
+      "airports": [
+        "BUD"
+      ],
+      "tz": "Europe/Budapest",
+      "checkedAt": "2026-12-03",
+      "tours": [
+        {
+          "id": "bud-ultimate-free-en",
+          "name": "Free Budapest Walking Tour",
+          "provider": "Ultimate Budapest",
+          "lang": "en",
+          "kind": "free",
+          "price": null,
+          "durationMin": 150,
+          "url": "https://ultimatebudapest.com/things-to-do/most-popular/free-walking-tour",
+          "schedule": [
+            {
+              "days": "daily",
+              "time": "10:30"
+            }
+          ]
+        }
+      ]
+    }
+  ]
 }
