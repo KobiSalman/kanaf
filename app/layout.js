@@ -1,5 +1,5 @@
 import './globals.css';
-import { Analytics } from '@vercel/analytics/next';
+import KanafAnalytics from './KanafAnalytics';
 import { I18nProvider } from './i18n';
 import { DIR, OG_LOCALE } from '../lib/i18n';
 import { dictFor, getT } from '../lib/i18nServer';
@@ -39,7 +39,7 @@ export default function RootLayout({ children }) {
       </head>
       <body>
         <I18nProvider lang={lang} dict={dictFor(lang)}>{children}</I18nProvider>
-        <Analytics />
+        <KanafAnalytics />
       </body>
     </html>
   );
