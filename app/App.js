@@ -15,6 +15,7 @@ import { mealInfo, mealLabel } from '../lib/mealLogic';
 import { DestinationTeaser, DestinationTab } from './Destination';
 import { LandingWeather } from './Weather';
 import { CancelledCard, AltIcon } from './Cancelled';
+import Ticker from './Ticker';
 import { aircraftName, distanceKm } from '../lib/aviation';
 import { AIRPORTS } from '../lib/airports';
 import { AIRLINE_STATUS, assessFlight, heDate } from '../lib/airlineStatus';
@@ -1637,6 +1638,7 @@ export default function App() {
   return (
     <main className="app">
       <BrandBar />
+      <Ticker onOpen={(no, d) => { setFlightNo(no); setDate(d); setEditing(false); setTab('flights'); window.scrollTo?.(0, 0); search(no, d); }} />
       {tab === 'flights' && <FlightsTab f={view} now={now} editing={editing} setEditing={setEditing} search={searchCard} error={error} changes={changes} clearChanges={() => setChanges(null)} goAircraft={() => setTab('aircraft')} goDest={() => setTab('dest')} inbound={inbound} rotLive={rotLive} goStatus={() => setTab('status')} goLive={() => setTab('live')} loading={loading} liveLoading={liveLoading} loadingNo={flightNo} onPick={(no, d) => { setFlightNo(no); setDate(d); setEditing(false); window.scrollTo?.(0, 0); search(no, d); }} />}
       {tab === 'live' && <LiveTab f={view} now={now} liveLoading={liveLoading} loading={loading} onRefresh={() => search(flightNo, date)} goAircraft={() => setTab('aircraft')} />}
       {tab === 'nearby' && <NearbyTab now={now} />}

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { boardSummary, airlineChanges } from '../lib/airportStatus';
+import { boardSummary, airlineChanges, tickerItems } from '../lib/airportStatus';
 import { toLocal } from '../lib/time';
 
 const NOW = Date.parse('2026-12-01T20:00:00Z'); // 22:00 בישראל
@@ -39,5 +39,22 @@ describe('airlineChanges', () => {
   it('lists recent returns first, then upcoming ones', () => {
     expect(c.list.map((x) => `${x.kind}:${x.iata}`)).toEqual(['resumed:AC', 'resumed:LH', 'returning:FZ']);
     expect(c.stillOff.map((x) => x.iata)).toEqual(['FR']);
+  });
+});
+
+describe('tickerItems', () => {
+  const NOW2 = Date.parse('2026-12-03T14:00:00Z'); // 16:00 בישראל
+  const t2 = (m) => toLocal(NOW2 + m * 60e3, 'Asia/Jerusalem');
+  const rows = [
+    row({ op: 'LY', no: '315', stol: t2(-20), st: 'DEPARTED' }),
+    row({ op: 'BA', no: '9000', stol: t2(-20), st: 'DEPARTED' }), // שיתוף קוד
+    row({ op: 'W6', no: '2301', dir: 'A', loc: 'BUD', stol: t2(-5), st: 'LANDED' }),
+    row({ op: 'LY', no: '1', stol: t2(-90), st: 'DEPARTED' }), // לפני יותר משעה
+    row({ op: '6H', no: '41', stol: t2(120), st: 'CANCELED' }),
+    row({ op: 'U2', no: '2084', loc: 'LGW', stol: t2(60), ptol: t2(105), st: 'DELAYED' }),
+    row({ op: 'FR', no: '1', loc: 'STN', stol: t2(60), ptol: t2(70), st: 'DELAYED' }) // עיכוב קטן
+  ];
+  it('shows recent take-offs and landings first, then cancellations and big delays', () => {
+    expect(tickerItems(rows, NOW2).map((i) => `${i.kind}:${i.flight}`)).toEqual(['landed:W62301', 'departed:LY315', 'delayed:U22084', 'cancelled:6H41']);
   });
 });
