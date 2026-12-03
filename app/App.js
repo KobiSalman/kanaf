@@ -1190,55 +1190,37 @@ function LiveTab({ f, now, onRefresh, loading, liveLoading, goAircraft }) {
       </header>
 
       <div className="content flat">
-        <section className="card" style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-            <span className="small muted">{tr('סטטוס')}</span>
-            <span style={{ fontSize: 22, fontWeight: 800 }}>{statusOf(f, tr).text}</span>
+        <section className="card live-sum">
+          <div className="ls-col">
+            <span className="small muted">{departed && !landed ? tr('נותרו לנחיתה') : landed ? (f.arrival.timezone && f.arrival.timezone !== 'Asia/Jerusalem' ? tr('שעת נחיתה, שעון {city}', { city: cityOf(f.arrival, tr) }) : tr('שעת נחיתה')) : tr('המראה מתוכננת')}</span>
+            <span className="ls-big">{landed ? (f.arrival.actual ? hhmm(f.arrival.actual) : `~${hhmm(f.arrival.estimated || f.arrival.scheduled) || '—'}`) : departed ? (left == null ? '—' : left > 0 ? minutesLabel(left, tr) : tr('עוד רגע')) : (depTime || '—')}</span>
+            <span className="small muted">{statusOf(f, tr).text}</span>
           </div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 2, alignItems: 'flex-end' }}>
-            <span className="small muted">{departed && !landed ? tr('נותרו') : landed ? (f.arrival.timezone && f.arrival.timezone !== 'Asia/Jerusalem' ? tr('שעת נחיתה, שעון {city}', { city: cityOf(f.arrival, tr) }) : tr('שעת נחיתה')) : tr('המראה מתוכננת')}</span>
-            <span style={{ fontSize: 22, fontWeight: 800, color: 'var(--coral-ink)' }}>{landed ? (f.arrival.actual ? hhmm(f.arrival.actual) : `~${hhmm(f.arrival.estimated || f.arrival.scheduled) || '—'}`) : departed ? (left == null ? '—' : left > 0 ? minutesLabel(left, tr) : tr('עוד רגע')) : (depTime || '—')}</span>
-          </div>
+          {f.view?.over && (
+            <div className="ls-col end">
+              <span className="small muted">{f.viewEstimated ? tr('בערך מעל') : live && !live.isGround ? tr('אתה עכשיו מעל') : tr('המטוס נמצא ב')}</span>
+              <span className="ls-over">{f.view.over.name}</span>
+            </div>
+          )}
         </section>
 
-        {f.view?.over && (
-          <section className="card big" style={{ gap: 6 }}>
-            <span className="small muted">{f.viewEstimated ? tr('בערך מעל') : live && !live.isGround ? tr('אתה עכשיו מעל') : tr('המטוס נמצא ב')}</span>
-            <span style={{ fontSize: 26, fontWeight: 800 }}>{f.view.over.name}</span>
-            {f.viewEstimated && <span className="small muted">{tr('הערכה לפי הזמן שעבר מההמראה ולפי המסלול הקצר, כי כרגע אין לנו את המיקום החי של המטוס.')}</span>}
-          </section>
-        )}
-
         {f.view?.left && f.view?.right && (
-          <section className="card mint">
-            <h2>{tr('מה רואים מהחלון')}</h2>
-            {[[tr('שמאל'), f.view.left, true, 'left'], [tr('ימין'), f.view.right, false, 'right']].map(([label, s, dark, sideKey]) => (
-              <div key={label} style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
-                <span className="badge" style={{ background: dark ? 'var(--ink)' : '#fff', color: dark ? '#fff' : 'var(--ink)', flexShrink: 0 }}>{label}{mySide === sideKey ? ` · ${tr('הצד שלך')}` : ''}</span>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 2, fontSize: 14, lineHeight: 1.5 }}>
+          <section className="card mint win-card">
+            <span className="strong">{tr('מה רואים מהחלון')}</span>
+            <div className="win-sides">
+              {[[tr('שמאל'), f.view.left, true, 'left'], [tr('ימין'), f.view.right, false, 'right']].map(([label, s, dark, sideKey]) => (
+                <span key={label} className="win-side">
+                  <span className="badge" style={{ background: dark ? 'var(--ink)' : '#fff', color: dark ? '#fff' : 'var(--ink)' }}>{label}{mySide === sideKey ? ` · ${tr('הצד שלך')}` : ''}</span>
                   <span className="strong">{s.area.name}</span>
-                  {s.sights.length > 0
-                    ? s.sights.map((x) => <span key={x.name}>{x.name} · {tr('כ-{km} ק״מ', { km: x.km })}</span>)
-                    : <span className="muted">{tr('אין נקודות ציון מוכרות בטווח הראייה')}</span>}
-                </div>
-              </div>
-            ))}
-            <span className="small muted">{tr('טווח ראייה מהגובה הנוכחי: עד כ-{km} ק״מ, אם אין עננים. מושב A הוא בדרך כלל חלון בצד שמאל.', { km: f.view.visibleKm })}</span>
+                </span>
+              ))}
+            </div>
           </section>
         )}
 
         {liveLoading && !live ? (
           <section className="card"><PlaneLoader text={tr('מחפש את המטוס באוויר…')} /></section>
-        ) : live && !live.isGround ? (
-          <div className="tiles two">
-            <div className="tile"><span className="label">{tr('גובה')}</span><span className="value">{tr('{ft} רגל', { ft: (Math.round(live.altitudeM * 3.28084 / 100) * 100).toLocaleString('en-US') })}</span><span className="small muted">{tr('כ-{km} ק״מ', { km: (live.altitudeM / 1000).toFixed(1) })}</span></div>
-            <div className="tile"><span className="label">{tr('מהירות קרקע')}</span><span className="value">{tr('{n} קמ״ש', { n: Math.round(live.speedKmh) })}</span></div>
-            <div className="tile"><span className="label">{tr('כיוון טיסה')}</span><span className="value">{Math.round(live.direction)}°</span></div>
-            {typeof live.outsideC === 'number'
-              ? <div className="tile"><span className="label">{tr('טמפרטורה בחוץ')}</span><span className="value">{'\u200e'}{Math.round(live.outsideC)}°C</span></div>
-              : <div className="tile"><span className="label">{tr('מיקום')}</span><span className="value" style={{ fontSize: 16 }}>{live.latitude.toFixed(2)}°, {live.longitude.toFixed(2)}°</span></div>}
-          </div>
-        ) : (
+        ) : live && !live.isGround ? null : (
           <div className="card cream">{landed ? (f.arrival.probablyLanded && !f.arrival.actual ? tr('לפי הזמן, הטיסה כבר נחתה. אין לנו אישור על שעת הנחיתה המדויקת.') : tr('הטיסה נחתה.')) : departed ? (f.viewEstimated ? tr('אין כרגע קליטה של המטוס, אז המיקום מוצג כהערכה לפי הזמן שעבר מההמראה. הוא יתעדכן לבד כשהמטוס ייקלט שוב.') : tr('המטוס באוויר, אבל כרגע אין לנו את המיקום שלו. המיקום יופיע לבד כשהמטוס ייקלט שוב.')) : tr('המיקום החי יופיע אחרי ההמראה.')}</div>
         )}
         {!landed && <AmenitiesCard f={f} />}
