@@ -33,27 +33,42 @@ export function LandingWeather({ f, now }) {
     );
   }
   const o = w.outfit;
+  const feels = w.feels != null && Math.round(w.feels) !== Math.round(w.temp) ? w.feels : null;
   return (
     <section className={`card wx-card wx-${w.kind}${w.night ? ' wx-night' : ''}`}>
       <div className="wx-top">
-        <div className="wx-main">
-          <span className="wx-kicker">{tr('מזג האוויר בנחיתה')}</span>
-          <span className="wx-where">{tr('{city} ב-{time}', { city, time })}</span>
-          <span className="wx-temp"><span aria-hidden="true">{w.icon}</span> <bdi dir="ltr">{Math.round(w.temp)}°</bdi></span>
-          <span className="wx-desc">
-            {w.label}
-            {w.feels != null && Math.round(w.feels) !== Math.round(w.temp) ? <> · {tr('מרגיש כמו {n}', { n: <bdi key="f" dir="ltr">{w.feels}°</bdi> })}</> : null}
-            {w.windKmh >= 20 ? ` · ${tr('רוח {n} קמ״ש', { n: w.windKmh })}` : ''}
-          </span>
+        <div className={`wx-scene${localTouch(f.arrival.iata).scene ? ' wide' : ''}`}>
+          <Outfit o={o} night={w.night} kind={w.kind} wind={w.windKmh || 0} iata={f.arrival.iata} />
         </div>
-        <Outfit o={o} night={w.night} kind={w.kind} wind={w.windKmh || 0} iata={f.arrival.iata} />
+        <div className="wx-main">
+          <span className="wx-kicker">{tr('מזג האוויר בנחיתה')} · {tr('{city} ב-{time}', { city, time })}</span>
+          <span className="wx-temp-row">
+            <span className="wx-temp"><bdi dir="ltr">{Math.round(w.temp)}°</bdi></span>
+            <span className="wx-desc">
+              <span>{w.icon} {w.label}</span>
+              {(feels != null || w.windKmh >= 20) && (
+                <span className="wx-sub">
+                  {feels != null ? tr('מרגיש כמו {n}', { n: <bdi key="f" dir="ltr">{feels}°</bdi> }) : null}
+                  {feels != null && w.windKmh >= 20 ? ' · ' : ''}
+                  {w.windKmh >= 20 ? tr('רוח {n} קמ״ש', { n: w.windKmh }) : ''}
+                </span>
+              )}
+            </span>
+          </span>
+          <span className="wx-wear"><span className="wx-wear-t">{tr('מה ללבוש')}:</span> {o.text}{o.extras.length ? `, ${o.extras.join(', ')}` : ''}</span>
+          <span className="wx-src">{w.hourly ? tr('תחזית לשעת הנחיתה.') : tr('תחזית כללית לשעות האלה, תתעדכן כשהטיסה תתקרב.')} {tr('מקור: MET Norway')}</span>
+        </div>
       </div>
-      <div className="wx-wear">
-        <span className="wx-wear-t">{tr('מה ללבוש')}</span>
-        <span>{o.text}{o.extras.length ? `, ${o.extras.join(', ')}` : ''}</span>
-      </div>
-      <span className="small muted">{w.hourly ? tr('תחזית לשעת הנחיתה.') : tr('תחזית כללית לשעות האלה, תתעדכן כשהטיסה תתקרב.')} {tr('מקור: MET Norway')}</span>
     </section>
+  );
+}
+
+// ענן: כמה עיגולים על בסיס שטוח
+function Cloud({ x, y, s = 1, tone = '#fff', cls = '' }) {
+  return (
+    <g className={`wx-cloud ${cls}`} transform={`translate(${x} ${y}) scale(${s})`}>
+      <path d="M-22 8a9 9 0 0 1 4-16a12 12 0 0 1 22-5a10 10 0 0 1 17 6a8 8 0 0 1 1 15z" fill={tone} />
+    </g>
   );
 }
 
@@ -83,7 +98,7 @@ export function Outfit({ o, night, kind, wind, iata }) {
   const skin = '#F5C9A5', skinD = '#E8AE85';
   const id = `wx${t}${o.umbrella ? 'u' : ''}`;
   return (
-    <svg className={`wx-figure${local.scene ? ' has-place' : ''}${cold ? ' is-cold' : ''}${hot ? ' is-hot' : ''}${windy ? ' is-windy' : ''}`} viewBox={local.scene ? '-62 0 202 190' : '0 0 140 190'} role="img" aria-label={tr('דמות לבושה: {text}', { text: o.text })}>
+    <svg className={`wx-figure${local.scene ? ' has-place' : ''}${cold ? ' is-cold' : ''}${hot ? ' is-hot' : ''}${windy ? ' is-windy' : ''}`} viewBox={local.scene ? '-62 0 202 190' : '-15 0 170 190'} preserveAspectRatio="xMidYMax meet" role="img" aria-label={tr('דמות לבושה: {text}', { text: o.text })}>
       <defs>
         <linearGradient id={`${id}-top`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={c1} /><stop offset="1" stopColor={c2} /></linearGradient>
         <linearGradient id={`${id}-leg`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={night ? '#7D97C2' : coat ? '#34495E' : '#4A6FA5'} /><stop offset="1" stopColor={night ? '#5F7CAD' : coat ? '#22313F' : '#34548A'} /></linearGradient>
@@ -95,7 +110,7 @@ export function Outfit({ o, night, kind, wind, iata }) {
       {/* האתר המוכר של היעד, מאחור */}
       <Landmark scene={local.scene} night={night} />
       {/* רקע: שמש, ירח וכוכבים, גשם, שלג, רוח */}
-      {o.sun && !night && (
+      {(o.sun || kind === 'partly') && !night && (
         <g className="wx-sun">
           <circle cx="118" cy="22" r="12" fill="#FFD54A" />
           {[0, 45, 90, 135, 180, 225, 270, 315].map((a) => <line key={a} x1={118 + 16 * Math.cos(a * Math.PI / 180)} y1={22 + 16 * Math.sin(a * Math.PI / 180)} x2={118 + 22 * Math.cos(a * Math.PI / 180)} y2={22 + 22 * Math.sin(a * Math.PI / 180)} stroke="#FFC93C" strokeWidth="3" strokeLinecap="round" />)}
@@ -119,6 +134,23 @@ export function Outfit({ o, night, kind, wind, iata }) {
         <path key={i} className="wx-wind" d={`M${x} ${y}h20q6 0 6-5`} stroke="#9FC3E0" strokeWidth="2.4" fill="none" strokeLinecap="round" style={{ animationDelay: `${i * 0.35}s` }} />
       ))}
 
+      {/* עננים לפי מזג האוויר */}
+      {['cloudy', 'partly', 'rain', 'storm', 'sleet', 'snow', 'fog'].includes(kind) && (() => {
+        const dark = kind === 'rain' || kind === 'storm' || kind === 'sleet';
+        const tone = night ? (dark ? '#5D6F8F' : '#8697B5') : dark ? '#B7C4D3' : '#FFFFFF';
+        const back = night ? '#46597A' : dark ? '#9FB0C3' : '#E3EEF8';
+        return (
+          <g>
+            <Cloud x={kind === 'partly' ? 28 : 112} y={30} s={1.1} tone={back} cls="wx-drift-b" />
+            <Cloud x={22} y={20} s={1.25} tone={tone} cls="wx-drift" />
+            {kind !== 'partly' && <Cloud x={122} y={48} s={0.9} tone={tone} cls="wx-drift" />}
+            {kind === 'storm' && <path d="M118 52l-6 12h6l-4 11 11-15h-6l4-8z" fill="#FFD54A" />}
+          </g>
+        );
+      })()}
+      {kind === 'fog' && [96, 120, 144].map((y, i) => <rect key={y} x={i % 2 ? -10 : 0} y={y} width="150" height="5" rx="2.5" fill={night ? 'rgba(255,255,255,.18)' : 'rgba(255,255,255,.75)'} />)}
+      {/* קרקע */}
+      <path d={`M${local.scene ? -62 : -15} 176q${local.scene ? 101 : 85}-10 ${local.scene ? 202 : 170} 0v14H${local.scene ? -62 : -15}z`} fill={o.snow ? '#F4F8FC' : night ? '#2A3D63' : '#CFE8C2'} />
       {night && <ellipse cx="70" cy="100" rx="56" ry="80" fill="url(#wx-glow)" />}
       {/* צל על הקרקע */}
       <ellipse className="wx-shadow" cx="70" cy="181" rx="30" ry="5" fill="rgba(14,42,71,.16)" />

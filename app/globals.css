@@ -351,26 +351,41 @@ div.cs-callout { display: flex; flex-direction: column; gap: 8px; }
 .board-more:disabled { opacity: .6; cursor: default; }
 
 /* מזג האוויר בנחיתה */
-.wx-card { display: flex; flex-direction: column; gap: 10px; background: linear-gradient(160deg, #EAF6FF 0%, #FFFFFF 70%); }
+.wx-card { display: flex; flex-direction: column; gap: 6px; padding-block: 12px; background: linear-gradient(160deg, #EAF6FF 0%, #FFFFFF 70%); }
 .wx-card.wx-rain, .wx-card.wx-storm { background: linear-gradient(160deg, #E3ECF4 0%, #FFFFFF 75%); }
 .wx-card.wx-snow { background: linear-gradient(160deg, #F1F7FC 0%, #FFFFFF 75%); }
 .wx-card.wx-clear:not(.wx-night) { background: linear-gradient(160deg, #FFF4D6 0%, #FFFFFF 75%); }
 /* לילה אחרון, כדי לגבור על צבעי הגשם והשלג */
 .card.wx-card.wx-night { background: linear-gradient(160deg, #1B2B4D 0%, #2C4372 100%); color: #fff; }
 .card.wx-card.wx-night .muted, .card.wx-card.wx-night .wx-kicker { color: rgba(255,255,255,.8); }
-.card.wx-card.wx-night .wx-wear { background: rgba(255,255,255,.12); color: #fff; border: 1px solid rgba(255,255,255,.18); }
+.card.wx-card.wx-night .wx-wear { color: #fff; }
 .card.wx-card.wx-night .wx-wear-t { color: #FFB59A; }
 .card.wx-card.wx-night .wx-shadow { fill: rgba(0,0,0,.3); }
-.wx-top { display: flex; align-items: center; gap: 10px; }
+.wx-top { display: flex; align-items: center; gap: 12px; }
+.wx-scene { width: 104px; height: 118px; flex: none; border-radius: 16px; overflow: hidden; display: flex; align-items: flex-end; justify-content: center; background: linear-gradient(180deg, #CFE6FA 0%, #EEF7FF 100%); }
+.wx-cloudy .wx-scene, .wx-fog .wx-scene { background: linear-gradient(180deg, #D5DFEA 0%, #F1F5F9 100%); }
+.wx-rain .wx-scene, .wx-storm .wx-scene, .wx-sleet .wx-scene { background: linear-gradient(180deg, #A9B9CB 0%, #DCE5EE 100%); }
+.wx-clear:not(.wx-night) .wx-scene { background: linear-gradient(180deg, #9ED3FF 0%, #E3F3FF 100%); }
+.wx-night .wx-scene { background: linear-gradient(180deg, #0F1C38 0%, #2A4170 100%); }
+.wx-temp-row { display: flex; align-items: center; gap: 10px; }
+.wx-sub { display: block; white-space: nowrap; font-size: 13px; font-weight: 600; opacity: .8; }
+.wx-src { font-size: 11px; color: #7C93AA; }
+.wx-night .wx-src { color: rgba(255,255,255,.6); }
+.wx-cloud { transform-box: fill-box; }
+.wx-drift { animation: wx-drift 9s ease-in-out infinite; }
+.wx-drift-b { animation: wx-drift 13s ease-in-out infinite reverse; }
+@keyframes wx-drift { 0%, 100% { translate: 0 0; } 50% { translate: 6px 0; } }
+@media (prefers-reduced-motion: reduce) { .wx-drift, .wx-drift-b { animation: none; } }
 .wx-main { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
-.wx-kicker { font-size: 13px; font-weight: 700; color: #3B6A8F; }
+.wx-kicker { font-size: 12px; font-weight: 700; color: #3B6A8F; }
 .wx-where { font-size: 16px; font-weight: 700; }
-.wx-temp { font-size: 44px; font-weight: 800; line-height: 1.05; }
-.wx-desc { font-size: 15px; font-weight: 600; opacity: .9; }
-.wx-figure { width: 132px; height: 180px; flex: none; }
-.wx-figure.has-place { width: 180px; height: 170px; margin-inline-end: -8px; }
-.wx-wear { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 14px; background: rgba(255,255,255,.7); font-size: 16px; font-weight: 700; color: var(--ink); }
-.wx-wear-t { font-size: 12px; font-weight: 800; color: var(--coral-ink); }
+.wx-temp { font-size: 36px; font-weight: 800; line-height: 1; }
+.wx-desc { display: flex; flex-direction: column; font-size: 15px; font-weight: 700; }
+.wx-figure { width: 104px; height: 118px; flex: none; display: block; }
+.wx-figure.has-place { width: 126px; height: 118px; }
+.wx-scene.wide { width: 126px; }
+.wx-wear { font-size: 15px; font-weight: 700; color: var(--ink); }
+.wx-wear-t { font-weight: 800; color: var(--coral-ink); }
 .wx-figure { overflow: visible; }
 .wx-body, .wx-shadow, .wx-head, .wx-eyes, .wx-arm-wave, .wx-arm-l, .wx-umbrella, .wx-scarf, .wx-pompom, .wx-sun, .wx-flake, .wx-drop, .wx-sweat { transform-box: fill-box; }
 /* נשימה: הגוף עולה ויורד קצת, והצל מתכווץ בהתאם */
@@ -545,3 +560,4 @@ div.cs-callout { display: flex; flex-direction: column; gap: 8px; }
 .tour-day { font-weight: 800; font-size: 14px; color: var(--muted); padding-top: 6px; border-top: 1px solid #EAF1F7; }
 .tour-row { display: grid; grid-template-columns: 52px 1fr; gap: 10px; align-items: start; }
 .tour-time { font-weight: 800; font-size: 17px; padding-top: 1px; }
+

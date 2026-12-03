@@ -1202,9 +1202,9 @@ function LiveTab({ f, now, onRefresh, loading, liveLoading, goAircraft }) {
         </section>
 
         {f.view?.over && (
-          <section className="card big" style={{ gap: 6 }}>
+          <section className="card" style={{ gap: 2, paddingBlock: 12 }}>
             <span className="small muted">{f.viewEstimated ? tr('בערך מעל') : live && !live.isGround ? tr('אתה עכשיו מעל') : tr('המטוס נמצא ב')}</span>
-            <span style={{ fontSize: 26, fontWeight: 800 }}>{f.view.over.name}</span>
+            <span style={{ fontSize: 20, fontWeight: 800 }}>{f.view.over.name}</span>
             {f.viewEstimated && <span className="small muted">{tr('הערכה לפי הזמן שעבר מההמראה ולפי המסלול הקצר, כי כרגע אין לנו את המיקום החי של המטוס.')}</span>}
           </section>
         )}
@@ -1229,16 +1229,7 @@ function LiveTab({ f, now, onRefresh, loading, liveLoading, goAircraft }) {
 
         {liveLoading && !live ? (
           <section className="card"><PlaneLoader text={tr('מחפש את המטוס באוויר…')} /></section>
-        ) : live && !live.isGround ? (
-          <div className="tiles two">
-            <div className="tile"><span className="label">{tr('גובה')}</span><span className="value">{tr('{ft} רגל', { ft: (Math.round(live.altitudeM * 3.28084 / 100) * 100).toLocaleString('en-US') })}</span><span className="small muted">{tr('כ-{km} ק״מ', { km: (live.altitudeM / 1000).toFixed(1) })}</span></div>
-            <div className="tile"><span className="label">{tr('מהירות קרקע')}</span><span className="value">{tr('{n} קמ״ש', { n: Math.round(live.speedKmh) })}</span></div>
-            <div className="tile"><span className="label">{tr('כיוון טיסה')}</span><span className="value">{Math.round(live.direction)}°</span></div>
-            {typeof live.outsideC === 'number'
-              ? <div className="tile"><span className="label">{tr('טמפרטורה בחוץ')}</span><span className="value">{'\u200e'}{Math.round(live.outsideC)}°C</span></div>
-              : <div className="tile"><span className="label">{tr('מיקום')}</span><span className="value" style={{ fontSize: 16 }}>{live.latitude.toFixed(2)}°, {live.longitude.toFixed(2)}°</span></div>}
-          </div>
-        ) : (
+        ) : live && !live.isGround ? null : (
           <div className="card cream">{landed ? (f.arrival.probablyLanded && !f.arrival.actual ? tr('לפי הזמן, הטיסה כבר נחתה. אין לנו אישור על שעת הנחיתה המדויקת.') : tr('הטיסה נחתה.')) : departed ? (f.viewEstimated ? tr('אין כרגע קליטה של המטוס, אז המיקום מוצג כהערכה לפי הזמן שעבר מההמראה. הוא יתעדכן לבד כשהמטוס ייקלט שוב.') : tr('המטוס באוויר, אבל כרגע אין לנו את המיקום שלו. המיקום יופיע לבד כשהמטוס ייקלט שוב.')) : tr('המיקום החי יופיע אחרי ההמראה.')}</div>
         )}
         {!landed && <AmenitiesCard f={f} />}
