@@ -404,8 +404,11 @@ function StatusTab({ now, onOpen }) {
       <div className="content flat">
         <div className="st-tiles">
           <div className={`st-tile ${sum?.cancelled.length ? 'bad' : 'good'}`}><span className="n">{sum ? sum.cancelled.length : '–'}</span><span className="l">{tr('טיסות בוטלו היום ומחר')}</span></div>
-          <div className={`st-tile ${sum?.delayed ? 'warn' : ''}`}><span className="n">{sum ? sum.delayed : '–'}</span><span className="l">{tr('מתעכבות ב-24 השעות הקרובות')}</span></div>
-          <div className="st-tile good"><span className="n">{sum?.onTime != null ? `${sum.onTime}%` : '–'}</span><span className="l">{tr('מההמראות בזמן')}</span></div>
+          <div className={`st-tile ${sum?.delayed ? 'warn' : ''}`}><span className="n">{sum ? sum.delayed : '–'}</span><span className="l">{tr('טיסות קרובות מתעכבות ביותר מ-15 דק׳')}</span></div>
+          <div className={`st-tile ${sum?.medianLate == null ? '' : sum.medianLate <= 20 ? 'good' : sum.medianLate <= 45 ? 'warn' : 'bad'}`}>
+            <span className="n">{sum?.medianLate != null ? tr('{n} דק׳', { n: Math.max(0, sum.medianLate) }) : '–'}</span>
+            <span className="l">{tr('איחור טיפוסי בהמראות של 12 השעות האחרונות')}</span>
+          </div>
           <div className="st-tile" style={crowdNow ? { background: crowdNow.bg } : undefined}><span className="n" style={{ fontSize: 22, color: crowdNow?.color }}>{crowdNow ? crowdNow.text : '–'}</span><span className="l">{tr('עומס בצ׳ק-אין עכשיו')}</span></div>
         </div>
 
@@ -485,7 +488,7 @@ function StatusTab({ now, onOpen }) {
           {AIRLINE_STATUS.sources.map((s) => (
             <a key={s.url} href={s.url} target="_blank" rel="noopener noreferrer" style={{ fontSize: 14, color: 'var(--coral-ink)' }}>{tr.raw(s.title)} ({heDate(s.date, tr)})</a>
           ))}
-          <span className="small muted">{tr('ביטולים, עיכובים ועומס מהלוח הרשמי של נתב״ג. מצב חברות התעופה מתעדכן כל שבוע.')} {tr('המצב משתנה מהר. לפני הטיסה תמיד כדאי לבדוק גם באתר של חברת התעופה.')}</span>
+          <span className="small muted">{tr('ביטולים, עיכובים ועומס מהלוח הרשמי של נתב״ג. מצב חברות התעופה מתעדכן כל שבוע.')} {tr('האיחור נמדד מהשעה המתוכננת ועד ההמראה בפועל, כולל הנסיעה מהשער למסלול.')} {tr('המצב משתנה מהר. לפני הטיסה תמיד כדאי לבדוק גם באתר של חברת התעופה.')}</span>
         </section>
       </div>
     </>

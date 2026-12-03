@@ -13,7 +13,11 @@ describe('boardSummary', () => {
     row({ op: '6H', no: '41', loc: 'ETM', stol: at(9), st: 'CANCELED' }),
     row({ op: 'W6', no: '1', loc: 'LTN', stol: at(2), st: 'DELAYED', ptol: at(3) }),
     ...Array.from({ length: 12 }, (_, i) => row({ no: String(100 + i), stol: at(i + 1) })),
-    row({ no: '999', stol: at(60), st: 'CANCELED' }) // מעבר למחר
+    row({ no: '999', stol: at(60), st: 'CANCELED' }), // מעבר למחר
+    // המריאו כבר: 8 בזמן (עד 15 דק׳), 2 באיחור
+    ...Array.from({ length: 8 }, (_, i) => row({ no: String(200 + i), loc: 'ATH', stol: at(-i - 1), ptol: toLocal(NOW + (-i - 1) * 3600e3 + 10 * 60e3, 'Asia/Jerusalem'), st: 'DEPARTED' })),
+    row({ no: '300', loc: 'FCO', stol: at(-3), ptol: toLocal(NOW - 3 * 3600e3 + 47 * 60e3, 'Asia/Jerusalem'), st: 'DEPARTED' }),
+    row({ no: '301', loc: 'FCO', stol: at(-5), ptol: toLocal(NOW - 5 * 3600e3 + 20 * 60e3, 'Asia/Jerusalem'), st: 'DEPARTED' })
   ];
   const s = boardSummary(rows, NOW);
   it('counts cancelled flights once, with the operator first', () => {
@@ -22,8 +26,8 @@ describe('boardSummary', () => {
   });
   it('counts delays and on-time departures', () => {
     expect(s.delayed).toBe(1);
-    expect(s.departures).toBe(13);
-    expect(s.onTime).toBe(92);
+    expect(s.departures).toBe(10);
+    expect(s.medianLate).toBe(10);
   });
 });
 
