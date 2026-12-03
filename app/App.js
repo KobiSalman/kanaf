@@ -792,7 +792,7 @@ function FlightsTab({ f, now, editing, setEditing, search, error, changes, clear
   }
   const title = hasFlight
     ? (f.liveOnly ? (f.live?.isGround ? tr('{callsign} על הקרקע', { callsign: f.callsign }) : tr('{callsign} בשמיים!', { callsign: f.callsign })) : fs.landed ? tr('נחתת!') : (f.status === 'cancelled' || /CANCEL/.test(f.statusEn || '')) ? tr('הטיסה ל{city} בוטלה', { city: cityOf(f.arrival, tr) }) : tr('טסים ל{city}!', { city: cityOf(f.arrival, tr) }))
-    : tr('לאן טסים? ✈️');
+    : tr('יודעים לפני כולם מה קורה עם הטיסה שלכם');
 
   const [seat, setSeat] = useState('');
   useEffect(() => { try { setSeat(localStorage.getItem('kanaf:seat') || ''); } catch {} }, []);
@@ -959,7 +959,15 @@ function FlightsTab({ f, now, editing, setEditing, search, error, changes, clear
       <header className="hero" style={{ background: theme.bg, color: theme.ink }}>
         <Sky theme={theme} flyer />
         <span className="pill">{pill} ✦</span>
-        <h1>{title}</h1>
+        <h1 className={hasFlight ? undefined : 'pitch-title'}>{title}</h1>
+        {/* המסך הראשון: למה כנף, בשלוש שורות */}
+        {!hasFlight && (
+          <ul className="pitch">
+            <li><span aria-hidden="true">🕐</span>{tr('מתי לצאת מהבית, לפי העומס בשדה')}</li>
+            <li><span aria-hidden="true">✈️</span>{tr('איפה המטוס שלכם עכשיו, ואם יהיה עיכוב')}</li>
+            <li><span aria-hidden="true">🔁</span>{tr('בוטלה? חלופות מיד, ומה מגיע לכם')}</li>
+          </ul>
+        )}
         {/* בלי אזור זמן ידוע ליעד לא מציגים "עכשיו לילה בבואנוס איירס" לפי השעה בישראל */}
         {theme.clock && f?.arrival?.timezone && <p style={{ fontSize: 14, opacity: 0.9 }}>{tr('עכשיו {part} ב{city}', { part: tr.raw(theme.name), city: destName })} · {theme.clock}</p>}
         {hasFlight && !editing && (
