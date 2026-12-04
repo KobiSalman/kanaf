@@ -7,8 +7,7 @@ const nextConfig = {
   async headers() {
     return [{ source: '/sw.js', headers: [{ key: 'Cache-Control', value: 'no-cache, no-store, must-revalidate' }, { key: 'Service-Worker-Allowed', value: '/' }] }];
   },
-  async redirects() {
-    return [{ source: '/:path*', has: [{ type: 'host', value: 'kanaf-seven.vercel.app' }], destination: 'https://www.kanafly.com/:path*', permanent: true }];
-  }
+  // kanaf-seven.vercel.app עובד גם בלי הפניה: רשתות עם "גלישה בטוחה" חוסמות דומיין חדש כמו kanafly.com.
+  // התגיות הקנוניות ממשיכות להצביע על kanafly.com, כך שבגוגל לא משתנה כלום.
 };
 export default nextConfig;
