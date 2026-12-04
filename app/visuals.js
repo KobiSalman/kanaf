@@ -35,9 +35,9 @@ export function Sky({ theme, flyer = false }) {
         <span key={i} className="star" aria-hidden="true" style={{ position: 'absolute', insetInlineStart: x, top: y, animationDelay: `${(i % 5) * 0.6}s` }} />
       ))}
       {night ? (
-        <div aria-hidden="true" style={{ position: 'absolute', insetInlineEnd: 26, top: 34, width: 64, height: 64, borderRadius: 999, background: '#F4F1E1', boxShadow: '0 0 30px rgba(244,241,225,.45)' }} />
+        <div className="sky-orb" aria-hidden="true" style={{ position: 'absolute', insetInlineEnd: 26, top: 34, width: 64, height: 64, borderRadius: 999, background: '#F4F1E1', boxShadow: '0 0 30px rgba(244,241,225,.45)' }} />
       ) : (
-        <div aria-hidden="true" style={{ position: 'absolute', insetInlineEnd: -24, top: t.key === 'day' ? 26 : 120, width: 110, height: 110, borderRadius: 999, background: t.key === 'dusk' ? '#FFB45C' : '#FFC93C', opacity: t.key === 'day' ? 1 : 0.95 }} />
+        <div className="sky-orb" aria-hidden="true" style={{ position: 'absolute', insetInlineEnd: -24, top: t.key === 'day' ? 26 : 120, width: 110, height: 110, borderRadius: 999, background: t.key === 'dusk' ? '#FFB45C' : '#FFC93C', opacity: t.key === 'day' ? 1 : 0.95 }} />
       )}
       <div className="cloud drift" aria-hidden="true" style={{ insetInlineEnd: 40, top: 118, width: 120, height: 36, opacity: night ? 0.12 : 0.9 }} />
       <div className="cloud drift slow" aria-hidden="true" style={{ insetInlineEnd: 80, top: 100, width: 60, height: 44, opacity: night ? 0.12 : 0.9 }} />
