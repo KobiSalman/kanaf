@@ -558,6 +558,7 @@ function BoardTab({ now, onOpen }) {
   const [error, setError] = useState('');
   const [ahead, setAhead] = useState(12);
   const [loadingMore, setLoadingMore] = useState(false);
+  const [filter, setFilter] = useState('all');
 
   useEffect(() => { const t = setTimeout(() => setQuery(q.trim()), 350); return () => clearTimeout(t); }, [q]);
   // חיפוש חדש או מעבר בין המראות לנחיתות: חוזרים ל-12 שעות
@@ -581,7 +582,13 @@ function BoardTab({ now, onOpen }) {
   }, [dir, query, ahead, tr]);
 
   const theme = skyTheme('Asia/Jerusalem', now);
-  const rows = data?.rows || [];
+  const allRows = data?.rows || [];
+  const rows = allRows.filter((r) => filter === 'all'
+    || (filter === 'late' && (r.ptol > r.stol || r.st === 'DELAYED'))
+    || (filter === 'soon' && r.t >= now && r.t <= now + 2 * 3600000)
+    || (filter === 't3' && r.term === '3')
+    || (filter === 't1' && r.term === '1'));
+  const FILTERS = [['all', tr('הכל')], ['late', tr('מעוכבות')], ['soon', tr('השעתיים הקרובות')], ['t3', tr('טרמינל {n}', { n: 3 })], ['t1', tr('טרמינל {n}', { n: 1 })]];
   return (
     <>
       <header className="hero short" style={{ background: theme.bg, color: theme.ink }}>
@@ -603,10 +610,17 @@ function BoardTab({ now, onOpen }) {
           <label htmlFor="boardSearch">{tr('חיפוש לפי עיר, מדינה, חברה או מספר טיסה')}</label>
           <input id="boardSearch" value={q} onChange={(e) => setQ(e.target.value)} placeholder={tr('לדוגמה: אתונה, וויז, LY315')} />
         </div>
+        {/* שורה אחת תמיד: אם אין מקום, "טרמינל 1" (האחרון) יורד לשורה מוסתרת */}
+        <div className="board-filters" role="group" aria-label={tr('סינון הלוח')}>
+          {FILTERS.map(([k, label]) => (
+            <button key={k} type="button" aria-pressed={filter === k} className={filter === k ? 'on' : ''} onClick={() => setFilter(k)}>{label}</button>
+          ))}
+        </div>
 
         {error && <div className="error" role="alert">{error}</div>}
         {!data && !error && <section className="card"><PlaneLoader text={tr('טוען את הלוח…')} /></section>}
-        {data && rows.length === 0 && <div className="card">{query ? tr('לא נמצאו טיסות עבור "{q}".', { q: query }) : tr('לא נמצאו טיסות.')}</div>}
+        {data && allRows.length === 0 && <div className="card">{query ? tr('לא נמצאו טיסות עבור "{q}".', { q: query }) : tr('לא נמצאו טיסות.')}</div>}
+        {data && allRows.length > 0 && rows.length === 0 && <div className="card">{tr('אין טיסות שמתאימות לסינון הזה כרגע.')}</div>}
 
         {rows.length > 0 && (
           <section className="card" style={{ padding: 8, gap: 0 }}>

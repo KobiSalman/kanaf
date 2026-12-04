@@ -561,3 +561,7 @@ div.cs-callout { display: flex; flex-direction: column; gap: 8px; }
 .tour-row { display: grid; grid-template-columns: 52px 1fr; gap: 10px; align-items: start; }
 .tour-time { font-weight: 800; font-size: 17px; padding-top: 1px; }
 
+
+.board-filters { display: flex; flex-wrap: wrap; gap: 4px; height: 34px; overflow: hidden; }
+.board-filters button { height: 34px; padding: 0 7px; border-radius: 999px; border: 1px solid #C9D8E6; background: #fff; color: var(--ink); font-family: inherit; font-size: 13px; font-weight: 700; white-space: nowrap; cursor: pointer; flex: none; }
+.board-filters button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
