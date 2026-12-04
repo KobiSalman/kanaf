@@ -816,7 +816,53 @@ function ExampleFlights({ onPick }) {
   );
 }
 
-function FlightsTab({ f, now, editing, setEditing, search, error, changes, clearChanges, goAircraft, goDest, inbound, rotLive, goStatus, goLive, loading, liveLoading, loadingNo, onPick }) {
+// הוספה ליומן: אירוע הטיסה עם תזכורות שמחזירות לכנף (צ'ק ליסט, ערב לפני, ביום הטיסה)
+function CalendarCard({ f, t }) {
+  const tr = useT();
+  if (!t?.depAt || t.depAt < Date.now()) return null;
+  const fromTlv = f.departure?.iata === 'TLV';
+  const q = new URLSearchParams({ f: f.flight, dep: String(t.depAt), arr: String(t.arrAt || ''), from: cityOf(f.departure, tr), to: cityOf(f.arrival, tr), tlv: fromTlv ? '1' : '0' });
+  const ics = apiUrl(tr, `/api/ics?${q}`);
+  const g = (ms) => new Date(ms).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+  const link = typeof window !== 'undefined' ? `${window.location.origin}${tr.href('/')}?f=${encodeURIComponent(f.flight)}&d=${encodeURIComponent(lookupDate(f))}` : '';
+  const gcal = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(tr('✈️ טיסה {flight} ל{city}', { flight: f.flight, city: cityOf(f.arrival, tr) }))}&dates=${g(t.depAt)}/${g(t.arrAt && t.arrAt > t.depAt ? t.arrAt : t.depAt + 3600e3)}&details=${encodeURIComponent(link)}`;
+  return (
+    <section className="card cal-card">
+      <div className="cal-head">
+        <span aria-hidden="true" className="cal-icon">📅</span>
+        <div>
+          <span className="strong" style={{ fontSize: 16 }}>{tr('שמרו את הטיסה ביומן')}</span>
+          <span className="cal-sub">{fromTlv ? tr('עם תזכורות: יומיים לפני (צ׳ק ליסט), ערב לפני (מזג אוויר ביעד) וביום הטיסה (מתי לצאת).') : tr('עם תזכורות: ערב לפני (מזג אוויר ביעד) וביום הטיסה.')}</span>
+        </div>
+      </div>
+      <div className="cal-btns">
+        <a className="btn-sun" href={ics}>{tr('הוסיפו ליומן')}</a>
+        <a className="btn-ghost" href={gcal} target="_blank" rel="noopener noreferrer">{tr('יומן גוגל')} ↗</a>
+      </div>
+    </section>
+  );
+}
+
+// טיסה עתידית שעוד לא בלוח: מה ידוע, ושמירה ביומן עם תזכורות שיחזירו לכנף כשהפרטים יופיעו
+function FutureFlight({ fu }) {
+  const tr = useT();
+  const city = cityOf(fu.arrival, tr);
+  const d = new Date(`${fu.date}T12:00:00Z`);
+  const f = { flight: fu.flight, date: fu.date, direction: 'departure', departure: fu.departure, arrival: fu.arrival };
+  return (
+    <>
+      <section className="card future-card">
+        <span className="pill" style={{ alignSelf: 'flex-start', background: '#EAF4FD' }}>{tr('טיסה עתידית')}</span>
+        <span style={{ fontSize: 26, fontWeight: 800 }}>{tr('{flight} ל{city}', { flight: fu.flight, city })}</span>
+        <span className="strong">{d.toLocaleDateString(tr.lang === 'he' ? 'he-IL' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' })} · {tr('בדרך כלל ממריאה ב-{time}', { time: fu.time })}</span>
+        <span className="small muted">{tr('הלוח של נתב״ג מתפרסם כ-3 ימים לפני הטיסה. השעה כאן לפי הטיסות האחרונות של {flight}, והפרטים המלאים (טרמינל, עיכובים, מזג אוויר) יופיעו כאן בהמשך.', { flight: fu.flight })}</span>
+      </section>
+      <CalendarCard f={f} t={{ depAt: fu.depAt, arrAt: fu.arrAt }} />
+    </>
+  );
+}
+
+function FlightsTab({ f, now, editing, setEditing, search, error, changes, clearChanges, goAircraft, goDest, inbound, rotLive, goStatus, goLive, loading, liveLoading, loadingNo, onPick, future }) {
   const tr = useT();
   const hasFlight = !!f;
   const st = hasFlight ? statusOf(f, tr) : null;
@@ -993,7 +1039,7 @@ function FlightsTab({ f, now, editing, setEditing, search, error, changes, clear
     // כרטיס הטיסה תמיד ראשון, בכל שלב. בשלוש השעות האחרונות גם מד העומס בשדה, כי זה הזמן של התורים
     const S = {
       cancelled: [pass, <CancelledCard key="cx" f={f} now={now} onPick={onPick} />],
-      early: [pass, <PrepCard key="am" f={f} />, weather, destTeaser],
+      early: [pass, <CalendarCard key="cal" f={f} t={t} />, <PrepCard key="am" f={f} />, weather, destTeaser],
       today: [pass, leavePick, <PrepCard key="am" f={f} />, inboundCard, weather, destTeaser],
       airport: [pass, <BoardingLead key="bl" f={f} depAt={t.depAt} />, leavePick, <PrepCard key="am" f={f} />, f.aircraft?.registration || f.rotation ? inboundCard : null, weather, destTeaser],
       air: arrivingTLV
@@ -1046,7 +1092,8 @@ function FlightsTab({ f, now, editing, setEditing, search, error, changes, clear
       <div className="content">
         {loading && !editing && <section className="card big"><PlaneLoader text={!hasFlight && loadingNo ? tr('טוען את טיסה {flight}…', { flight: loadingNo }) : tr('טוען את הטיסה…')} /></section>}
         {(editing || (!hasFlight && !loading)) && search}
-        {!hasFlight && !loading && !editing && <ExampleFlights onPick={onPick} />}
+        {!hasFlight && !loading && !editing && future && <FutureFlight fu={future} />}
+        {!hasFlight && !loading && !editing && !future && <ExampleFlights onPick={onPick} />}
         {!hasFlight && !loading && <InstallHint />}
         {error && <div className="error" role="alert">{error}</div>}
 
@@ -1532,17 +1579,19 @@ export default function App() {
   const [wasAirborne, setWasAirborne] = useState(false);
 
   const shownKey = useRef('');
+  const [future, setFuture] = useState(null);
   const search = useCallback(async (no, d) => {
     // טיסה אחרת (מהלוח, מחיפוש או מהאחרונות): מנקים את הקודמת מיד ומציגים טעינה, כדי שלא תוצג טיסה לא נכונה.
     // רענון של אותה טיסה משאיר את מה שעל המסך עד שהנתונים החדשים מגיעים
     const key = `${String(no).toUpperCase()}|${d}`;
     if (key !== shownKey.current) { setFlight(null); setChanges(null); window.scrollTo?.(0, 0); }
     shownKey.current = key;
-    setLoading(true); setError('');
+    setLoading(true); setError(''); setFuture(null);
     try {
       const res = await fetch(apiUrl(tr, `/api/flight?flight=${encodeURIComponent(no)}&date=${encodeURIComponent(d)}`), { headers: { 'x-kanaf-app': '1' } });
       const body = await res.json();
       if (!res.ok) { setError(body.error || tr('משהו השתבש')); }
+      else if (body.future) { setFuture(body.future); setEditing(false); }
       else {
         setFlight(body); setEditing(false); setChanges(null); loadedAt.current = Date.now();
         // חיפושים אחרונים: עד 3 טיסות, נשמרות רק בטלפון
@@ -1738,7 +1787,7 @@ export default function App() {
     <main className="app">
       <BrandBar />
       {!offlineMode && <Ticker onOpen={(no, d) => { setFlightNo(no); setDate(d); setEditing(false); setTab('flights'); window.scrollTo?.(0, 0); search(no, d); }} />}
-      {!offlineMode && tab === 'flights' && <FlightsTab f={view} now={now} editing={editing} setEditing={setEditing} search={searchCard} error={error} changes={changes} clearChanges={() => setChanges(null)} goAircraft={() => setTab('aircraft')} goDest={() => setTab('dest')} inbound={inbound} rotLive={rotLive} goStatus={() => setTab('status')} goLive={() => setTab('live')} loading={loading} liveLoading={liveLoading} loadingNo={flightNo} onPick={(no, d) => { setFlightNo(no); setDate(d); setEditing(false); window.scrollTo?.(0, 0); search(no, d); }} />}
+      {!offlineMode && tab === 'flights' && <FlightsTab f={view} future={future} now={now} editing={editing} setEditing={setEditing} search={searchCard} error={error} changes={changes} clearChanges={() => setChanges(null)} goAircraft={() => setTab('aircraft')} goDest={() => setTab('dest')} inbound={inbound} rotLive={rotLive} goStatus={() => setTab('status')} goLive={() => setTab('live')} loading={loading} liveLoading={liveLoading} loadingNo={flightNo} onPick={(no, d) => { setFlightNo(no); setDate(d); setEditing(false); window.scrollTo?.(0, 0); search(no, d); }} />}
       {offlineMode && (tab === 'live' || tab === 'flights') && <OfflineFlight pkg={pkg} now={now} online={online} />}
       {!offlineMode && tab === 'live' && <LiveTab f={view} now={now} liveLoading={liveLoading} loading={loading} onRefresh={() => search(flightNo, date)} goAircraft={() => setTab('aircraft')} />}
       {tab === 'nearby' && <NearbyTab now={now} />}

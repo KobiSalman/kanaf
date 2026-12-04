@@ -127,6 +127,10 @@ export async function GET(request) {
     return NextResponse.json(localizeFlight(iaa.flight, t), { headers: cdnHeaders(60, 300) });
   }
 
+  // טיסה עתידית שעוד לא בלוח (הוא מתפרסם כ-3 ימים מראש): לפי הטיסות האחרונות של אותו מספר, שעה משוערת ושמירה ביומן
+  const fut = futureFrom(iaa, flight, date);
+  if (fut) return NextResponse.json({ future: fut }, { headers: cdnHeaders(300, 600) });
+
   // הטיסה בלוח של נתב״ג אבל בתאריך אחר: עונים מיד, בלי לבזבז בקשה מ-Aviationstack
   if (iaa?.dates?.length) {
     return NextResponse.json({ error: t('לא מצאנו את {flight} בתאריך הזה בלוח של נתב״ג. תאריכים זמינים: {dates}', { flight, dates: iaa.dates.join(', ') }) }, { status: 404, headers: cdnHeaders(60, 120) });
@@ -220,4 +224,21 @@ export async function GET(request) {
     fetchedAt: new Date(payload.at).toISOString(),
     stale
   }, t), { headers: cdnHeaders(60, 300) });
+}
+
+function futureFrom(iaa, flight, date) {
+  const L = iaa?.latest;
+  const last = iaa?.dates?.[iaa.dates.length - 1];
+  if (!L || !last || !/^\d{4}-\d{2}-\d{2}$/.test(date) || date <= last || L.direction !== 'departure') return null;
+  const dep0 = localToInstant(L.departure.scheduled, L.departure.timezone);
+  const arr0 = localToInstant(L.arrival.scheduled, L.arrival.timezone);
+  const time = String(L.departure.scheduled).slice(11, 16);
+  const depAt = localToInstant(`${date}T${time}`, L.departure.timezone);
+  if (!depAt || depAt - Date.now() > 400 * 86400e3) return null;
+  return {
+    flight, date, time, depAt, arrAt: dep0 && arr0 && arr0 > dep0 ? depAt + (arr0 - dep0) : null, lastSeen: last,
+    airline: L.airline, airlineEn: L.airlineEn,
+    departure: { iata: L.departure.iata, cityHe: L.departure.cityHe, cityEn: L.departure.cityEn },
+    arrival: { iata: L.arrival.iata, cityHe: L.arrival.cityHe, cityEn: L.arrival.cityEn }
+  };
 }

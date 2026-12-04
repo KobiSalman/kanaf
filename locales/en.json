@@ -1019,5 +1019,18 @@
  "מתעכבת ב-{n} דק׳": "Delayed {n} min",
  "נוחתת ב-{time}": "Landing at {time}",
  "ממריאה ב-{time}": "Departs at {time}",
- "אין לכם טיסה עכשיו? תציצו בטיסה אמיתית": "No flight right now? Peek at a real one"
+ "אין לכם טיסה עכשיו? תציצו בטיסה אמיתית": "No flight right now? Peek at a real one",
+ "שמרו את הטיסה ביומן": "Save the flight to your calendar",
+ "עם תזכורות: יומיים לפני (צ׳ק ליסט), ערב לפני (מזג אוויר ביעד) וביום הטיסה (מתי לצאת).": "With reminders: two days before (checklist), the evening before (weather at destination) and on the day (when to leave).",
+ "עם תזכורות: ערב לפני (מזג אוויר ביעד) וביום הטיסה.": "With reminders: the evening before (weather at destination) and on the day.",
+ "הוסיפו ליומן": "Add to calendar",
+ "יומן גוגל": "Google Calendar",
+ "✈️ טיסה {flight} ל{city}": "✈️ Flight {flight} to {city}",
+ "עוד יומיים טסים: הצ׳ק ליסט מחכה בכנף (דרכון, ביטוח, eSIM)": "Flying in two days: your checklist is waiting in Kanaf (passport, insurance, eSIM)",
+ "מחר טסים: מזג האוויר ביעד, ומה כדאי לארוז": "Flying tomorrow: weather at your destination, and what to pack",
+ "היום טסים: בדקו בכנף אם יש עיכוב ומתי לצאת מהבית": "Flying today: check Kanaf for delays and when to leave home",
+ "טיסה עתידית": "Upcoming flight",
+ "{flight} ל{city}": "{flight} to {city}",
+ "בדרך כלל ממריאה ב-{time}": "usually departs at {time}",
+ "הלוח של נתב״ג מתפרסם כ-3 ימים לפני הטיסה. השעה כאן לפי הטיסות האחרונות של {flight}, והפרטים המלאים (טרמינל, עיכובים, מזג אוויר) יופיעו כאן בהמשך.": "Ben Gurion's board is published about 3 days before the flight. The time here is based on recent {flight} flights; full details (terminal, delays, weather) will appear here later."
 }

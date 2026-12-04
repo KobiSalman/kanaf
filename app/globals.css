@@ -605,3 +605,13 @@ div.cs-callout { display: flex; flex-direction: column; gap: 8px; }
 .ex-sub { font-size: 13px; font-weight: 700; color: #3B6A8F; }
 .ex-row.late .ex-sub { color: var(--coral-ink); }
 .ex-go { font-size: 18px; color: #8AA0B8; }
+
+.cal-card { gap: 10px; padding-block: 14px; }
+.cal-head { display: flex; gap: 12px; align-items: flex-start; }
+.cal-head > div { display: flex; flex-direction: column; gap: 2px; }
+.cal-icon { font-size: 26px; line-height: 1; }
+.cal-sub { font-size: 13px; color: var(--muted); line-height: 1.45; }
+.cal-btns { display: flex; gap: 8px; }
+.cal-btns a { flex: 1; display: flex; align-items: center; justify-content: center; text-decoration: none; }
+
+.future-card { gap: 6px; }
