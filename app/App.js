@@ -784,6 +784,38 @@ function PlaneCard({ f, fs, goAircraft, liveLoading }) {
   );
 }
 
+// למי שנכנס בלי טיסה: שלוש טיסות אמיתיות מהלוח, כדי לראות מה כנף עושה בלחיצה אחת
+function ExampleFlights({ onPick }) {
+  const tr = useT();
+  const [items, setItems] = useState(null);
+  useEffect(() => {
+    fetch(apiUrl(tr, '/api/examples')).then((r) => (r.ok ? r.json() : null)).then((b) => setItems(b?.items || [])).catch(() => setItems([]));
+  }, [tr]);
+  if (!items?.length) return null;
+  const label = (i) => ({
+    air: tr('בשמיים עכשיו'),
+    late: tr('מתעכבת ב-{n} דק׳', { n: i.late }),
+    soon: tr('נוחתת ב-{time}', { time: i.time }),
+    next: tr('ממריאה ב-{time}', { time: i.time })
+  }[i.kind]);
+  const icon = { air: '✈️', late: '⏳', soon: '🛬', next: '🛫' };
+  return (
+    <section className="card ex-card">
+      <span className="strong">{tr('אין לכם טיסה עכשיו? תציצו בטיסה אמיתית')}</span>
+      {items.map((i) => (
+        <button key={i.flight + i.stol} type="button" className={`ex-row ${i.kind}`} onClick={() => onPick(i.flight, i.stol.slice(0, 10))}>
+          <span className="ex-icon" aria-hidden="true">{icon[i.kind]}</span>
+          <span className="ex-main">
+            <span className="strong">{i.dir === 'D' ? tr('ל{city}', { city: i.city }) : tr('מ{city}', { city: i.city })} <bdi dir="ltr" className="muted small">{i.flight}</bdi></span>
+            <span className="ex-sub">{label(i)}</span>
+          </span>
+          <span className="ex-go" aria-hidden="true">{GO[tr.dir]}</span>
+        </button>
+      ))}
+    </section>
+  );
+}
+
 function FlightsTab({ f, now, editing, setEditing, search, error, changes, clearChanges, goAircraft, goDest, inbound, rotLive, goStatus, goLive, loading, liveLoading, loadingNo, onPick }) {
   const tr = useT();
   const hasFlight = !!f;
@@ -1014,6 +1046,8 @@ function FlightsTab({ f, now, editing, setEditing, search, error, changes, clear
       <div className="content">
         {loading && !editing && <section className="card big"><PlaneLoader text={!hasFlight && loadingNo ? tr('טוען את טיסה {flight}…', { flight: loadingNo }) : tr('טוען את הטיסה…')} /></section>}
         {(editing || (!hasFlight && !loading)) && search}
+        {!hasFlight && !loading && !editing && <ExampleFlights onPick={onPick} />}
+        {!hasFlight && !loading && <InstallHint />}
         {error && <div className="error" role="alert">{error}</div>}
 
         {hasFlight && f.liveOnly && (
@@ -1697,7 +1731,6 @@ export default function App() {
       onCancel={flight ? () => setEditing(false) : null}
       numberSearch={<SearchCard flightNo={flightNo} setFlightNo={setFlightNo} date={date} setDate={setDate} loading={loading}
         onSearch={() => search(flightNo, date)} onCancel={flight ? () => setEditing(false) : null} />} />
-    {!flight && <InstallHint />}
     </>
   );
 

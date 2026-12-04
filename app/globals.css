@@ -596,3 +596,12 @@ div.cs-callout { display: flex; flex-direction: column; gap: 8px; }
 .st-bar { display: inline-block; height: 8px; border-radius: 4px; background: #9CC7EE; margin-inline-end: 6px; vertical-align: middle; }
 .st-src { list-style: none; padding: 0; margin: 0; background: #fff; border-radius: 18px; }
 .st-src li { display: flex; justify-content: space-between; padding: 9px 14px; border-bottom: 1px solid #EAF1F7; font-size: 15px; }
+
+.ex-card { gap: 6px; padding-block: 14px; }
+.ex-row { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 12px; border-radius: 16px; border: 1px solid #E3EDF6; background: #F7FBFF; font-family: inherit; color: var(--ink); text-align: start; cursor: pointer; }
+.ex-row:active { transform: scale(.98); }
+.ex-icon { font-size: 22px; flex: none; }
+.ex-main { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.ex-sub { font-size: 13px; font-weight: 700; color: #3B6A8F; }
+.ex-row.late .ex-sub { color: var(--coral-ink); }
+.ex-go { font-size: 18px; color: #8AA0B8; }
