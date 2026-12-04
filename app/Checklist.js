@@ -32,6 +32,7 @@ export default function Checklist({ f, tips = [] }) {
   const tr = useT();
   const key = `kanaf:check:${f.flight}:${String(f.departure?.scheduled || '').slice(0, 10)}`;
   const [done, setDone] = useState({});
+  const [open, setOpen] = useState(false);
   useEffect(() => {
     try { setDone(JSON.parse(localStorage.getItem(key) || '{}')); } catch { setDone({}); }
   }, [key]);
@@ -44,11 +45,14 @@ export default function Checklist({ f, tips = [] }) {
   const count = items.filter((x) => done[x.id]).length;
   return (
     <section className="card check-card">
-      <div className="check-head">
+      <button type="button" className="check-head" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
         <span className="strong" style={{ fontSize: 17 }}><span aria-hidden="true">🎒 </span>{tr('צ׳ק ליסט רגע לפני')}</span>
-        <span className={`badge ${count === items.length ? 'good' : ''}`}>{count}/{items.length}</span>
-      </div>
-      <ul className="check-list">
+        <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <span className={`badge ${count === items.length ? 'good' : ''}`}>{count}/{items.length}</span>
+          <span aria-hidden="true" className={`check-chev${open ? ' open' : ''}`}>⌄</span>
+        </span>
+      </button>
+      {open && <ul className="check-list">
         {items.map((x) => (
           <li key={x.id} className={done[x.id] ? 'done' : ''}>
             <button type="button" className="check-box" role="checkbox" aria-checked={!!done[x.id]} aria-label={x.text} onClick={() => toggle(x.id)}>
@@ -65,7 +69,7 @@ export default function Checklist({ f, tips = [] }) {
             </div>
           </li>
         ))}
-      </ul>
+      </ul>}
     </section>
   );
 }
