@@ -565,3 +565,19 @@ div.cs-callout { display: flex; flex-direction: column; gap: 8px; }
 .board-filters { display: flex; flex-wrap: wrap; gap: 4px; height: 34px; overflow: hidden; }
 .board-filters button { height: 34px; padding: 0 7px; border-radius: 999px; border: 1px solid #C9D8E6; background: #fff; color: var(--ink); font-family: inherit; font-size: 13px; font-weight: 700; white-space: nowrap; cursor: pointer; flex: none; }
 .board-filters button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+.check-card { gap: 8px; }
+.check-head { display: flex; justify-content: space-between; align-items: center; width: 100%; padding: 0; border: none; background: none; font-family: inherit; color: inherit; cursor: pointer; text-align: start; }
+.check-chev { font-size: 20px; line-height: 1; transition: transform .2s; display: inline-block; transform: translateY(-4px); }
+.check-chev.open { transform: rotate(180deg) translateY(-4px); }
+.check-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.check-list li { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; border-top: 1px solid #EAF1F7; }
+.check-list li:first-child { border-top: none; }
+.check-box { width: 24px; height: 24px; flex: none; border-radius: 8px; border: 2px solid #B8CADB; background: #fff; color: #fff; font-weight: 800; font-size: 14px; line-height: 1; cursor: pointer; display: grid; place-items: center; padding: 0; font-family: inherit; }
+.check-list li.done .check-box { background: var(--good); border-color: var(--good); }
+.check-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.check-text { font-size: 15px; font-weight: 700; cursor: pointer; }
+.check-list li.done .check-text { text-decoration: line-through; color: var(--muted); }
+.check-sub { font-size: 13px; color: var(--muted); line-height: 1.45; }
+.check-links { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.check-links a { font-size: 13px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: #EAF4FD; color: var(--ink); text-decoration: none; }

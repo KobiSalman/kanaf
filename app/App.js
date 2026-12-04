@@ -1,5 +1,6 @@
 'use client';
 
+import Checklist from './Checklist';
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { hhmm, localToInstant, todayIn, minutesLabel, agoLabel, toLocal, sameClockAsIsrael, israelHhmm } from '../lib/time';
 import { LeaveHomeCard, PickupCard, CrowdForecast, useCrowd, checkinLoad, levelOf } from './airport';
@@ -959,9 +960,9 @@ function FlightsTab({ f, now, editing, setEditing, search, error, changes, clear
     // כרטיס הטיסה תמיד ראשון, בכל שלב. בשלוש השעות האחרונות גם מד העומס בשדה, כי זה הזמן של התורים
     const S = {
       cancelled: [pass, <CancelledCard key="cx" f={f} now={now} onPick={onPick} />],
-      early: [pass, weather, destTeaser],
-      today: [pass, leavePick, <AmenitiesCard key="am" f={f} compact />, inboundCard, weather, destTeaser],
-      airport: [pass, <BoardingLead key="bl" f={f} depAt={t.depAt} />, leavePick, <AmenitiesCard key="am" f={f} compact />, f.aircraft?.registration || f.rotation ? inboundCard : null, weather, destTeaser],
+      early: [pass, <PrepCard key="am" f={f} />, weather, destTeaser],
+      today: [pass, leavePick, <PrepCard key="am" f={f} />, inboundCard, weather, destTeaser],
+      airport: [pass, <BoardingLead key="bl" f={f} depAt={t.depAt} />, leavePick, <PrepCard key="am" f={f} />, f.aircraft?.registration || f.rotation ? inboundCard : null, weather, destTeaser],
       air: arrivingTLV
         ? [pass, airLead, leavePick, weather]
         : [pass, airLead, weather, destTeaser],
@@ -1078,6 +1079,26 @@ function FlightsTab({ f, now, editing, setEditing, search, error, changes, clear
 function opIata(f) {
   const cs = codeshareInfo(f);
   return cs ? cs.op.iata : airIata(f);
+}
+
+// טיפים להכנה לפי המטוס והחברה (אין מסך, אין שקעים, אוכל בתשלום)
+function prepTips(f, tr) {
+  const A = AIRPORTS[f.departure?.iata], B = AIRPORTS[f.arrival?.iata];
+  const km = A && B ? distanceKm(A[0], A[1], B[0], B[1]) : null;
+  const a = amenitiesFor(opIata(f), f.aircraft?.type || null, { distanceKm: km }) || {};
+  const meal = mealInfo(opIata(f), { distanceKm: km }, tr);
+  const tips = [];
+  if (a.screen === false && !a.stream) tips.push(tr('אין מסך אישי ואין סרטים לטלפון בטיסה הזו: כדאי להוריד סרטים וסדרות מראש'));
+  if (a.power === 'none') tips.push(tr('אין שקעים במטוס: כדאי להטעין את הטלפון ולקחת מטען נייד'));
+  if (meal.kind === 'paid') tips.push(tr('אין אוכל חינם בטיסה: אפשר לקנות במטוס או להביא מהבית'));
+  return tips;
+}
+
+// מהארץ: הצ'ק ליסט המלא. בטיסה חזרה: רק הטיפים של הטיסה, כמו קודם
+function PrepCard({ f }) {
+  const tr = useT();
+  if (f.departure?.iata === 'TLV') return <Checklist f={f} tips={prepTips(f, tr)} />;
+  return <AmenitiesCard f={f} compact />;
 }
 
 function AmenitiesCard({ f, compact = false }) {
