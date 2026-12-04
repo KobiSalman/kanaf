@@ -1035,5 +1035,7 @@
  "הלוח של נתב״ג מתפרסם כ-3 ימים לפני הטיסה. השעה כאן לפי הטיסות האחרונות של {flight}, והפרטים המלאים (טרמינל, עיכובים, מזג אוויר) יופיעו כאן בהמשך.": "Ben Gurion's board is published about 3 days before the flight. The time here is based on recent {flight} flights; full details (terminal, delays, weather) will appear here later.",
  "מקורות ({n})": "Sources ({n})",
  "טיסה משותפת · עוד {n} מספרי טיסה": "Codeshare · {n} more flight numbers",
- "טיסה משותפת · בפועל טסים ב{airline}": "Codeshare · operated by {airline}"
+ "טיסה משותפת · בפועל טסים ב{airline}": "Codeshare · operated by {airline}",
+ "הטיסה שלי": "My flight",
+ "חפש טיסה בלשונית \"הטיסה שלי\" כדי לראות כאן נתונים חיים.": "Search for a flight in the \"My flight\" tab to see live data here."
 }
