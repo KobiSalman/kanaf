@@ -581,3 +581,18 @@ div.cs-callout { display: flex; flex-direction: column; gap: 8px; }
 .check-sub { font-size: 13px; color: var(--muted); line-height: 1.45; }
 .check-links { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
 .check-links a { font-size: 13px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: #EAF4FD; color: var(--ink); text-decoration: none; }
+
+.stats { max-width: 520px; margin: 0 auto; padding: 24px 18px 60px; font-family: inherit; color: var(--ink); }
+.stats h1 { font-size: 26px; font-weight: 800; }
+.stats h2 { font-size: 17px; font-weight: 800; margin: 22px 0 8px; }
+.st-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+.st-tiles div { background: #fff; border-radius: 18px; padding: 12px 14px; display: flex; flex-direction: column; box-shadow: 0 2px 8px rgba(15,42,74,.06); }
+.st-tiles span { font-size: 13px; color: var(--muted); font-weight: 600; }
+.st-tiles b { font-size: 28px; font-weight: 800; }
+.st-tiles em { font-style: normal; font-size: 12px; color: var(--muted); }
+.st-table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 18px; overflow: hidden; font-size: 14px; }
+.st-table th, .st-table td { padding: 8px 10px; text-align: start; border-bottom: 1px solid #EAF1F7; }
+.st-table th { font-size: 12px; color: var(--muted); }
+.st-bar { display: inline-block; height: 8px; border-radius: 4px; background: #9CC7EE; margin-inline-end: 6px; vertical-align: middle; }
+.st-src { list-style: none; padding: 0; margin: 0; background: #fff; border-radius: 18px; }
+.st-src li { display: flex; justify-content: space-between; padding: 9px 14px; border-bottom: 1px solid #EAF1F7; font-size: 15px; }

@@ -67,7 +67,8 @@ export function literals(src) {
 }
 
 export function codeStrings() {
-  const files = [...walk('app'), ...walk('lib'), 'middleware.js'];
+  // app/stats: עמוד נתונים לצוות, בעברית בלבד
+  const files = [...walk('app').filter((f) => !f.startsWith('app/stats/')), ...walk('lib'), 'middleware.js'];
   const keys = new Map(), problems = [];
   for (const f of files) {
     if (SKIP_FILES.has(f)) continue;

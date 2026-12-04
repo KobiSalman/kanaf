@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { Analytics } from '@vercel/analytics/next';
+import { trackVisit } from '../lib/track';
 
 // מכשירים של צוות כנף לא נספרים בסטטיסטיקה.
 // פותחים פעם אחת kanafly.com/?me=1 בכל מכשיר (ובכל דפדפן). ?me=0 מחזיר לספירה.
@@ -17,6 +18,7 @@ function isMe() {
 export default function KanafAnalytics() {
   // אישור קצר על המסך, כדי לדעת שזה עבד (רק בעברית: זה מסך לצוות)
   const [note, setNote] = useState('');
+  useEffect(() => { trackVisit(); }, []);
   useEffect(() => {
     const q = new URLSearchParams(location.search).get('me');
     if (q !== '1' && q !== '0') return;

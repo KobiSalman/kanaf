@@ -1,4 +1,5 @@
 'use client';
+import { trackFlight } from '../lib/track';
 
 import Checklist from './Checklist';
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -1679,6 +1680,7 @@ export default function App() {
   useEffect(() => { setSim(simParams()); }, []);
   const [pkg, setPkg] = useState(null);
   useEffect(() => { setPkg(loadPackage()); }, []);
+  useEffect(() => { if (view?.flight) trackFlight(`${view.flight}:${view.date || ''}`); }, [view?.flight, view?.date]);
   useEffect(() => {
     if (!view?.departure || view.liveOnly) return;
     const t = times(view);
