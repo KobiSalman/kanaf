@@ -56,7 +56,7 @@ export default function StatsView() {
         <ul className="st-src">{srcList.map(([k, v]) => <li key={k}><span dir="auto">{k}</span><b>{v}</b></li>)}</ul>
       ) : <p className="muted small">עוד אין נתונים.</p>}
       <h2>היסטוריית עיכובים</h2>
-      <p className="small">נשמרו נתונים על <b>{data.histFlights || 0}</b> מספרי טיסה שונים (מתחיל מ-4.12, מתעדכן כל חצי שעה).</p>
+      <p className="small">נשמרו <b>{data.histFlights || 0}</b> טיסות ב-14 הימים האחרונים (מתחיל מ-4.12, מתעדכן כל חצי שעה).</p>
       <p className="muted small" style={{ marginTop: 16 }}>הספירה התחילה ב-4.12. "חוזרים" = מבקרים שהיו באתר ביום קודם. לסטורי, הוסיפו לקישור ?utm_source=story כדי שיופיע כאן בנפרד.</p>
     </main>
   );
