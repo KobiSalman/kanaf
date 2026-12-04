@@ -62,3 +62,24 @@ describe('tickerItems', () => {
     expect(tickerItems(rows, NOW2).map((i) => `${i.kind}:${i.flight}`)).toEqual(['landed:W62301', 'departed:LY315', 'delayed:U22084', 'cancelled:6H41']);
   });
 });
+
+import { exampleFlights } from '../lib/airportStatus';
+describe('exampleFlights', () => {
+  const now = Date.parse('2026-12-04T10:00:00Z'); // 12:00 בישראל
+  const row = (o) => ({ dir: 'D', op: 'LY', no: '1', loc: 'LHR', city: 'לונדון', cityEn: 'LONDON', st: 'ON TIME', stol: '2026-12-04T13:00', ptol: '2026-12-04T13:00', ...o });
+  it('picks one in the air, one delayed and one landing soon', () => {
+    const rows = [
+      row({ no: '315', st: 'DEPARTED', stol: '2026-12-04T11:30', ptol: '2026-12-04T11:30' }),
+      row({ op: 'W6', no: '2328', loc: 'BUD', st: 'DELAYED', stol: '2026-12-04T13:00', ptol: '2026-12-04T13:45' }),
+      row({ dir: 'A', op: 'A3', no: '928', loc: 'ATH', stol: '2026-12-04T12:50', ptol: '2026-12-04T12:50' })
+    ];
+    const ex = exampleFlights(rows, now);
+    expect(ex.map((e) => e.kind)).toEqual(['air', 'late', 'soon']);
+    expect(ex[1]).toMatchObject({ flight: 'W62328', late: 45 });
+  });
+  it('fills with the next departure and skips cancelled', () => {
+    const ex = exampleFlights([row({ st: 'CANCELED' }), row({ no: '7', stol: '2026-12-04T14:00', ptol: '2026-12-04T14:00' })], now);
+    expect(ex).toHaveLength(1);
+    expect(ex[0]).toMatchObject({ kind: 'next', flight: 'LY7' });
+  });
+});

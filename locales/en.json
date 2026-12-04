@@ -1014,5 +1014,10 @@
  "מתאם לשקע חשמל": "Plug adapter",
  "קצת מזומן ב{currency}": "Some cash in {currency}",
  "לתחבורה ולטיפים, למקרה שלא מקבלים כרטיס.": "For transport and tips, in case cards aren't accepted.",
- "צ׳ק ליסט רגע לפני": "Last-minute checklist"
+ "צ׳ק ליסט רגע לפני": "Last-minute checklist",
+ "בשמיים עכשיו": "In the air now",
+ "מתעכבת ב-{n} דק׳": "Delayed {n} min",
+ "נוחתת ב-{time}": "Landing at {time}",
+ "ממריאה ב-{time}": "Departs at {time}",
+ "אין לכם טיסה עכשיו? תציצו בטיסה אמיתית": "No flight right now? Peek at a real one"
 }
