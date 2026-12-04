@@ -271,7 +271,7 @@ function NearbyTab({ now }) {
 
   return (
     <>
-      <header className="hero short" style={{ background: skyTheme('Asia/Jerusalem', Date.now()).bg, color: skyTheme('Asia/Jerusalem', Date.now()).ink }}>
+      <header className="hero short mini" style={{ background: skyTheme('Asia/Jerusalem', Date.now()).bg, color: skyTheme('Asia/Jerusalem', Date.now()).ink }}>
         <Sky theme={skyTheme('Asia/Jerusalem', Date.now())} />
         <span className="pill">{where ? tr.raw(where.label) : tr('מאתר מיקום…')} ✦</span>
         <h1>{tr('מה טס מעליי?')}</h1>
@@ -397,7 +397,7 @@ function StatusTab({ now, onOpen }) {
 
   return (
     <>
-      <header className="hero short" style={{ background: theme.bg, color: theme.ink }}>
+      <header className="hero short mini" style={{ background: theme.bg, color: theme.ink }}>
         <Sky theme={theme} />
         <span className="pill">{sum ? agoLabel(now - Date.parse(sum.at), tr) : tr('עודכן {date}', { date: heDate(AIRLINE_STATUS.updatedAt, tr) })} <span className="st-live" aria-hidden="true" /></span>
         <h1>{tr('מצב השדה')}</h1>
@@ -485,13 +485,13 @@ function StatusTab({ now, onOpen }) {
           </Group>
         </section>
 
-        <section className="card">
-          <h2>{tr('מקורות')}</h2>
+        <details className="card src-card">
+          <summary><span className="strong">{tr('מקורות ({n})', { n: AIRLINE_STATUS.sources.length })}</span><span aria-hidden="true" className="check-chev">⌄</span></summary>
           {AIRLINE_STATUS.sources.map((s) => (
             <a key={s.url} href={s.url} target="_blank" rel="noopener noreferrer" style={{ fontSize: 14, color: 'var(--coral-ink)' }}>{tr.raw(s.title)} ({heDate(s.date, tr)})</a>
           ))}
           <span className="small muted">{tr('ביטולים, עיכובים ועומס מהלוח הרשמי של נתב״ג. מצב חברות התעופה מתעדכן כל שבוע.')} {tr('האיחור נמדד מהשעה המתוכננת ועד ההמראה בפועל, כולל הנסיעה מהשער למסלול.')} {tr('המצב משתנה מהר. לפני הטיסה תמיד כדאי לבדוק גם באתר של חברת התעופה.')}</span>
-        </section>
+        </details>
       </div>
     </>
   );
@@ -584,7 +584,19 @@ function BoardTab({ now, onOpen }) {
   }, [dir, query, ahead, tr]);
 
   const theme = skyTheme('Asia/Jerusalem', now);
-  const allRows = data?.rows || [];
+  // אותה טיסה בשיתוף קוד (אותה שעה, אותו יעד, אותו כיוון): שורה אחת, עם המספר הנמוך כמפעיל ו"+N" לשאר
+  const allRows = (() => {
+    const out = [], byKey = new Map();
+    const num = (r) => parseInt(String(r.no ?? r.fn).replace(/\D/g, ''), 10) || 9999;
+    for (const r of data?.rows || []) {
+      const k = `${r.dir}|${r.ptol}|${r.loc || r.city}`;
+      const g = byKey.get(k);
+      if (!g) { const row = { ...r, also: 0 }; byKey.set(k, row); out.push(row); continue; }
+      g.also += 1;
+      if (num(r) < num(g)) Object.assign(g, { ...r, also: g.also });
+    }
+    return out;
+  })();
   const rows = allRows.filter((r) => filter === 'all'
     || (filter === 'late' && (r.ptol > r.stol || r.st === 'DELAYED'))
     || (filter === 'soon' && r.t >= now && r.t <= now + 2 * 3600000)
@@ -593,7 +605,7 @@ function BoardTab({ now, onOpen }) {
   const FILTERS = [['all', tr('הכל')], ['late', tr('מעוכבות')], ['soon', tr('השעתיים הקרובות')], ['t3', tr('טרמינל {n}', { n: 3 })], ['t1', tr('טרמינל {n}', { n: 1 })]];
   return (
     <>
-      <header className="hero short" style={{ background: theme.bg, color: theme.ink }}>
+      <header className="hero short mini" style={{ background: theme.bg, color: theme.ink }}>
         <Sky theme={theme} flyer />
         <span className="pill">{tr('לוח נתב״ג חי')} ✦</span>
         <h1>{dir === 'D' ? tr('המראות') : tr('נחיתות')}</h1>
@@ -607,7 +619,6 @@ function BoardTab({ now, onOpen }) {
                 background: dir === k ? 'var(--ink)' : '#fff', color: dir === k ? '#fff' : 'var(--ink)' }}>{label}</button>
           ))}
         </div>
-        {dir === 'D' && !query && <CrowdForecast now={now} />}
         <div className="field">
           <label htmlFor="boardSearch">{tr('חיפוש לפי עיר, מדינה, חברה או מספר טיסה')}</label>
           <input id="boardSearch" value={q} onChange={(e) => setQ(e.target.value)} placeholder={tr('לדוגמה: אתונה, וויז, LY315')} />
@@ -646,7 +657,7 @@ function BoardTab({ now, onOpen }) {
                     <AirlineLogo iata={r.op} name={r.opName} size={24} />
                     <span style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
                       <span className="strong" style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{r.city}</span>
-                      <span className="muted small">{r.op}{r.no ?? r.fn} · {r.opName}{r.term ? ` · ${tr('טרמינל {n}', { n: r.term })}` : ''}</span>
+                      <span className="muted small">{r.op}{r.no ?? r.fn}{r.also ? ` +${r.also}` : ''} · {r.opName}{r.term ? ` · ${tr('טרמינל {n}', { n: r.term })}` : ''}</span>
                     </span>
                   </span>
                   {/CANCEL/.test(r.st)
@@ -973,7 +984,11 @@ function FlightsTab({ f, now, editing, setEditing, search, error, changes, clear
                     </div>
                     {f.departure.checkin && <span className="strong" style={{ fontSize: 14, marginTop: -6 }}>{tr('דלפקי צ׳ק-אין: {desks}', { desks: f.departure.checkin })}{f.departure.checkinZone ? ` · ${tr('אזור {zone}', { zone: f.departure.checkinZone })}` : ''}</span>}
                     {csLine && cs && (
-                      <div className="cs-callout">
+                      <details className="cs-callout">
+                        <summary>
+                          <span>{cs.op.own ? tr('טיסה משותפת · עוד {n} מספרי טיסה', { n: cs.others.length }) : tr('טיסה משותפת · בפועל טסים ב{airline}', { airline: opName })}</span>
+                          <span aria-hidden="true" className="check-chev">⌄</span>
+                        </summary>
                         <div className="cs-logos">
                           {[cs.op, ...cs.others].map((x, i) => (
                             <span key={x.flight} className={`cs-logo${i === 0 ? ' op' : ''}`}>
@@ -984,7 +999,7 @@ function FlightsTab({ f, now, editing, setEditing, search, error, changes, clear
                         </div>
                         <span>{csLine}{cs.certain ? '' : ` (${tr('ככל הנראה')})`}</span>
                         <span className="cs-note">{tr('תנאי כבודה ושינויים בכרטיס נקבעים בדרך כלל לפי החברה שממנה קניתם. כדאי לבדוק מולה.')}</span>
-                      </div>
+                      </details>
                     )}
                     <span className="small muted" style={{ marginTop: -8 }}>{fs.departed ? '' : stamp?.kind === 'delay' ? tr('* שעת עלייה משוערת, כ-40 דק׳ לפני שעת ההמראה המעודכנת (כבר כולל את העיכוב). השעה הקובעת היא זו שבמסכים בשער.') : tr('* שעת עלייה משוערת, כ-40 דק׳ לפני ההמראה. השעה הקובעת היא זו שבכרטיס שלך.')}{(f.departure.estimatedByUs || f.arrival.estimatedByUs) ? ` ${tr('שעת הנחיתה ביעד היא הערכה שלנו לפי המרחק.')}` : ''}</span>
                   </>
@@ -1041,7 +1056,7 @@ function FlightsTab({ f, now, editing, setEditing, search, error, changes, clear
       cancelled: [pass, <CancelledCard key="cx" f={f} now={now} onPick={onPick} />],
       early: [pass, <CalendarCard key="cal" f={f} t={t} />, <PrepCard key="am" f={f} />, weather, destTeaser],
       today: [pass, leavePick, <PrepCard key="am" f={f} />, inboundCard, weather, destTeaser],
-      airport: [pass, <BoardingLead key="bl" f={f} depAt={t.depAt} />, leavePick, <PrepCard key="am" f={f} />, f.aircraft?.registration || f.rotation ? inboundCard : null, weather, destTeaser],
+      airport: [pass, leavePick, <PrepCard key="am" f={f} />, f.aircraft?.registration || f.rotation ? inboundCard : null, weather, destTeaser],
       air: arrivingTLV
         ? [pass, airLead, leavePick, weather]
         : [pass, airLead, weather, destTeaser],

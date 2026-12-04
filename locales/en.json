@@ -1032,5 +1032,8 @@
  "טיסה עתידית": "Upcoming flight",
  "{flight} ל{city}": "{flight} to {city}",
  "בדרך כלל ממריאה ב-{time}": "usually departs at {time}",
- "הלוח של נתב״ג מתפרסם כ-3 ימים לפני הטיסה. השעה כאן לפי הטיסות האחרונות של {flight}, והפרטים המלאים (טרמינל, עיכובים, מזג אוויר) יופיעו כאן בהמשך.": "Ben Gurion's board is published about 3 days before the flight. The time here is based on recent {flight} flights; full details (terminal, delays, weather) will appear here later."
+ "הלוח של נתב״ג מתפרסם כ-3 ימים לפני הטיסה. השעה כאן לפי הטיסות האחרונות של {flight}, והפרטים המלאים (טרמינל, עיכובים, מזג אוויר) יופיעו כאן בהמשך.": "Ben Gurion's board is published about 3 days before the flight. The time here is based on recent {flight} flights; full details (terminal, delays, weather) will appear here later.",
+ "מקורות ({n})": "Sources ({n})",
+ "טיסה משותפת · עוד {n} מספרי טיסה": "Codeshare · {n} more flight numbers",
+ "טיסה משותפת · בפועל טסים ב{airline}": "Codeshare · operated by {airline}"
 }

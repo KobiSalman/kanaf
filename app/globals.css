@@ -278,7 +278,7 @@ button:disabled { opacity: 0.6; cursor: default; }
 /* שיתוף קוד בתוך כרטיס הטיסה: מודגש */
 .cs-callout { display: block; margin-top: -4px; padding: 10px 12px; border-radius: 14px; background: #FFE9E1; border: 2px solid #FFB79E; color: #7A2E14; font-size: 14px; font-weight: 600; line-height: 1.55; text-align: start; }
 .cs-callout b { font-weight: 800; color: #5A1E08; }
-div.cs-callout { display: flex; flex-direction: column; gap: 8px; }
+div.cs-callout, details.cs-callout { display: flex; flex-direction: column; gap: 8px; }
 .cs-logos { display: flex; flex-wrap: wrap; gap: 6px; }
 .cs-logo { display: inline-flex; align-items: center; gap: 6px; padding: 4px 9px 4px 5px; border-radius: 999px; background: #fff; border: 1px solid #FFCDBB; font-size: 13px; font-weight: 800; color: #5A1E08; }
 .cs-logo.op { border-color: #E8604C; box-shadow: 0 0 0 1px #E8604C inset; }
@@ -615,3 +615,15 @@ div.cs-callout { display: flex; flex-direction: column; gap: 8px; }
 .cal-btns a { flex: 1; display: flex; align-items: center; justify-content: center; text-decoration: none; }
 
 .future-card { gap: 6px; }
+
+.hero.mini { padding: 16px 22px 16px; gap: 4px; border-radius: 0 0 28px 28px; }
+.hero.mini h1 { font-size: 26px; }
+.hero.mini p { font-size: 13px; }
+.hero.mini .pill { font-size: 12px; padding: 4px 12px; }
+.hero.mini .sun, .hero.mini .sky-orb { display: none; }
+.hero.mini .cloud { display: none; }
+details.cs-callout > summary, details.src-card > summary { list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 8px; cursor: pointer; font-weight: 700; }
+details.cs-callout > summary::-webkit-details-marker, details.src-card > summary::-webkit-details-marker { display: none; }
+details[open] > summary .check-chev { transform: rotate(180deg) translateY(-4px); }
+details.cs-callout:not([open]) { gap: 0; }
+details.src-card { gap: 8px; }
