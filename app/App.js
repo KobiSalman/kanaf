@@ -1255,7 +1255,7 @@ function LiveTab({ f, now, onRefresh, loading, liveLoading, goAircraft }) {
     return (
       <>
         <header className="hero short"><h1>{tr('בזמן הטיסה')}</h1></header>
-        <div className="content flat"><div className="card">{tr('חפש טיסה בלשונית "טיסות" כדי לראות כאן נתונים חיים.')}</div></div>
+        <div className="content flat"><div className="card">{tr('חפש טיסה בלשונית "הטיסה שלי" כדי לראות כאן נתונים חיים.')}</div></div>
       </>
     );
   }
@@ -1814,7 +1814,7 @@ export default function App() {
       <p className="small muted" style={{ textAlign: 'center', margin: '20px 0 0' }}><a href={tr.href('/terms')} style={{ color: 'inherit' }}>{tr('תנאי שימוש ופרטיות')}</a> · <a href={tr.href('/accessibility')} style={{ color: 'inherit' }}>{tr('הצהרת נגישות')}</a><br />{tr('המידע ממקורות ציבוריים ואינו רשמי. השימוש בו באחריות המשתמש בלבד.')}</p>
 
       <nav className="nav" aria-label={tr('ניווט ראשי')}>
-        <button type="button" className={tab === 'flights' ? 'active' : ''} onClick={() => setTab('flights')}><span><PlaneIcon flip={tr.dir === 'rtl'} /></span>{tr('טיסות')}</button>
+        <button type="button" className={tab === 'flights' ? 'active' : ''} onClick={() => setTab('flights')}><span><PlaneIcon flip={tr.dir === 'rtl'} /></span>{tr('הטיסה שלי')}</button>
         <button type="button" className={tab === 'live' ? 'active' : ''} onClick={() => setTab('live')}><span><GaugeIcon /></span>{tr('בטיסה')}</button>
         <button type="button" className={tab === 'board' ? 'active' : ''} onClick={() => setTab('board')}><span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M7 9h4M7 13h4M7 17h4M15 9h2M15 13h2M15 17h2" /></svg></span>{tr('לוח')}</button>
         <button type="button" className={tab === 'nearby' ? 'active' : ''} onClick={() => setTab('nearby')}><span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3" /><circle cx="12" cy="12" r="8" /></svg></span>{tr('מעליי')}</button>
