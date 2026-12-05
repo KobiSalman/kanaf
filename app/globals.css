@@ -632,3 +632,8 @@ details.src-card { gap: 8px; }
 .leaflet-tooltip.map-code { background: #0E2A47; color: #fff; border: none; border-radius: 8px; padding: 2px 7px; font: 800 12px Rubik, system-ui; box-shadow: none; }
 .leaflet-tooltip.map-code::before { display: none; }
 .leaflet-container { font-family: Rubik, system-ui; }
+.plane-band { position: relative; margin-top: -84px; height: 84px; padding: 0 14px 12px; display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; background: linear-gradient(to top, rgba(14,42,71,.88), rgba(14,42,71,0)); color: #fff; }
+.plane-tag { display: flex; flex-direction: column; gap: 0; min-width: 0; }
+.plane-more { flex-shrink: 0; padding: 6px 12px; border-radius: 999px; background: rgba(255,255,255,.95); color: var(--coral-ink); font-size: 13px; font-weight: 800; }
+.plane-tag .t { font-size: 20px; text-shadow: 0 1px 4px rgba(0,0,0,.35); font-weight: 800; letter-spacing: .2px; }
+.plane-tag .s { font-size: 12.5px; font-weight: 700; color: #FFC9B8; }

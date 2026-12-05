@@ -1479,7 +1479,7 @@ async function loadPhoto(reg, hex) {
   return { found: false };
 }
 
-function AircraftPhoto({ reg, hex }) {
+function AircraftPhoto({ reg, hex, overlay, fallback = null }) {
   const tr = useT();
   const [photo, setPhoto] = useState(null);
   const [failed, setFailed] = useState(false);
@@ -1491,9 +1491,11 @@ function AircraftPhoto({ reg, hex }) {
     return () => { stop = true; };
   }, [reg, hex]);
   if (reg && !photo) return <section className="card" style={{ minHeight: 160, justifyContent: 'center' }}><PlaneLoader text={tr('מחפש תמונה של המטוס…')} /></section>;
-  if (!reg || !photo?.found || failed) return null;
+  if (!reg || !photo?.found || failed) return fallback;
+  const Fig = overlay?.onClick ? 'button' : 'figure';
   return (
-    <figure className="card" style={{ margin: 0, padding: 0, overflow: 'hidden', gap: 0 }}>
+    <Fig {...(overlay?.onClick ? { type: 'button', onClick: overlay.onClick } : {})} className="card plane-photo" style={{ margin: 0, padding: 0, overflow: 'hidden', gap: 0, border: 'none', textAlign: 'start', cursor: overlay?.onClick ? 'pointer' : 'default', color: 'inherit', font: 'inherit', position: 'relative' }}>
+
       <img
         src={photo.src}
         alt={photo.photographer ? tr('המטוס {reg}, צילום: {by}', { reg, by: photo.photographer }) : tr('המטוס {reg}', { reg })}
@@ -1502,37 +1504,32 @@ function AircraftPhoto({ reg, hex }) {
         onError={() => setFailed(true)}
         style={{ width: '100%', height: 'auto', display: 'block', aspectRatio: photo.width && photo.height ? `${photo.width} / ${photo.height}` : '3 / 2', objectFit: 'cover', background: '#DCEFFB' }}
       />
+      {overlay && (
+        <div className="plane-band">
+          <div className="plane-tag">
+            <span className="t">{overlay.title}</span>
+            {overlay.sub && <span className="s">{overlay.sub}</span>}
+          </div>
+          {overlay.more && <span className="plane-more">{overlay.more}</span>}
+        </div>
+      )}
       <figcaption style={{ padding: '10px 14px', fontSize: 12, color: 'var(--muted)', display: 'flex', justifyContent: 'space-between', gap: 8 }}>
-        <span>{tr('המטוס האמיתי, {reg}', { reg })}</span>
-        {photo.link
+        {!overlay && <span>{tr('המטוס האמיתי, {reg}', { reg })}</span>}
+        {photo.link && !overlay?.onClick
           ? <a href={photo.link} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--coral-ink)' }}>© {photo.photographer || tr('צלם')} / Planespotters.net</a>
           : <span>© {photo.photographer || tr('צלם')} / Planespotters.net</span>}
       </figcaption>
-    </figure>
+    </Fig>
   );
 }
 
 // המטוס ישירות בלשונית "בטיסה": תמונה, דגם ונתונים, בלי לעבור לעמוד אחר
 function AircraftInline({ f, goAircraft }) {
   const tr = useT();
-  const info = getTypeInfo(f.aircraft.type, tr);
+  const title = aircraftName(f.aircraft.type, tr);
   return (
-    <>
-      <AircraftPhoto reg={f.aircraft.registration} hex={f.aircraft.hex} />
-      <section className="card peach" style={{ border: 'none' }}>
-        <span style={{ fontSize: 13, color: '#6B3A2A' }}>{tr('אתה טס ב-')}</span>
-        <span style={{ fontSize: 20, fontWeight: 800 }}>{aircraftName(f.aircraft.type, tr)}{f.aircraft.registration ? ` · ${f.aircraft.registration}` : ''}</span>
-        {info && (
-          <div className="tiles three" style={{ marginTop: 4 }}>
-            <div className="tile"><span className="label">{tr('אורך')}</span><span className="value" style={{ fontSize: 17 }}>{tr('{n} מ׳', { n: info.lengthM })}</span></div>
-            <div className="tile"><span className="label">{tr('מוטת כנפיים')}</span><span className="value" style={{ fontSize: 17 }}>{tr('{n} מ׳', { n: info.spanM })}</span></div>
-            <div className="tile"><span className="label">{tr('טיסה ראשונה')}</span><span className="value" style={{ fontSize: 17 }}>{info.firstFlight}</span></div>
-          </div>
-        )}
-        {info?.fact && <span style={{ fontSize: 14, lineHeight: 1.55 }}><b>{tr('✦ הידעת?')}</b> {info.fact}</span>}
-        <button type="button" onClick={goAircraft} style={{ border: 'none', background: 'none', padding: 0, textAlign: 'start', cursor: 'pointer', fontSize: 14, fontWeight: 700, color: 'var(--coral-ink)', fontFamily: 'inherit' }}>{tr('תרשים מושבים ועוד על המטוס')} {GO[tr.dir]}</button>
-      </section>
-    </>
+    <AircraftPhoto reg={f.aircraft.registration} hex={f.aircraft.hex} overlay={{ title, sub: f.aircraft.registration, more: `${tr('תרשים מושבים')} ${GO[tr.dir]}`, onClick: goAircraft }}
+      fallback={<PlaneCard f={f} fs={{ departed: true }} goAircraft={goAircraft} />} />
   );
 }
 
