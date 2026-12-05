@@ -3,7 +3,7 @@ import { trackFlight } from '../lib/track';
 
 import Checklist from './Checklist';
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { hhmm, localToInstant, todayIn, minutesLabel, agoLabel, toLocal, sameClockAsIsrael, israelHhmm } from '../lib/time';
+import { hhmm, localToInstant, todayIn, minutesLabel, delayLabel, agoLabel, toLocal, sameClockAsIsrael, israelHhmm } from '../lib/time';
 import { LeaveHomeCard, PickupCard, CrowdForecast, useCrowd, checkinLoad, levelOf } from './airport';
 import { airlineChanges } from '../lib/airportStatus';
 import { BrandBar } from './Logo';
@@ -139,7 +139,7 @@ function RotationCard({ r, live }) {
   const est = hhmm(r.estimated);
   const late = r.expectedDelayMin > 0;
   const verdict = r.status === 'cancelled' ? tr('הטיסה שמביאה את המטוס בוטלה')
-    : late ? tr('ההמראה עלולה להתעכב בכ-{time}', { time: minutesLabel(r.expectedDelayMin, tr) })
+    : late ? tr('ההמראה עלולה להתעכב בכ-{time}', { time: delayLabel(r.expectedDelayMin, tr) })
       : tr('הטיסה צפויה לצאת בזמן');
   const line = r.status === 'cancelled' ? tr('ייתכן שחברת התעופה תביא מטוס אחר.')
     : r.status === 'landed' ? tr('המטוס שלך כבר נחת מ{city} ב-{time}', { city, time: est })
@@ -182,7 +182,7 @@ function InboundCard({ f, inbound, now }) {
     const depAt = localToInstant(f.departure.estimated || f.departure.scheduled, f.departure.timezone);
     const readyAt = Date.parse(inbound.checkedAt) + (inbound.etaMin + 45) * 60000;
     const late = depAt ? Math.round((readyAt - depAt) / 60000) : null;
-    if (late != null && late > 5) { tone = 'bad'; extra = tr('ההמראה שלך עלולה להתעכב בכ-{time}', { time: minutesLabel(late, tr) }); }
+    if (late != null && late > 5) { tone = 'bad'; extra = tr('ההמראה שלך עלולה להתעכב בכ-{time}', { time: delayLabel(late, tr) }); }
     else if (late != null) { tone = 'good'; extra = tr('יש מספיק זמן להכנה בין הטיסות'); }
   } else if (s === 'flying_elsewhere') {
     title = tr('המטוס טס עכשיו לכיוון אחר');
@@ -805,7 +805,7 @@ function ExampleFlights({ onPick }) {
   if (!items?.length) return null;
   const label = (i) => ({
     air: tr('בשמיים עכשיו'),
-    late: tr('מתעכבת ב-{n} דק׳', { n: i.late }),
+    late: i.late < 60 ? tr('מתעכבת ב-{n} דק׳', { n: i.late }) : tr('מתעכבת ב{time}', { time: delayLabel(i.late, tr) }),
     soon: tr('נוחתת ב-{time}', { time: i.time }),
     next: tr('ממריאה ב-{time}', { time: i.time })
   }[i.kind]);

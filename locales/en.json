@@ -1037,5 +1037,10 @@
  "טיסה משותפת · עוד {n} מספרי טיסה": "Codeshare · {n} more flight numbers",
  "טיסה משותפת · בפועל טסים ב{airline}": "Codeshare · operated by {airline}",
  "הטיסה שלי": "My flight",
- "חפש טיסה בלשונית \"הטיסה שלי\" כדי לראות כאן נתונים חיים.": "Search for a flight in the \"My flight\" tab to see live data here."
+ "חפש טיסה בלשונית \"הטיסה שלי\" כדי לראות כאן נתונים חיים.": "Search for a flight in the \"My flight\" tab to see live data here.",
+ "{h} שעות": "{h} hours",
+ "שעה ו-{m} דק׳": "1 h {m} min",
+ "שעתיים ו-{m} דק׳": "2 h {m} min",
+ "{h} שעות ו-{m} דק׳": "{h} h {m} min",
+ "מתעכבת ב{time}": "Delayed {time}"
 }
