@@ -15,6 +15,7 @@ import { amenitiesFor } from '../lib/amenities';
 import { flightStage, boardingAt } from '../lib/stageLogic';
 import { mealInfo, mealLabel } from '../lib/mealLogic';
 import { DestinationTeaser, DestinationTab } from './Destination';
+import { GlobeCard, ExploreTab, CountryTab } from './Explore';
 import { LandingWeather } from './Weather';
 import { CancelledCard, AltIcon } from './Cancelled';
 import Ticker from './Ticker';
@@ -875,7 +876,7 @@ function FutureFlight({ fu }) {
   );
 }
 
-function FlightsTab({ f, now, editing, setEditing, search, error, changes, clearChanges, goAircraft, goDest, inbound, rotLive, goStatus, goLive, loading, liveLoading, loadingNo, onPick, future }) {
+function FlightsTab({ f, now, editing, setEditing, search, error, changes, clearChanges, goAircraft, goDest, inbound, rotLive, goStatus, goLive, goExplore, loading, liveLoading, loadingNo, onPick, future }) {
   const tr = useT();
   const hasFlight = !!f;
   const st = hasFlight ? statusOf(f, tr) : null;
@@ -1110,6 +1111,7 @@ function FlightsTab({ f, now, editing, setEditing, search, error, changes, clear
         {loading && !editing && <section className="card big"><PlaneLoader text={!hasFlight && loadingNo ? tr('טוען את טיסה {flight}…', { flight: loadingNo }) : tr('טוען את הטיסה…')} /></section>}
         {(editing || (!hasFlight && !loading)) && search}
         {!hasFlight && !loading && !editing && future && <FutureFlight fu={future} />}
+        {!hasFlight && !loading && !editing && <GlobeCard onOpen={goExplore} />}
         {!hasFlight && !loading && !editing && !future && <ExampleFlights onPick={onPick} />}
         {!hasFlight && !loading && <InstallHint />}
         {error && <div className="error" role="alert">{error}</div>}
@@ -1614,6 +1616,7 @@ export default function App() {
   const [loading, setLoading] = useState(false);
   const [editing, setEditing] = useState(false);
   const [tab, setTab] = useState('flights');
+  const [country, setCountry] = useState(null);
   // כל מעבר בין מסכים, וכל טיסה חדשה שנפתחת, מתחילים מראש העמוד
   useEffect(() => { window.scrollTo(0, 0); }, [tab, flight?.flight, flight?.date]);
   // פרטים שמצורפים אוטומטית ל"דווח על בעיה"
@@ -1832,13 +1835,15 @@ export default function App() {
     <main className="app">
       <BrandBar />
       {!offlineMode && <Ticker onOpen={(no, d) => { setFlightNo(no); setDate(d); setEditing(false); setTab('flights'); window.scrollTo?.(0, 0); search(no, d); }} />}
-      {!offlineMode && tab === 'flights' && <FlightsTab f={view} future={future} now={now} editing={editing} setEditing={setEditing} search={searchCard} error={error} changes={changes} clearChanges={() => setChanges(null)} goAircraft={() => setTab('aircraft')} goDest={() => setTab('dest')} inbound={inbound} rotLive={rotLive} goStatus={() => setTab('status')} goLive={() => setTab('live')} loading={loading} liveLoading={liveLoading} loadingNo={flightNo} onPick={(no, d) => { setFlightNo(no); setDate(d); setEditing(false); window.scrollTo?.(0, 0); search(no, d); }} />}
+      {!offlineMode && tab === 'flights' && <FlightsTab f={view} future={future} now={now} editing={editing} setEditing={setEditing} search={searchCard} error={error} changes={changes} clearChanges={() => setChanges(null)} goAircraft={() => setTab('aircraft')} goDest={() => setTab('dest')} inbound={inbound} rotLive={rotLive} goStatus={() => setTab('status')} goLive={() => setTab('live')} goExplore={() => { setTab('explore'); window.scrollTo?.(0, 0); }} loading={loading} liveLoading={liveLoading} loadingNo={flightNo} onPick={(no, d) => { setFlightNo(no); setDate(d); setEditing(false); window.scrollTo?.(0, 0); search(no, d); }} />}
       {offlineMode && (tab === 'live' || tab === 'flights') && <OfflineFlight pkg={pkg} now={now} online={online} />}
       {!offlineMode && tab === 'live' && <LiveTab f={view} now={now} liveLoading={liveLoading} loading={loading} onRefresh={() => search(flightNo, date)} goAircraft={() => setTab('aircraft')} />}
       {tab === 'nearby' && <NearbyTab now={now} />}
       {tab === 'status' && <StatusTab now={now} onOpen={(no, d) => { setFlightNo(no); setDate(d); setEditing(false); setTab('flights'); search(no, d); }} />}
       {tab === 'board' && <BoardTab now={now} onOpen={(no, d) => { setFlightNo(no); setDate(d); setEditing(false); setTab('flights'); search(no, d); }} />}
       {tab === 'dest' && <DestinationTab f={view} landAt={view?.arrival ? times(view).arrAt : null} back={() => setTab('flights')} />}
+      {tab === 'explore' && <ExploreTab back={() => setTab('flights')} onCountry={(k, iata) => { setCountry({ k, iata }); setTab('country'); window.scrollTo?.(0, 0); }} />}
+      {tab === 'country' && country && <CountryTab key={country.k + country.iata} k={country.k} start={country.iata} back={() => { setTab('explore'); window.scrollTo?.(0, 0); }} />}
       {tab === 'aircraft' && <AircraftTab f={view} back={() => setTab('flights')} inbound={inbound} now={now} />}
 
       <p className="small muted" style={{ textAlign: 'center', margin: '20px 0 0' }}><a href={tr.href('/terms')} style={{ color: 'inherit' }}>{tr('תנאי שימוש ופרטיות')}</a> · <a href={tr.href('/accessibility')} style={{ color: 'inherit' }}>{tr('הצהרת נגישות')}</a><br />{tr('המידע ממקורות ציבוריים ואינו רשמי. השימוש בו באחריות המשתמש בלבד.')}</p>

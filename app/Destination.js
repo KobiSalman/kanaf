@@ -255,7 +255,7 @@ export function DestinationTeaser({ f, onOpen }) {
 }
 
 // ---------- מסך הטיפים: מידע על היעד והמלצות ----------
-export function DestinationTab({ f, back, landAt }) {
+export function DestinationTab({ f, back, landAt, backLabel, children }) {
   const tr = useT();
   const d = destOf(f, tr);
   return (
@@ -269,7 +269,7 @@ export function DestinationTab({ f, back, landAt }) {
             </div>
           )}
           <div className="dest-text">
-            <button type="button" className="pill" onClick={back} style={{ border: 'none', cursor: 'pointer', fontSize: 14, background: 'var(--ground)' }}>{tr.dir === 'rtl' ? '→' : '←'} {tr('לטיסה שלי')}</button>
+            <button type="button" className="pill" onClick={back} style={{ border: 'none', cursor: 'pointer', fontSize: 14, background: 'var(--ground)' }}>{tr.dir === 'rtl' ? '→' : '←'} {backLabel || tr('לטיסה שלי')}</button>
             <h1>{d ? d.city : tr('היעד שלך')}</h1>
             {d?.country && d.country !== d.city && <span className="dest-country">{d.country}</span>}
             <span className="dest-sub">{tr('מה שכדאי לדעת לפני שטסים')}{'\u00A0'}✈️</span>
@@ -278,6 +278,7 @@ export function DestinationTab({ f, back, landAt }) {
         <TravelersArt />
       </header>
       <div className="content flat">
+        {children}
         {d ? <><DestinationSnacks f={f} /><AirportTransport f={f} /><DestinationInfo f={f} /><DestinationRecs f={f} /><DestinationTours f={f} landAt={landAt} /></> : <div className="card">{tr('אין לנו עדיין מידע על היעד הזה.')}</div>}
       </div>
     </>

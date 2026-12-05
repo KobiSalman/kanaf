@@ -89,7 +89,8 @@ export function dataStrings() {
     else if (v && typeof v === 'object') Object.values(v).forEach(visit);
   };
   // tours.json: שמות של סיורים ונקודות מפגש מועתקים כמו שהם באתר המקור, ולא מתורגמים
-  for (const f of readdirSync(join(ROOT, 'data'))) if (f.endsWith('.json') && f !== 'tours.json') visit(JSON.parse(readFileSync(join(ROOT, 'data', f), 'utf8')));
+  // explore.json: שמות מדינות וערים, עם שמות באנגלית וברוסית בתוך הקובץ עצמו
+  for (const f of readdirSync(join(ROOT, 'data'))) if (f.endsWith('.json') && f !== 'tours.json' && f !== 'explore.json') visit(JSON.parse(readFileSync(join(ROOT, 'data', f), 'utf8')));
   return out;
 }
 

@@ -1,0 +1,816 @@
+{
+ "ITALY": {
+  "he": "איטליה",
+  "airports": [
+   {
+    "iata": "FCO",
+    "he": "רומא",
+    "en": "ROME"
+   },
+   {
+    "iata": "MXP",
+    "he": "מילאנו",
+    "en": "MILAN"
+   },
+   {
+    "iata": "PMO",
+    "he": "פאלרמו",
+    "en": "PALERMO"
+   },
+   {
+    "iata": "VCE",
+    "he": "ונציה",
+    "en": "VENICE"
+   },
+   {
+    "iata": "VRN",
+    "he": "ורונה",
+    "en": "VERONA"
+   },
+   {
+    "iata": "CTA",
+    "he": "קטאניה",
+    "en": "CATANIA"
+   },
+   {
+    "iata": "NAP",
+    "he": "נאפולי",
+    "en": "NAPLES"
+   },
+   {
+    "iata": "BGY",
+    "he": "ברגמו",
+    "en": "BERGAMO"
+   },
+   {
+    "iata": "BRI",
+    "he": "בארי",
+    "en": "BARI"
+   }
+  ],
+  "num": "380",
+  "en": "Italy",
+  "ru": "Италия"
+ },
+ "GEORGIA": {
+  "he": "גיאורגיה",
+  "airports": [
+   {
+    "iata": "TBS",
+    "he": "טביליסי",
+    "en": "TBILISI"
+   },
+   {
+    "iata": "BUS",
+    "he": "בטומי",
+    "en": "BATUMI"
+   }
+  ],
+  "num": "268",
+  "en": "Georgia",
+  "ru": "Грузия"
+ },
+ "JAPAN": {
+  "he": "יפן",
+  "airports": [
+   {
+    "iata": "NRT",
+    "he": "טוקיו",
+    "en": "TOKYO"
+   }
+  ],
+  "num": "392",
+  "en": "Japan",
+  "ru": "Япония"
+ },
+ "GREECE": {
+  "he": "יוון",
+  "airports": [
+   {
+    "iata": "ATH",
+    "he": "אתונה",
+    "en": "ATHENS"
+   },
+   {
+    "iata": "SKG",
+    "he": "סלוניקי",
+    "en": "THESSALONIKI"
+   },
+   {
+    "iata": "HER",
+    "he": "הרקליון",
+    "en": "HERAKLION"
+   }
+  ],
+  "num": "300",
+  "en": "Greece",
+  "ru": "Греция"
+ },
+ "UNITED ARAB EMIRATES": {
+  "he": "איחוד האמירויות הערביות",
+  "airports": [
+   {
+    "iata": "AUH",
+    "he": "אבו דאבי",
+    "en": "ABU DHABI"
+   },
+   {
+    "iata": "DXB",
+    "he": "דובאי",
+    "en": "DUBAI"
+   }
+  ],
+  "num": "784",
+  "en": "UAE",
+  "ru": "ОАЭ"
+ },
+ "HUNGARY": {
+  "he": "הונגריה",
+  "airports": [
+   {
+    "iata": "BUD",
+    "he": "בודפשט",
+    "en": "BUDAPEST"
+   }
+  ],
+  "num": "348",
+  "en": "Hungary",
+  "ru": "Венгрия"
+ },
+ "CYPRUS": {
+  "he": "קפריסין",
+  "airports": [
+   {
+    "iata": "LCA",
+    "he": "לרנקה",
+    "en": "LARNACA"
+   },
+   {
+    "iata": "PFO",
+    "he": "פאפוס",
+    "en": "PAPHOS"
+   }
+  ],
+  "num": "196",
+  "en": "Cyprus",
+  "ru": "Кипр"
+ },
+ "RUSSIAN FEDERATION": {
+  "he": "רוסיה",
+  "airports": [
+   {
+    "iata": "ZIA",
+    "he": "מוסקבה",
+    "en": "MOSCOW"
+   },
+   {
+    "iata": "KRR",
+    "he": "קראסנודר",
+    "en": "KRASNODAR"
+   },
+   {
+    "iata": "AER",
+    "he": "סוצ'י",
+    "en": "SOCHI"
+   },
+   {
+    "iata": "MRV",
+    "he": "מינראל וודי",
+    "en": "MINERALNYE VODY"
+   }
+  ],
+  "num": "643",
+  "en": "Russia",
+  "ru": "Россия"
+ },
+ "MOLDOVA": {
+  "he": "מולדובה",
+  "airports": [
+   {
+    "iata": "RMO",
+    "he": "קישינב",
+    "en": "CHISINAU"
+   }
+  ],
+  "num": "498",
+  "en": "Moldova",
+  "ru": "Молдова"
+ },
+ "UNITED KINGDOM": {
+  "he": "בריטניה",
+  "airports": [
+   {
+    "iata": "LHR",
+    "he": "לונדון",
+    "en": "LONDON"
+   },
+   {
+    "iata": "LTN",
+    "he": "לונדון לוטון",
+    "en": "LONDON LUTON"
+   },
+   {
+    "iata": "LGW",
+    "he": "לונדון",
+    "en": "LONDON"
+   },
+   {
+    "iata": "STN",
+    "he": "לונדון",
+    "en": "STANSTED"
+   }
+  ],
+  "num": "826",
+  "en": "United Kingdom",
+  "ru": "Великобритания"
+ },
+ "THAILAND": {
+  "he": "תאילנד",
+  "airports": [
+   {
+    "iata": "BKK",
+    "he": "בנגקוק",
+    "en": "BANGKOK"
+   },
+   {
+    "iata": "HKT",
+    "he": "פוקט",
+    "en": "PHUKET"
+   }
+  ],
+  "num": "764",
+  "en": "Thailand",
+  "ru": "Таиланд"
+ },
+ "BULGARIA": {
+  "he": "בולגריה",
+  "airports": [
+   {
+    "iata": "SOF",
+    "he": "סופיה",
+    "en": "SOFIA"
+   }
+  ],
+  "num": "100",
+  "en": "Bulgaria",
+  "ru": "Болгария"
+ },
+ "SLOVAKIA": {
+  "he": "סלובקיה",
+  "airports": [
+   {
+    "iata": "BTS",
+    "he": "ברטיסלבה",
+    "en": "BRATISLAVA"
+   }
+  ],
+  "num": "703",
+  "en": "Slovakia",
+  "ru": "Словакия"
+ },
+ "UNITED STATES": {
+  "he": "ארצות הברית",
+  "airports": [
+   {
+    "iata": "JFK",
+    "he": "ניו יורק",
+    "en": "NEW YORK"
+   },
+   {
+    "iata": "EWR",
+    "he": "ניוארק",
+    "en": "NEWARK"
+   },
+   {
+    "iata": "LAX",
+    "he": "לוס אנג'לס",
+    "en": "LOS ANGELES"
+   },
+   {
+    "iata": "MIA",
+    "he": "מיאמי",
+    "en": "MIAMI"
+   },
+   {
+    "iata": "ORD",
+    "he": "שיקאגו",
+    "en": "CHICAGO"
+   },
+   {
+    "iata": "BOS",
+    "he": "בוסטון",
+    "en": "BOSTON"
+   },
+   {
+    "iata": "SFO",
+    "he": "סן פרנסיסקו",
+    "en": "SAN FRANCISCO"
+   },
+   {
+    "iata": "IAD",
+    "he": "וושינגטון",
+    "en": "WASHINGTON"
+   }
+  ],
+  "num": "840",
+  "en": "United States",
+  "ru": "США"
+ },
+ "SEYCHELLES": {
+  "he": "סיישל",
+  "airports": [
+   {
+    "iata": "SEZ",
+    "he": "מאהה",
+    "en": "MAHE"
+   }
+  ],
+  "num": "690",
+  "en": "Seychelles",
+  "ru": "Сейшелы",
+  "noFlights": true
+ },
+ "AZERBAIJAN": {
+  "he": "אזרביג'אן",
+  "airports": [
+   {
+    "iata": "GYD",
+    "he": "באקו",
+    "en": "BAKU"
+   }
+  ],
+  "num": "031",
+  "en": "Azerbaijan",
+  "ru": "Азербайджан"
+ },
+ "ROMANIA": {
+  "he": "רומניה",
+  "airports": [
+   {
+    "iata": "OTP",
+    "he": "בוקרשט",
+    "en": "BUCHAREST"
+   }
+  ],
+  "num": "642",
+  "en": "Romania",
+  "ru": "Румыния"
+ },
+ "ETHIOPIA": {
+  "he": "אתיופיה",
+  "airports": [
+   {
+    "iata": "ADD",
+    "he": "אדיס אבבה",
+    "en": "ADDIS ABABA"
+   }
+  ],
+  "num": "231",
+  "en": "Ethiopia",
+  "ru": "Эфиопия"
+ },
+ "POLAND": {
+  "he": "פולין",
+  "airports": [
+   {
+    "iata": "WAW",
+    "he": "ורשה",
+    "en": "WARSAW"
+   },
+   {
+    "iata": "KRK",
+    "he": "קרקוב",
+    "en": "KRAKOW"
+   }
+  ],
+  "num": "616",
+  "en": "Poland",
+  "ru": "Польша"
+ },
+ "FRANCE": {
+  "he": "צרפת",
+  "airports": [
+   {
+    "iata": "CDG",
+    "he": "פריס",
+    "en": "PARIS"
+   },
+   {
+    "iata": "ORY",
+    "he": "פריס",
+    "en": "PARIS"
+   },
+   {
+    "iata": "GNB",
+    "he": "גרנובל",
+    "en": "GRENOBLE"
+   },
+   {
+    "iata": "LYS",
+    "he": "ליון",
+    "en": "LYON"
+   },
+   {
+    "iata": "MRS",
+    "he": "מרסיי",
+    "en": "MARSEILLE"
+   }
+  ],
+  "num": "250",
+  "en": "France",
+  "ru": "Франция"
+ },
+ "CZECH REPUBLIC": {
+  "he": "צ'כיה",
+  "airports": [
+   {
+    "iata": "PRG",
+    "he": "פראג",
+    "en": "PRAGUE"
+   }
+  ],
+  "num": "203",
+  "en": "Czechia",
+  "ru": "Чехия"
+ },
+ "GERMANY": {
+  "he": "גרמניה",
+  "airports": [
+   {
+    "iata": "FRA",
+    "he": "פרנקפורט",
+    "en": "FRANKFURT"
+   },
+   {
+    "iata": "BER",
+    "he": "ברלין",
+    "en": "BERLIN"
+   },
+   {
+    "iata": "MUC",
+    "he": "מינכן",
+    "en": "MUNICH"
+   },
+   {
+    "iata": "DUS",
+    "he": "דיסלדורף",
+    "en": "DUSSELDORF"
+   }
+  ],
+  "num": "276",
+  "en": "Germany",
+  "ru": "Германия"
+ },
+ "AUSTRIA": {
+  "he": "אוסטריה",
+  "airports": [
+   {
+    "iata": "VIE",
+    "he": "וינה",
+    "en": "VIENNA"
+   },
+   {
+    "iata": "SZG",
+    "he": "זלצבורג",
+    "en": "SALZBURG"
+   }
+  ],
+  "num": "040",
+  "en": "Austria",
+  "ru": "Австрия"
+ },
+ "ALBANIA": {
+  "he": "אלבניה",
+  "airports": [
+   {
+    "iata": "TIA",
+    "he": "טיראנה",
+    "en": "TIRANA"
+   }
+  ],
+  "num": "008",
+  "en": "Albania",
+  "ru": "Албания"
+ },
+ "SPAIN": {
+  "he": "ספרד",
+  "airports": [
+   {
+    "iata": "MAD",
+    "he": "מדריד",
+    "en": "MADRID"
+   },
+   {
+    "iata": "BCN",
+    "he": "ברצלונה",
+    "en": "BARCELONA"
+   }
+  ],
+  "num": "724",
+  "en": "Spain",
+  "ru": "Испания"
+ },
+ "NETHERLANDS": {
+  "he": "הולנד",
+  "airports": [
+   {
+    "iata": "AMS",
+    "he": "אמסטרדם",
+    "en": "AMSTERDAM"
+   }
+  ],
+  "num": "528",
+  "en": "Netherlands",
+  "ru": "Нидерланды"
+ },
+ "SWITZERLAND": {
+  "he": "שוויץ",
+  "airports": [
+   {
+    "iata": "ZRH",
+    "he": "ציריך",
+    "en": "ZURICH"
+   },
+   {
+    "iata": "GVA",
+    "he": "ז'נבה",
+    "en": "GENEVA"
+   }
+  ],
+  "num": "756",
+  "en": "Switzerland",
+  "ru": "Швейцария"
+ },
+ "ARMENIA": {
+  "he": "ארמניה",
+  "airports": [
+   {
+    "iata": "EVN",
+    "he": "ירבאן",
+    "en": "YEREVAN"
+   }
+  ],
+  "num": "051",
+  "en": "Armenia",
+  "ru": "Армения"
+ },
+ "LITHUANIA": {
+  "he": "ליטא",
+  "airports": [
+   {
+    "iata": "VNO",
+    "he": "וילנה",
+    "en": "VILNIUS"
+   }
+  ],
+  "num": "440",
+  "en": "Lithuania",
+  "ru": "Литва"
+ },
+ "TANZANIA": {
+  "he": "טנזניה",
+  "airports": [
+   {
+    "iata": "ZNZ",
+    "he": "זנזיבר",
+    "en": "ZANZIBAR"
+   },
+   {
+    "iata": "JRO",
+    "he": "קילימנגארו",
+    "en": "KILIMANJARO"
+   }
+  ],
+  "num": "834",
+  "en": "Tanzania",
+  "ru": "Танзания"
+ },
+ "BELARUS": {
+  "he": "בלארוס",
+  "airports": [
+   {
+    "iata": "MSQ",
+    "he": "מינסק",
+    "en": "MINSK"
+   }
+  ],
+  "num": "112",
+  "en": "Belarus",
+  "ru": "Беларусь"
+ },
+ "PORTUGAL": {
+  "he": "פורטוגל",
+  "airports": [
+   {
+    "iata": "LIS",
+    "he": "ליסבון",
+    "en": "LISBON"
+   },
+   {
+    "iata": "OPO",
+    "he": "פורטו",
+    "en": "PORTO"
+   }
+  ],
+  "num": "620",
+  "en": "Portugal",
+  "ru": "Португалия"
+ },
+ "BELGIUM": {
+  "he": "בלגיה",
+  "airports": [
+   {
+    "iata": "BRU",
+    "he": "בריסל",
+    "en": "BRUSSELS"
+   }
+  ],
+  "num": "056",
+  "en": "Belgium",
+  "ru": "Бельгия"
+ },
+ "SERBIA": {
+  "he": "סרביה",
+  "airports": [
+   {
+    "iata": "BEG",
+    "he": "בלגרד",
+    "en": "BELGRADE"
+   }
+  ],
+  "num": "688",
+  "en": "Serbia",
+  "ru": "Сербия"
+ },
+ "UZBEKISTAN": {
+  "he": "אוזבקיסטן",
+  "airports": [
+   {
+    "iata": "SKD",
+    "he": "סמרקנד",
+    "en": "SAMARKAND"
+   },
+   {
+    "iata": "TAS",
+    "he": "טשקנט",
+    "en": "TASHKENT"
+   }
+  ],
+  "num": "860",
+  "en": "Uzbekistan",
+  "ru": "Узбекистан"
+ },
+ "LATVIA": {
+  "he": "לטביה",
+  "airports": [
+   {
+    "iata": "RIX",
+    "he": "ריגה",
+    "en": "RIGA"
+   }
+  ],
+  "num": "428",
+  "en": "Latvia",
+  "ru": "Латвия"
+ },
+ "INDIA": {
+  "he": "הודו",
+  "airports": [
+   {
+    "iata": "DEL",
+    "he": "דלהי",
+    "en": "NEW DELHI"
+   }
+  ],
+  "num": "356",
+  "en": "India",
+  "ru": "Индия"
+ },
+ "VIETNAM": {
+  "he": "וייטנאם",
+  "airports": [
+   {
+    "iata": "HAN",
+    "he": "האנוי",
+    "en": "HANOI"
+   }
+  ],
+  "num": "704",
+  "en": "Vietnam",
+  "ru": "Вьетнам"
+ },
+ "CROATIA": {
+  "he": "קרואטיה",
+  "airports": [
+   {
+    "iata": "ZAG",
+    "he": "זאגרב",
+    "en": "ZAGREB"
+   }
+  ],
+  "num": "191",
+  "en": "Croatia",
+  "ru": "Хорватия",
+  "noFlights": true
+ },
+ "MONTENEGRO": {
+  "he": "מונטנגרו",
+  "airports": [
+   {
+    "iata": "TGD",
+    "he": "פודגוריצה",
+    "en": "PODGORICA"
+   },
+   {
+    "iata": "TIV",
+    "he": "טיבט",
+    "en": "TIVAT"
+   }
+  ],
+  "num": "499",
+  "en": "Montenegro",
+  "ru": "Черногория",
+  "noFlights": true
+ },
+ "EGYPT": {
+  "he": "מצרים",
+  "airports": [
+   {
+    "iata": "CAI",
+    "he": "קהיר",
+    "en": "CAIRO"
+   }
+  ],
+  "num": "818",
+  "en": "Egypt",
+  "ru": "Египет",
+  "noFlights": true
+ },
+ "TURKEY": {
+  "he": "טורקיה",
+  "airports": [
+   {
+    "iata": "IST",
+    "he": "איסטנבול",
+    "en": "ISTANBUL"
+   }
+  ],
+  "num": "792",
+  "en": "Turkey",
+  "ru": "Турция",
+  "noFlights": true
+ },
+ "CANADA": {
+  "he": "קנדה",
+  "airports": [
+   {
+    "iata": "YYZ",
+    "he": "טורונטו",
+    "en": "TORONTO"
+   }
+  ],
+  "num": "124",
+  "en": "Canada",
+  "ru": "Канада"
+ },
+ "ARGENTINA": {
+  "he": "ארגנטינה",
+  "airports": [
+   {
+    "iata": "EZE",
+    "he": "בואנוס איירס",
+    "en": "BUENOS AIRES"
+   }
+  ],
+  "num": "032",
+  "en": "Argentina",
+  "ru": "Аргентина"
+ },
+ "ANGOLA": {
+  "he": "אנגולה",
+  "airports": [
+   {
+    "iata": "LAD",
+    "he": "לואנדה",
+    "en": "LUANDA"
+   }
+  ],
+  "num": "024",
+  "en": "Angola",
+  "ru": "Ангола",
+  "noFlights": true
+ },
+ "MADAGASKAR": {
+  "he": "מדגסקר",
+  "airports": [
+   {
+    "iata": "NOS",
+    "he": "נוסי בה",
+    "en": "NOSY BE"
+   }
+  ],
+  "num": "450",
+  "en": "Madagascar",
+  "ru": "Мадагаскар"
+ }
+}

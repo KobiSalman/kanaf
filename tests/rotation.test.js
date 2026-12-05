@@ -20,6 +20,7 @@ describe('המטוס שלך בדרך', () => {
     expect(rotationOf(late, { op: 'W9', no: '5804', loc: 'LGW', stol: '2026-11-28T21:25:00' }).expectedDelayMin).toBe(25);
   });
   it('הצהריים: 17 דקות איחור בנחיתה מספיקות לעיכוב קטן', () => expect(rotationOf(rows, { op: 'W9', no: '5302', loc: 'LTN', stol: '2026-11-28T15:20:00' }).expectedDelayMin).toBe(5));
+  it('טיסות פנים לרמון: לא מנחשים איזה מטוס', () => expect(findInbound([row('A', 'IZ', '802', 'ETM', '09:00'), row('D', 'IZ', '807', 'ETM', '09:50')], { op: 'IZ', no: '807', loc: 'ETM', stol: '2026-11-28T09:50:00' })).toBeNull());
   it('פער של כמעט 3 שעות עדיין נחשב אותו מטוס', () => expect(findInbound(rows, { op: 'BA', no: '405', loc: 'LHR', stol: '2026-11-28T06:10:00' })).not.toBeNull());
   it('יותר מ-5 שעות: לא מניחים שזה אותו מטוס', () => expect(findInbound([row('A', 'BA', '1', 'LHR', '03:00'), row('D', 'BA', '2', 'LHR', '09:00')], { op: 'BA', no: '2', loc: 'LHR', stol: '2026-11-28T09:00:00' })).toBeNull());
   it('קו ארוך: דלתא נוחתת מניו יורק ב-17:30 וממריאה חזרה ב-23:30', () => {
