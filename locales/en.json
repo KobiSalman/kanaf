@@ -1042,5 +1042,6 @@
  "שעה ו-{m} דק׳": "1 h {m} min",
  "שעתיים ו-{m} דק׳": "2 h {m} min",
  "{h} שעות ו-{m} דק׳": "{h} h {m} min",
- "מתעכבת ב{time}": "Delayed {time}"
+ "מתעכבת ב{time}": "Delayed {time}",
+ "בכרום: לחצו על כפתור השיתוף {share} בשורת הכתובת למעלה, גללו למטה ולחצו על {add}. כנף תופיע עם אייקון, ותיפתח במסך מלא.": "In Chrome: tap the share button {share} in the address bar at the top, scroll down and tap {add}. Kanaf will appear with an icon and open full screen."
 }
