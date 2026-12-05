@@ -648,7 +648,9 @@ details.src-card { gap: 8px; }
 .explore-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .explore-item { display: flex; align-items: center; gap: 10px; padding: 11px 12px; border-radius: 14px; border: none; background: #fff; box-shadow: 0 1px 3px rgba(14,42,71,.08); cursor: pointer; font: inherit; font-size: 15px; font-weight: 700; color: var(--ink); text-align: start; }
 .explore-item img { border-radius: 4px; box-shadow: 0 1px 2px rgba(0,0,0,.2); flex-shrink: 0; }
-.explore-item span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.explore-item .nm { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+.explore-item .nm span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.explore-item .ct { font-size: 12px; font-weight: 500; color: var(--muted, #5B7086); }
 .explore-cities { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
 .explore-cities button { flex-shrink: 0; border: none; border-radius: 999px; padding: 8px 14px; background: #fff; font: inherit; font-size: 14px; font-weight: 700; color: var(--ink); cursor: pointer; box-shadow: 0 1px 3px rgba(14,42,71,.08); }
 .explore-cities button.on { background: var(--ink); color: #fff; }

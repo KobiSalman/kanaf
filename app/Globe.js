@@ -31,6 +31,7 @@ export default function Globe({ size = 220, points = [], onPick, interactive = f
     const path = geoPath(proj, ctx);
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     const ours = new Set(points.map((p) => p.num).filter(Boolean));
+    const hot = points.find((p) => p.id === focus)?.num;
     const grid = geoGraticule10();
     const s = st.current;
     let world = null;
@@ -46,7 +47,7 @@ export default function Globe({ size = 220, points = [], onPick, interactive = f
       if (world) {
         for (const f of world) {
           ctx.beginPath(); path(f);
-          ctx.fillStyle = focus && f.id === focus ? C.oursHot : ours.has(f.id) ? C.ours : C.land;
+          ctx.fillStyle = hot && f.id === hot ? C.oursHot : ours.has(f.id) ? C.ours : C.land;
           ctx.fill();
           ctx.strokeStyle = 'rgba(14,42,71,.12)'; ctx.lineWidth = 0.5; ctx.stroke();
         }
@@ -61,7 +62,7 @@ export default function Globe({ size = 220, points = [], onPick, interactive = f
       for (const p of points) {
         if (geoDistance(p.lonlat, center) > Math.PI / 2) continue;
         const [x, y] = proj(p.lonlat);
-        ctx.beginPath(); ctx.arc(x, y, focus && p.num === focus ? 4.5 : 2.6, 0, 2 * Math.PI);
+        ctx.beginPath(); ctx.arc(x, y, focus && p.id === focus ? 4.5 : 2.6, 0, 2 * Math.PI);
         ctx.fillStyle = C.oursHot; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1; ctx.stroke();
       }
       if (geoDistance(TLV, center) < Math.PI / 2) {
@@ -96,7 +97,7 @@ export default function Globe({ size = 220, points = [], onPick, interactive = f
   // מעבר למדינה שנבחרה מבחוץ (מהרשימה)
   useEffect(() => {
     if (!focus) return;
-    const p = points.find((x) => x.num === focus);
+    const p = points.find((x) => x.id === focus);
     if (!p) return;
     const s = st.current;
     let lon = -p.lonlat[0];

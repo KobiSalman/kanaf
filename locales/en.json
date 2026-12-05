@@ -1051,14 +1051,14 @@
  "תרשים מושבים": "Seat map",
  "עוד לפני שיש כרטיס": "Even before you book",
  "לאן טסים?": "Where to?",
- "מטבע, שקעים, שפה וטיפים ל-{n} מדינות": "Currency, plugs, language and tips for {n} countries",
  "גלו יעדים": "Explore destinations",
  "חזרה": "Back",
- "סובבו את הגלובוס ולחצו על מדינה, או בחרו מהרשימה": "Spin the globe and tap a country, or pick from the list",
  "לכל המידע": "All the info",
  "חיפוש מדינה או עיר": "Search a country or city",
- "לא מצאנו מדינה כזו. יש לנו מידע על {n} מדינות.": "No such country here. We have info on {n} countries.",
  "לכל היעדים": "All destinations",
  "טיסות ל{city} היום ומחר": "Flights to {city} today and tomorrow",
- "לאן בא לכם לטוס?": "Where would you like to fly?"
+ "לאן בא לכם לטוס?": "Where would you like to fly?",
+ "מטבע, שקעים, שפה וטיפים ל-{n} יעדים": "Currency, plugs, language and tips for {n} destinations",
+ "לא מצאנו יעד כזה. יש לנו מידע על {n} יעדים.": "No such destination here. We have info on {n} destinations.",
+ "סובבו את הגלובוס ולחצו על יעד, או בחרו מהרשימה": "Spin the globe and tap a destination, or pick from the list"
 }
