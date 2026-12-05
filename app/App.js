@@ -865,7 +865,7 @@ function FutureFlight({ fu }) {
       <section className="card future-card">
         <span className="pill" style={{ alignSelf: 'flex-start', background: '#EAF4FD' }}>{tr('טיסה עתידית')}</span>
         <span style={{ fontSize: 26, fontWeight: 800 }}>{tr('{flight} ל{city}', { flight: fu.flight, city })}</span>
-        <span className="strong">{d.toLocaleDateString(tr.lang === 'he' ? 'he-IL' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' })} · {tr('בדרך כלל ממריאה ב-{time}', { time: fu.time })}</span>
+        <span className="strong">{d.toLocaleDateString(tr.locale, { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' })} · {tr('בדרך כלל ממריאה ב-{time}', { time: fu.time })}</span>
         <span className="small muted">{tr('הלוח של נתב״ג מתפרסם כ-3 ימים לפני הטיסה. השעה כאן לפי הטיסות האחרונות של {flight}, והפרטים המלאים (טרמינל, עיכובים, מזג אוויר) יופיעו כאן בהמשך.', { flight: fu.flight })}</span>
       </section>
       <CalendarCard f={f} t={{ depAt: fu.depAt, arrAt: fu.arrAt }} />

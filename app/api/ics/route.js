@@ -17,7 +17,7 @@ export async function GET(request) {
   }
   const origin = new URL(request.url).origin;
   const date = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jerusalem' }).format(new Date(depAt));
-  const url = `${origin}${t.lang === 'en' ? '/en' : ''}/?f=${flight}&d=${date}`;
+  const url = `${origin}${t.lang === 'he' ? '' : '/' + t.lang}/?f=${flight}&d=${date}`;
   const alarms = [
     ...(fromTlv ? [{ before: 48 * H, text: t('עוד יומיים טסים: הצ׳ק ליסט מחכה בכנף (דרכון, ביטוח, eSIM)') }] : []),
     { before: 24 * H, text: t('מחר טסים: מזג האוויר ביעד, ומה כדאי לארוז') },

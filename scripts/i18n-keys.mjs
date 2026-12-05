@@ -100,5 +100,9 @@ if (process.argv[1] && process.argv[1].endsWith('i18n-keys.mjs')) {
   const all = process.argv.includes('--all');
   const missingUi = [...keys.keys()].filter((k) => all || !(k in ui) && !(k in data));
   const missingData = [...dataStrings()].filter((k) => all || !(k in data) && !(k in ui));
-  console.log(JSON.stringify({ problems, ui: missingUi, data: missingData }, null, 1));
+  // רוסית: כל מפתח שיש לו תרגום לאנגלית חייב תרגום גם לרוסית
+  const ruUi = JSON.parse(readFileSync(join(ROOT, 'locales/ru.json'), 'utf8'));
+  const ruData = JSON.parse(readFileSync(join(ROOT, 'locales/ru.data.json'), 'utf8'));
+  const ru = [...Object.keys(ui).filter((k) => !(k in ruUi) && !(k in ruData)), ...Object.keys(data).filter((k) => !(k in ruData) && !(k in ruUi))];
+  console.log(JSON.stringify({ problems, ui: missingUi, data: missingData, ru }, null, 1));
 }

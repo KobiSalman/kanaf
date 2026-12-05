@@ -1,23 +1,27 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { useT } from './i18n';
-import { pathFor, splitPath } from '../lib/i18n';
+import { LANGS, pathFor, splitPath } from '../lib/i18n';
 
-// מעבר בין עברית לאנגלית באותו עמוד: /terms <-> /en/terms, כולל קישור לטיסה (?f=)
-const OTHER = { he: { lang: 'en', label: 'EN', name: 'English' }, en: { lang: 'he', label: 'עב', name: 'עברית' } };
+// מעבר בין השפות באותו עמוד: /terms <-> /en/terms <-> /ru/terms, כולל קישור לטיסה (?f=)
+const META = { he: { label: 'עב', name: 'עברית' }, en: { label: 'EN', name: 'English' }, ru: { label: 'RU', name: 'Русский' } };
 
 export default function LangSwitch() {
   const tr = useT();
-  const o = OTHER[tr.lang] || OTHER.he;
-  const [href, setHref] = useState(pathFor(o.lang, '/'));
+  const others = LANGS.filter((l) => l !== tr.lang);
+  const [here, setHere] = useState({ path: '/', search: '' });
   useEffect(() => {
-    const { path } = splitPath(window.location.pathname);
-    setHref(pathFor(o.lang, path) + window.location.search);
-  }, [o.lang]);
+    setHere({ path: splitPath(window.location.pathname).path, search: window.location.search });
+  }, []);
   return (
-    <a href={href} hrefLang={o.lang} lang={o.lang} className="lang-chip" aria-label={o.name} title={o.name}
-      onClick={() => { try { localStorage.setItem('kanaf:lang', o.lang); } catch {} }}>
-      {o.label}
-    </a>
+    <span className="lang-chips">
+      {others.map((l) => (
+        <a key={l} href={pathFor(l, here.path) + here.search} hrefLang={l} lang={l} className="lang-chip"
+          aria-label={META[l].name} title={META[l].name}
+          onClick={() => { try { localStorage.setItem('kanaf:lang', l); } catch {} }}>
+          {META[l].label}
+        </a>
+      ))}
+    </span>
   );
 }
