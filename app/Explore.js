@@ -70,8 +70,8 @@ export function ExploreTab({ back, onCountry }) {
       <header className="explore-hero">
         <button type="button" className="pill" onClick={back} style={{ border: 'none', cursor: 'pointer', fontSize: 14, background: 'rgba(255,255,255,.8)', alignSelf: 'flex-start' }}>{tr.dir === 'rtl' ? '→' : '←'} {tr('חזרה')}</button>
         <h1>{tr('לאן בא לכם לטוס?')}</h1>
-        <span className="muted" style={{ fontSize: 15 }}>{tr('סובבו את הגלובוס ולחצו על יעד, או בחרו מהרשימה')}</span>
-        <div className="globe-big"><Globe size={size} points={points} interactive focus={sel?.id} onPick={setSel} /></div>
+        <span className="muted" style={{ fontSize: 15 }}>{tr('סובבו, הגדילו בשתי אצבעות ולחצו על יעד, או בחרו מהרשימה')}</span>
+        <div className="globe-big"><Globe size={size} points={points} interactive focus={sel?.id} onPick={setSel} zoomIn={tr('הגדלה')} zoomOut={tr('הקטנה')} /></div>
         {sel && c && (
           <button type="button" className="card explore-sel" onClick={() => onCountry(sel.key, sel.id)}>
             <span style={{ display: 'flex', alignItems: 'center', gap: 10 }}>

@@ -1060,5 +1060,7 @@
  "לאן בא לכם לטוס?": "Where would you like to fly?",
  "מטבע, שקעים, שפה וטיפים ל-{n} יעדים": "Currency, plugs, language and tips for {n} destinations",
  "לא מצאנו יעד כזה. יש לנו מידע על {n} יעדים.": "No such destination here. We have info on {n} destinations.",
- "סובבו את הגלובוס ולחצו על יעד, או בחרו מהרשימה": "Spin the globe and tap a destination, or pick from the list"
+ "הגדלה": "Zoom in",
+ "הקטנה": "Zoom out",
+ "סובבו, הגדילו בשתי אצבעות ולחצו על יעד, או בחרו מהרשימה": "Spin, pinch to zoom and tap a destination, or pick from the list"
 }

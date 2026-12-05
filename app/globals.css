@@ -654,3 +654,5 @@ details.src-card { gap: 8px; }
 .explore-cities { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
 .explore-cities button { flex-shrink: 0; border: none; border-radius: 999px; padding: 8px 14px; background: #fff; font: inherit; font-size: 14px; font-weight: 700; color: var(--ink); cursor: pointer; box-shadow: 0 1px 3px rgba(14,42,71,.08); }
 .explore-cities button.on { background: var(--ink); color: #fff; }
+.globe-zoom { position: absolute; inset-inline-end: -6px; bottom: 6px; display: flex; flex-direction: column; gap: 6px; }
+.globe-zoom button { width: 40px; height: 40px; border-radius: 50%; border: none; background: #fff; color: var(--ink); font: 800 22px/1 Rubik, system-ui; box-shadow: 0 2px 8px rgba(14,42,71,.22); cursor: pointer; }

@@ -16,9 +16,9 @@ async function loadWorld() {
 const TLV = [34.8867, 32.0114];
 const C = { ocean: '#BFE3F8', land: '#FFFFFF', ours: '#FFB59E', oursHot: '#FF7A59', line: 'rgba(14,42,71,.45)', ink: '#0E2A47', grid: 'rgba(255,255,255,.5)' };
 
-export default function Globe({ size = 220, points = [], onPick, interactive = false, focus = null }) {
+export default function Globe({ size = 220, points = [], onPick, interactive = false, focus = null, zoomIn = '+', zoomOut = '-' }) {
   const ref = useRef(null);
-  const st = useRef({ rot: [-25, -30], drag: null, moved: false, raf: 0, last: 0, target: null, idle: 0 });
+  const st = useRef({ zoom: 1, ptrs: new Map(), pinch: null, rot: [-25, -30], drag: null, moved: false, raf: 0, last: 0, target: null, idle: 0 });
 
   useEffect(() => {
     let dead = false;
@@ -40,7 +40,7 @@ export default function Globe({ size = 220, points = [], onPick, interactive = f
     io.observe(canvas);
 
     const draw = () => {
-      proj.rotate(s.rot);
+      proj.rotate(s.rot).scale((size / 2 - 2) * s.zoom);
       ctx.clearRect(0, 0, size, size);
       ctx.beginPath(); path({ type: 'Sphere' }); ctx.fillStyle = C.ocean; ctx.fill();
       ctx.beginPath(); path(grid); ctx.strokeStyle = C.grid; ctx.lineWidth = 0.6; ctx.stroke();
@@ -81,7 +81,7 @@ export default function Globe({ size = 220, points = [], onPick, interactive = f
         const k = Math.min(1, dt / 220);
         s.rot = [s.rot[0] + (s.target[0] - s.rot[0]) * k, s.rot[1] + (s.target[1] - s.rot[1]) * k];
         if (Math.abs(s.target[0] - s.rot[0]) < 0.2 && Math.abs(s.target[1] - s.rot[1]) < 0.2) s.target = null;
-      } else if (!s.drag && !reduce && visible && !document.hidden && t > s.idle) {
+      } else if (!s.drag && !reduce && visible && !document.hidden && t > s.idle && s.zoom < 1.5) {
         s.rot = [s.rot[0] + dt * 0.012, s.rot[1]];
       }
       if (visible) draw();
@@ -104,6 +104,7 @@ export default function Globe({ size = 220, points = [], onPick, interactive = f
     while (lon - s.rot[0] > 180) lon -= 360;
     while (lon - s.rot[0] < -180) lon += 360;
     s.target = [lon, Math.max(-60, Math.min(60, -p.lonlat[1]))];
+    s.zoom = Math.max(s.zoom, 1.8);
     s.idle = performance.now() + 4000;
   }, [focus, points]);
 
@@ -112,7 +113,7 @@ export default function Globe({ size = 220, points = [], onPick, interactive = f
     const r = ref.current.getBoundingClientRect();
     const x = ev.clientX - r.left, y = ev.clientY - r.top;
     const s = st.current;
-    const proj = geoOrthographic().scale(size / 2 - 2).translate([size / 2, size / 2]).clipAngle(90).rotate(s.rot);
+    const proj = geoOrthographic().scale((size / 2 - 2) * s.zoom).translate([size / 2, size / 2]).clipAngle(90).rotate(s.rot);
     const center = [-s.rot[0], -s.rot[1]];
     let best = null, bd = 22;
     for (const p of points) {
@@ -131,19 +132,58 @@ export default function Globe({ size = 220, points = [], onPick, interactive = f
     if (best) onPick(best);
   };
 
+  const setZoom = (z) => { const s = st.current; s.zoom = Math.max(1, Math.min(6, z)); s.idle = performance.now() + 3000; };
   const handlers = interactive ? {
-    onPointerDown: (e) => { st.current.drag = { x: e.clientX, y: e.clientY, rot: st.current.rot }; st.current.moved = false; st.current.target = null; e.currentTarget.setPointerCapture?.(e.pointerId); },
+    onPointerDown: (e) => {
+      const s = st.current;
+      s.ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      e.currentTarget.setPointerCapture?.(e.pointerId);
+      s.target = null;
+      if (s.ptrs.size === 2) {
+        // שתי אצבעות: צביטה לזום
+        const [a, b] = [...s.ptrs.values()];
+        s.pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), zoom: s.zoom };
+        s.drag = null; s.moved = true;
+      } else {
+        s.drag = { x: e.clientX, y: e.clientY, rot: s.rot }; s.moved = false;
+      }
+    },
     onPointerMove: (e) => {
-      const s = st.current; if (!s.drag) return;
+      const s = st.current;
+      if (!s.ptrs.has(e.pointerId)) return;
+      s.ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (s.pinch && s.ptrs.size >= 2) {
+        const [a, b] = [...s.ptrs.values()];
+        setZoom(s.pinch.zoom * (Math.hypot(a.x - b.x, a.y - b.y) / (s.pinch.d || 1)));
+        return;
+      }
+      if (!s.drag) return;
       const dx = e.clientX - s.drag.x, dy = e.clientY - s.drag.y;
       if (Math.abs(dx) + Math.abs(dy) > 4) s.moved = true;
-      const k = 180 / size;
-      s.rot = [s.drag.rot[0] + dx * k, Math.max(-70, Math.min(70, s.drag.rot[1] - dy * k))];
+      const k = 180 / size / s.zoom;
+      s.rot = [s.drag.rot[0] + dx * k, Math.max(-80, Math.min(80, s.drag.rot[1] - dy * k))];
     },
-    onPointerUp: (e) => { const s = st.current; const moved = s.moved; s.drag = null; s.idle = performance.now() + 3000; if (!moved) pick(e); },
-    onPointerCancel: () => { st.current.drag = null; }
+    onPointerUp: (e) => {
+      const s = st.current;
+      s.ptrs.delete(e.pointerId);
+      if (s.pinch) { if (s.ptrs.size < 2) s.pinch = null; s.drag = null; s.idle = performance.now() + 3000; return; }
+      const moved = s.moved; s.drag = null; s.idle = performance.now() + 3000;
+      if (!moved) pick(e);
+    },
+    onPointerCancel: (e) => { const s = st.current; s.ptrs.delete(e.pointerId); s.drag = null; s.pinch = null; },
+    onWheel: (e) => { setZoom(st.current.zoom * (e.deltaY < 0 ? 1.15 : 1 / 1.15)); }
   } : {};
 
-  return <canvas ref={ref} style={{ width: size, height: size, display: 'block', touchAction: interactive ? 'none' : 'auto', cursor: interactive ? 'grab' : 'inherit' }} aria-hidden="true" {...handlers} />;
+  const canvas = <canvas ref={ref} style={{ width: size, height: size, display: 'block', borderRadius: '50%', touchAction: interactive ? 'none' : 'auto', cursor: interactive ? 'grab' : 'inherit' }} aria-hidden="true" {...handlers} />;
+  if (!interactive) return canvas;
+  return (
+    <div style={{ position: 'relative', width: size, height: size }}>
+      {canvas}
+      <div className="globe-zoom">
+        <button type="button" aria-label={zoomIn} onClick={() => setZoom(st.current.zoom * 1.5)}>+</button>
+        <button type="button" aria-label={zoomOut} onClick={() => setZoom(st.current.zoom / 1.5)}>−</button>
+      </div>
+    </div>
+  );
 }
 
