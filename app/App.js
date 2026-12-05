@@ -140,51 +140,19 @@ function RotationCard({ r, live }) {
   const city = r.city || r.from;
   const est = hhmm(r.estimated);
   const late = r.expectedDelayMin > 0;
-  const cancelled = r.status === 'cancelled';
-  const tone = cancelled ? 'warn' : late ? 'bad' : 'good';
-  const verdict = cancelled ? tr('הטיסה שמביאה את המטוס בוטלה')
+  const verdict = r.status === 'cancelled' ? tr('הטיסה שמביאה את המטוס בוטלה')
     : late ? tr('ההמראה עלולה להתעכב בכ-{time}', { time: delayLabel(r.expectedDelayMin, tr) })
       : tr('הטיסה צפויה לצאת בזמן');
-  const pill = cancelled ? tr('לשים לב') : late ? tr('עיכוב אפשרי') : tr('✓ בזמן');
-  const flying = r.status === 'coming' && live?.live && !live.live.isGround;
-  const over = flying ? live.view?.over?.name : null;
-  // איפה המטוס על הקו: לפי המרחק שנשאר לנתב״ג מתוך כל הדרך
-  let p = null;
-  if (r.status === 'landed' || r.status === 'landing') p = 1;
-  else if (flying && AIRPORTS[r.from]) {
-    const [a, b] = AIRPORTS[r.from], [t1, t2] = AIRPORTS.TLV;
-    const all = distanceKm(a, b, t1, t2), rest = distanceKm(live.live.latitude, live.live.longitude, t1, t2);
-    if (all > 0) p = Math.min(0.97, Math.max(0.03, 1 - rest / all));
-  }
-  const arrText = cancelled ? tr('ייתכן שחברת התעופה תביא מטוס אחר.')
-    : r.status === 'landed' ? tr('נחת ב-{time}', { time: est })
-      : r.status === 'landing' ? tr('נוחת עכשיו')
-        : tr('נוחת ב-{time}', { time: est });
+  const line = r.status === 'cancelled' ? tr('ייתכן שחברת התעופה תביא מטוס אחר.')
+    : r.status === 'landed' ? tr('המטוס שלך כבר נחת מ{city} ב-{time}', { city, time: est })
+      : r.status === 'landing' ? tr('המטוס שלך נוחת עכשיו מ{city}', { city })
+        : tr('המטוס שלך בדרך מ{city}, צפוי לנחות בנתב״ג ב-{time}', { city, time: est });
+  const over = r.status === 'coming' && live?.live && !live.live.isGround ? live.view?.over?.name : null;
   return (
-    <section className={`card rot-card ${tone}`} aria-live="polite">
-      <div className="row">
-        <span className="small muted">{tr('המטוס שלך לפני הטיסה')}</span>
-        <span className={`badge ${tone}`}>{pill}</span>
-      </div>
-      <span className="strong rot-verdict">{verdict}</span>
-      {!cancelled && (
-        <>
-          <div className="rot-track" style={{ '--p': p ?? 0 }}>
-            <span className="code">{r.from}</span>
-            <div className="line">
-              <div className="done" />
-              {p != null && <span className="plane" aria-hidden="true"><TopIcon /></span>}
-            </div>
-            <span className="code">TLV</span>
-          </div>
-          <div className="row small muted" style={{ marginTop: -4 }}>
-            <span>{tr('מ{city}', { city })}</span>
-            <span className="strong" style={{ color: 'var(--ink)' }}>{arrText}</span>
-          </div>
-        </>
-      )}
-      {cancelled && <span style={{ fontSize: 15 }}>{arrText}</span>}
-      {over && <span className="small muted">{tr('עכשיו מעל {place}', { place: over })}</span>}
+    <section className={`card ${r.status === 'cancelled' ? 'cream' : late ? 'peach' : 'mint'}`} style={{ gap: 6 }} aria-live="polite">
+      <span className="small muted">{tr('המטוס של הטיסה')}</span>
+      <span className="strong" style={{ fontSize: 17, color: late ? 'var(--coral-ink)' : r.status === 'cancelled' ? undefined : 'var(--good)' }}>{verdict}</span>
+      <span style={{ fontSize: 15, lineHeight: 1.5 }}>{line}{over ? ` · ${tr('עכשיו מעל {place}', { place: over })}` : ''}</span>
     </section>
   );
 }

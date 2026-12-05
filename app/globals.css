@@ -637,18 +637,3 @@ details.src-card { gap: 8px; }
 .plane-more { flex-shrink: 0; padding: 6px 12px; border-radius: 999px; background: rgba(255,255,255,.95); color: var(--coral-ink); font-size: 13px; font-weight: 800; }
 .plane-tag .t { font-size: 20px; text-shadow: 0 1px 4px rgba(0,0,0,.35); font-weight: 800; letter-spacing: .2px; }
 .plane-tag .s { font-size: 12.5px; font-weight: 700; color: #FFC9B8; }
-.rot-card { gap: 10px; border-inline-start: 5px solid var(--good); }
-.rot-card.bad { border-inline-start-color: var(--coral); }
-.rot-card.warn { border-inline-start-color: #E0B000; }
-.rot-card .badge.good { background: var(--good-bg); }
-.rot-verdict { font-size: 19px; }
-.rot-card.good .rot-verdict { color: var(--good); }
-.rot-card.bad .rot-verdict { color: var(--coral-ink); }
-.rot-track { display: flex; align-items: center; gap: 10px; }
-.rot-track .code { font-weight: 800; font-size: 15px; }
-.rot-track .line { position: relative; flex: 1; height: 4px; border-radius: 4px; background: repeating-linear-gradient(90deg, #BFD9EC 0 6px, transparent 6px 11px); }
-.rot-track .done { position: absolute; inset-block: 0; inset-inline-start: 0; width: calc(var(--p) * 100%); border-radius: 4px; background: var(--good); }
-.rot-card.bad .rot-track .done { background: var(--coral); }
-.rot-track .plane { position: absolute; top: 50%; inset-inline-start: calc(var(--p) * 100%); width: 30px; height: 30px; margin-inline-start: -15px; margin-top: -15px; border-radius: 50%; background: #fff; color: var(--ink); display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(14,42,71,.2); }
-.rot-track .plane svg { width: 18px; height: 18px; transform: rotate(90deg); }
-[dir="rtl"] .rot-track .plane svg { transform: rotate(-90deg); }
