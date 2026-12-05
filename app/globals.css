@@ -305,6 +305,7 @@ div.cs-callout, details.cs-callout { display: flex; flex-direction: column; gap:
 [dir='ltr'] .flyer { right: auto; left: -60px; scale: -1 1; }
 
 /* מעבר שפה ליד הלוגו */
+.lang-chips { display: inline-flex; gap: 4px; }
 .lang-chip { height: 30px; min-width: 34px; padding: 0 9px; display: inline-flex; align-items: center; justify-content: center; border: 1.5px solid #CFE6F7; border-radius: 999px; background: #fff; color: var(--ink); font-size: 12px; font-weight: 800; text-decoration: none; }
 .lang-chip:focus-visible { outline: 3px solid var(--coral); outline-offset: 2px; }
 

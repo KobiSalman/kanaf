@@ -33,9 +33,10 @@ export async function GET(req) {
   const rtl = t.dir === 'rtl';
   const ROW = rtl ? 'row-reverse' : 'row';
   const W = (p) => <Words rtl={rtl} {...p} />;
-  const [h7, h8, l7, l8] = await Promise.all([
+  const [h7, h8, l7, l8, c7, c8] = await Promise.all([
     font('./rubik-hebrew-700-normal.woff'), font('./rubik-hebrew-800-normal.woff'),
-    font('./rubik-latin-700-normal.woff'), font('./rubik-latin-800-normal.woff')
+    font('./rubik-latin-700-normal.woff'), font('./rubik-latin-800-normal.woff'),
+    font('./rubik-cyrillic-700-normal.woff'), font('./rubik-cyrillic-800-normal.woff')
   ]);
   const flight = clip(q.get('f'), 8);
   const from = clip(q.get('from'), 22), to = clip(q.get('to'), 22);
@@ -56,7 +57,7 @@ export async function GET(req) {
   if (!flight) {
     return new ImageResponse(
       (
-        <div style={{ width: '100%', height: '100%', display: 'flex', position: 'relative', background: 'linear-gradient(180deg,#5DB8F5 0%,#8FD3FF 70%,#CFEFFF 100%)', fontFamily: 'Rubik, RubikHe', overflow: 'hidden' }}>
+        <div style={{ width: '100%', height: '100%', display: 'flex', position: 'relative', background: 'linear-gradient(180deg,#5DB8F5 0%,#8FD3FF 70%,#CFEFFF 100%)', fontFamily: 'Rubik, RubikHe, RubikRu', overflow: 'hidden' }}>
           <div style={{ position: 'absolute', left: 80, top: 46, width: 140, height: 140, borderRadius: 999, background: '#FFC93C' }} />
           <div style={{ position: 'absolute', left: 30, top: 170, width: 250, height: 70, borderRadius: 999, background: '#fff', opacity: 0.95 }} />
           <div style={{ position: 'absolute', left: 90, top: 140, width: 110, height: 86, borderRadius: 999, background: '#fff', opacity: 0.95 }} />
@@ -89,7 +90,8 @@ export async function GET(req) {
         width: 1200, height: 630,
         fonts: [
           { name: 'Rubik', data: l7, weight: 700 }, { name: 'Rubik', data: l8, weight: 800 },
-          { name: 'RubikHe', data: h7, weight: 700 }, { name: 'RubikHe', data: h8, weight: 800 }
+          { name: 'RubikHe', data: h7, weight: 700 }, { name: 'RubikHe', data: h8, weight: 800 },
+          { name: 'RubikRu', data: c7, weight: 700 }, { name: 'RubikRu', data: c8, weight: 800 }
         ],
         headers: { 'Cache-Control': 'public, max-age=3600, s-maxage=86400' }
       }
@@ -128,7 +130,7 @@ export async function GET(req) {
 
   return new ImageResponse(
     (
-      <div style={{ width: '100%', height: '100%', display: 'flex', background: 'linear-gradient(160deg,#8FD3FF,#5DB8F5)', padding: 44, fontFamily: 'Rubik, RubikHe' }}>
+      <div style={{ width: '100%', height: '100%', display: 'flex', background: 'linear-gradient(160deg,#8FD3FF,#5DB8F5)', padding: 44, fontFamily: 'Rubik, RubikHe, RubikRu' }}>
         <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', width: '100%', background: '#fff', borderRadius: 40, padding: '44px 56px', boxShadow: '0 18px 40px rgba(11,37,69,0.18)' }}>
           <div style={{ display: 'flex', flexDirection: ROW, alignItems: 'center', justifyContent: 'space-between' }}>
             <div style={{ display: 'flex', flexDirection: ROW, alignItems: 'center', gap: 18 }}>
@@ -145,7 +147,8 @@ export async function GET(req) {
       width: 1200, height: 630,
       fonts: [
         { name: 'Rubik', data: l7, weight: 700 }, { name: 'Rubik', data: l8, weight: 800 },
-        { name: 'RubikHe', data: h7, weight: 700 }, { name: 'RubikHe', data: h8, weight: 800 }
+        { name: 'RubikHe', data: h7, weight: 700 }, { name: 'RubikHe', data: h8, weight: 800 },
+          { name: 'RubikRu', data: c7, weight: 700 }, { name: 'RubikRu', data: c8, weight: 800 }
       ],
       headers: { 'Cache-Control': 'public, max-age=300, s-maxage=300' }
     }
