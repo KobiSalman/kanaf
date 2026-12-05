@@ -12,7 +12,7 @@ export default function InstallHint() {
       const installed = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
       if (installed || localStorage.getItem('kanaf:install') === 'no') return;
       const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
-      if (ios) { setMode('ios'); return; }
+      if (ios) { setMode(/CriOS/.test(navigator.userAgent) ? 'ios-chrome' : 'ios'); return; }
       const onPrompt = (e) => { e.preventDefault(); setPrompt(e); setMode('android'); };
       window.addEventListener('beforeinstallprompt', onPrompt);
       return () => window.removeEventListener('beforeinstallprompt', onPrompt);
@@ -26,7 +26,9 @@ export default function InstallHint() {
         <span className="strong">{tr('📲 רוצים את כנף כאפליקציה?')}</span>
         <button type="button" onClick={close} aria-label={tr('סגור')} style={{ border: 'none', background: 'none', fontSize: 18, cursor: 'pointer', color: 'inherit' }}>✕</button>
       </div>
-      {mode === 'ios' ? (
+      {mode === 'ios-chrome' ? (
+        <span style={{ fontSize: 14, lineHeight: 1.55 }}>{tr('בכרום: לחצו על כפתור השיתוף {share} בשורת הכתובת למעלה, גללו למטה ולחצו על {add}. כנף תופיע עם אייקון, ותיפתח במסך מלא.', { share: <b>⬆️</b>, add: <b>{tr('״הוסף למסך הבית״')}</b> })}</span>
+      ) : mode === 'ios' ? (
         <span style={{ fontSize: 14, lineHeight: 1.55 }}>{tr('בספארי: לחצו על כפתור השיתוף {share} למטה, ואז על {add}. כנף תופיע עם אייקון, ותיפתח במסך מלא.', { share: <b>⬆️</b>, add: <b>{tr('״הוסף למסך הבית״')}</b> })}</span>
       ) : (
         <button type="button" className="btn-sun" onClick={async () => { prompt?.prompt(); await prompt?.userChoice; close(); }} style={{ height: 44 }}>{tr('הוסף למסך הבית')}</button>
