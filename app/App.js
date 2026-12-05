@@ -1057,15 +1057,15 @@ function FlightsTab({ f, now, editing, setEditing, search, error, changes, clear
     const S = {
       cancelled: [pass, <CancelledCard key="cx" f={f} now={now} onPick={onPick} />],
       early: [pass, <CalendarCard key="cal" f={f} t={t} />, <PrepCard key="am" f={f} />, weather, destTeaser],
-      today: [pass, leavePick, <PrepCard key="am" f={f} />, inboundCard, weather, destTeaser],
-      airport: [pass, leavePick, <PrepCard key="am" f={f} />, f.aircraft?.registration || f.rotation ? inboundCard : null, weather, destTeaser],
+      today: [pass, inboundCard, leavePick, <PrepCard key="am" f={f} />, weather, destTeaser],
+      airport: [pass, f.aircraft?.registration || f.rotation ? inboundCard : null, leavePick, <PrepCard key="am" f={f} />, weather, destTeaser],
       air: arrivingTLV
         ? [pass, airLead, leavePick, weather]
         : [pass, airLead, weather, destTeaser],
       landed: arrivingTLV
         ? [pass, <LandedLead key="ll" f={f} now={now} waiting />]
         : [pass, <LandedLead key="ll" f={f} now={now} />, weather, destTeaser],
-      before: [pass, leavePick, inboundCard, weather]
+      before: [pass, inboundCard, leavePick, weather]
     };
     if (typeof window !== 'undefined') window.__kanafCtx = { ...(window.__kanafCtx || {}), stage };
     stageView = (S[stage] || S.today).map((x, i) => <Fragment key={i}>{x}</Fragment>);
