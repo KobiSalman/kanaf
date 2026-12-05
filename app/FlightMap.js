@@ -74,7 +74,7 @@ export default function FlightMap({ from, to, fromCode, toCode, plane }) {
 
   return (
     <section className="card" style={{ padding: 0, overflow: 'hidden', gap: 0 }}>
-      <div ref={box} role="img" aria-label={tr('מפה חיה של מיקום המטוס')} style={{ height: 260, background: '#DCEFFB', direction: 'ltr' }} />
+      <div ref={box} role="img" aria-label={tr('מפה חיה של מיקום המטוס')} style={{ height: 260, background: '#DCEFFB', direction: 'ltr', position: 'relative', zIndex: 0, isolation: 'isolate' }} />
     </section>
   );
 }
