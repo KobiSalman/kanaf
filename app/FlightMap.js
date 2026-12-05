@@ -43,9 +43,9 @@ export default function FlightMap({ from, to, fromCode, toCode, plane }) {
       if (dead || !box.current) return;
       if (!map.current) {
         map.current = L.map(box.current, { zoomControl: false, attributionControl: true, scrollWheelZoom: false });
-        L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-          maxZoom: 10, subdomains: 'abcd',
-          attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> © <a href="https://carto.com/attributions">CARTO</a>'
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          maxZoom: 10,
+          attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
         }).addTo(map.current);
         layers.current = L.layerGroup().addTo(map.current);
         map.current.attributionControl.setPrefix(false);
