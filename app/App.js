@@ -22,6 +22,8 @@ import { OfflineFlight, savePackage, loadPackage, useOnline, useOfflineShell, si
 import { packageActive } from '../lib/offlineFlight';
 import { aircraftName, distanceKm } from '../lib/aviation';
 import { AIRPORTS } from '../lib/airports';
+import dynamic from 'next/dynamic';
+const FlightMap = dynamic(() => import('./FlightMap'), { ssr: false, loading: () => <section className="card" style={{ height: 260, background: '#DCEFFB' }} /> });
 import { AIRLINE_STATUS, assessFlight, heDate } from '../lib/airlineStatus';
 import { typeInfo as getTypeInfo, seatBlocks, seatSide } from '../lib/aircraftInfo';
 import AirlineLogo, { iataFromCallsign } from './AirlineLogo';
@@ -1333,6 +1335,11 @@ function LiveTab({ f, now, onRefresh, loading, liveLoading, goAircraft }) {
           </div>
         </section>
 
+        {departed && !landed && ((live && !live.isGround) || f.estPos) && (
+          <FlightMap from={AIRPORTS[f.departure.iata]} to={AIRPORTS[f.arrival.iata]} fromCode={f.departure.iata} toCode={f.arrival.iata}
+            plane={live && !live.isGround ? { lat: live.latitude, lon: live.longitude, deg: live.direction } : { ...f.estPos, estimated: true }} />
+        )}
+
         {f.view?.over && (
           <section className="card" style={{ gap: 2, paddingBlock: 12 }}>
             <span className="small muted">{f.viewEstimated ? tr('בערך מעל') : live && !live.isGround ? tr('אתה עכשיו מעל') : tr('המטוס נמצא ב')}</span>
@@ -1364,9 +1371,9 @@ function LiveTab({ f, now, onRefresh, loading, liveLoading, goAircraft }) {
         ) : live && !live.isGround ? null : (
           <div className="card cream">{landed ? (f.arrival.probablyLanded && !f.arrival.actual ? tr('לפי הזמן, הטיסה כבר נחתה. אין לנו אישור על שעת הנחיתה המדויקת.') : tr('הטיסה נחתה.')) : departed ? (f.viewEstimated ? tr('אין כרגע קליטה של המטוס, אז המיקום מוצג כהערכה לפי הזמן שעבר מההמראה. הוא יתעדכן לבד כשהמטוס ייקלט שוב.') : tr('המטוס באוויר, אבל כרגע אין לנו את המיקום שלו. המיקום יופיע לבד כשהמטוס ייקלט שוב.')) : tr('המיקום החי יופיע אחרי ההמראה.')}</div>
         )}
+        {f.aircraft?.type ? <AircraftInline f={f} goAircraft={goAircraft} /> : <PlaneCard f={f} fs={{ departed }} goAircraft={goAircraft} liveLoading={liveLoading} />}
         {!landed && <AmenitiesCard f={f} />}
         {!landed && <MealCard f={f} />}
-        <PlaneCard f={f} fs={{ departed }} goAircraft={goAircraft} liveLoading={liveLoading} />
 
         <section className="card">
           <div className="phases">
@@ -1500,6 +1507,30 @@ function AircraftPhoto({ reg, hex }) {
           : <span>© {photo.photographer || tr('צלם')} / Planespotters.net</span>}
       </figcaption>
     </figure>
+  );
+}
+
+// המטוס ישירות בלשונית "בטיסה": תמונה, דגם ונתונים, בלי לעבור לעמוד אחר
+function AircraftInline({ f, goAircraft }) {
+  const tr = useT();
+  const info = getTypeInfo(f.aircraft.type, tr);
+  return (
+    <>
+      <AircraftPhoto reg={f.aircraft.registration} hex={f.aircraft.hex} />
+      <section className="card peach" style={{ border: 'none' }}>
+        <span style={{ fontSize: 13, color: '#6B3A2A' }}>{tr('אתה טס ב-')}</span>
+        <span style={{ fontSize: 20, fontWeight: 800 }}>{aircraftName(f.aircraft.type, tr)}{f.aircraft.registration ? ` · ${f.aircraft.registration}` : ''}</span>
+        {info && (
+          <div className="tiles three" style={{ marginTop: 4 }}>
+            <div className="tile"><span className="label">{tr('אורך')}</span><span className="value" style={{ fontSize: 17 }}>{tr('{n} מ׳', { n: info.lengthM })}</span></div>
+            <div className="tile"><span className="label">{tr('מוטת כנפיים')}</span><span className="value" style={{ fontSize: 17 }}>{tr('{n} מ׳', { n: info.spanM })}</span></div>
+            <div className="tile"><span className="label">{tr('טיסה ראשונה')}</span><span className="value" style={{ fontSize: 17 }}>{info.firstFlight}</span></div>
+          </div>
+        )}
+        {info?.fact && <span style={{ fontSize: 14, lineHeight: 1.55 }}><b>{tr('✦ הידעת?')}</b> {info.fact}</span>}
+        <button type="button" onClick={goAircraft} style={{ border: 'none', background: 'none', padding: 0, textAlign: 'start', cursor: 'pointer', fontSize: 14, fontWeight: 700, color: 'var(--coral-ink)', fontFamily: 'inherit' }}>{tr('תרשים מושבים ועוד על המטוס')} {GO[tr.dir]}</button>
+      </section>
+    </>
   );
 }
 
@@ -1768,7 +1799,7 @@ export default function App() {
         }
       }
     : flight && estimate && !landedBySource
-      ? { ...flight, view: estimate.view, viewEstimated: true }
+      ? { ...flight, view: estimate.view, viewEstimated: true, estPos: typeof estimate.latitude === 'number' ? { lat: estimate.latitude, lon: estimate.longitude } : null }
       : flight;
 
   // כנף בלי אינטרנט: כל טיסה שנפתחת נשמרת בטלפון, כדי שאפשר יהיה לראות אותה במטוס

@@ -628,3 +628,7 @@ details.cs-callout > summary::-webkit-details-marker, details.src-card > summary
 details[open] > summary .check-chev { transform: rotate(180deg) translateY(-4px); }
 details.cs-callout:not([open]) { gap: 0; }
 details.src-card { gap: 8px; }
+.card.peach .tile { background: rgba(255,255,255,.75); }
+.leaflet-tooltip.map-code { background: #0E2A47; color: #fff; border: none; border-radius: 8px; padding: 2px 7px; font: 800 12px Rubik, system-ui; box-shadow: none; }
+.leaflet-tooltip.map-code::before { display: none; }
+.leaflet-container { font-family: Rubik, system-ui; }
